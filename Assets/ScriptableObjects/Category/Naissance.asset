@@ -13,3 +13,6 @@ MonoBehaviour:
   m_Name: Naissance
   m_EditorClassIdentifier: 
   categoryId: 0
+  categoryName: Naissance
+  categoryIcon: {fileID: 21300000, guid: b3fd2046b7f1a28458936f0f887a1d07, type: 3}
+  categoryColor: {r: 0.9607844, g: 0.62352943, b: 0.73333335, a: 1}

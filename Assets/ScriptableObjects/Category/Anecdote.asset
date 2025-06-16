@@ -13,3 +13,6 @@ MonoBehaviour:
   m_Name: Anecdote
   m_EditorClassIdentifier: 
   categoryId: 4
+  categoryName: Anecdote
+  categoryIcon: {fileID: 21300000, guid: 9426d61e67d116e44aad7888900ba87f, type: 3}
+  categoryColor: {r: 0.58431375, g: 0.5372549, b: 0.7568628, a: 1}

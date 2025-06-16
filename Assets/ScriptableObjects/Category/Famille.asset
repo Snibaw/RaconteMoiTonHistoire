@@ -13,3 +13,6 @@ MonoBehaviour:
   m_Name: Famille
   m_EditorClassIdentifier: 
   categoryId: 3
+  categoryName: Famille
+  categoryIcon: {fileID: 21300000, guid: a68d378e7de69a94e9eebe7e4b592da5, type: 3}
+  categoryColor: {r: 0.5411765, g: 0.86666673, b: 0.86274517, a: 1}

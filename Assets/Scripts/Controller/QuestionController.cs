@@ -3,11 +3,32 @@ using UnityEngine;
 
 public class QuestionController : MonoBehaviour
 {
+    public class CategoryStat
+    {
+        public int NumberOfQuestions { get; private set; }
+        public int NumberOfAnswers { get; private set; }
+        public int Percentage { get; private set; }
+        
+        public void AddQuestion(bool is_answered)
+        {
+            NumberOfQuestions++;
+            if (is_answered) NumberOfAnswers++;
+            UpdatePercentage();
+        }
+
+        private void UpdatePercentage()
+        {
+            if( NumberOfQuestions > 0 ) Percentage = (int)((float)NumberOfAnswers / NumberOfQuestions * 100);
+            else Percentage = 0;
+        }
+    }
+    
     [SerializeField] private QuestionHandler questionHandler;
     
     public QuestionHandler QuestionHandler => questionHandler;
 
     public static Dictionary<Category, Question> QuestionsByCategory { get; private set; } = new Dictionary<Category, Question>();
+    public static Dictionary<Category, CategoryStat> CategoryStats { get; private set; } = new Dictionary<Category, CategoryStat>();
     public static QuestionController Instance { get; private set; }
     
     
@@ -17,7 +38,7 @@ public class QuestionController : MonoBehaviour
         {
             Instance = this;
             CheckQuestionsValidity();
-            InitializeQuestionsByCategory();
+            InitializeDictionaries();
             DontDestroyOnLoad(gameObject);
         }
         else
@@ -62,11 +83,17 @@ public class QuestionController : MonoBehaviour
         }
     }
 
-    private void InitializeQuestionsByCategory()
+    private void InitializeDictionaries()
     {
+        foreach( Category category in QuestionHandler.Categories )
+        {
+            CategoryStats.TryAdd(category, new CategoryStat());
+        }
+        
         foreach( Question question in questionHandler.Questions )
         {
             QuestionsByCategory.TryAdd(question.Category, question);
+            CategoryStats[question.Category].AddQuestion(false);
         }
     }
 }

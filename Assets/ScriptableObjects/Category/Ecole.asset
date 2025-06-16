@@ -13,3 +13,6 @@ MonoBehaviour:
   m_Name: Ecole
   m_EditorClassIdentifier: 
   categoryId: 2
+  categoryName: Education
+  categoryIcon: {fileID: -2326669786693395502, guid: 1614e170ead66a64bb57ae9aa60b346f, type: 3}
+  categoryColor: {r: 0.9294118, g: 0.65882355, b: 0.45882356, a: 1}
