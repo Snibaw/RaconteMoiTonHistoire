@@ -8,19 +8,19 @@ public class CategoryScreen : MonoBehaviour
     [ SerializeField ] private TextMeshProUGUI categoryNameText;
     [ SerializeField ] private TextMeshProUGUI totalQuestionText;
     [ SerializeField ] private TextMeshProUGUI percentageText;
-    private Category _category;
+    private CategorySo categorySo;
 
-    public void SetCategory( Category category, float percentage, int total_questions )
+    public void SetCategory( CategorySo category_so, float percentage, int total_questions )
     {
-        if( category == null )
+        if( category_so == null )
         {
             Debug.LogError( "Category is null. Cannot set category reference." );
             return;
         }
 
-        _category = category;
-        categoryBackground.color = category.CategoryColor;
-        categoryNameText.text = category.CategoryName;
+        categorySo = category_so;
+        categoryBackground.color = category_so.Color;
+        categoryNameText.text = category_so.Title;
         totalQuestionText.text = $"Total Questions: {total_questions}";
         percentageText.text = $"{percentage}%";
     }

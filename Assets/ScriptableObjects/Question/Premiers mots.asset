@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 714373abe4ff955459c3f73ff255da10, type: 3}
   m_Name: Premiers mots
   m_EditorClassIdentifier: 
-  questionId: 1
-  displayText: Premiers mots
+  id: 1
+  shortText: 
   fullText: "Quels \xE9taient tes premiers mots ?"
-  category: {fileID: 11400000, guid: 55e1b1a199a6c7e4dafc4ecafbaf3c24, type: 2}
+  categorySo: {fileID: 11400000, guid: 936611df06e59c747ab96f460c44014d, type: 2}

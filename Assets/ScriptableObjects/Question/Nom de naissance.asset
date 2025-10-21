@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 714373abe4ff955459c3f73ff255da10, type: 3}
   m_Name: Nom de naissance
   m_EditorClassIdentifier: 
-  questionId: 0
-  displayText: Nom de naissance
+  id: 0
+  shortText: 
   fullText: Quel est ton nom complet de naissance ?
-  category: {fileID: 11400000, guid: 55e1b1a199a6c7e4dafc4ecafbaf3c24, type: 2}
+  categorySo: {fileID: 11400000, guid: 936611df06e59c747ab96f460c44014d, type: 2}

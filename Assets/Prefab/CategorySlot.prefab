@@ -148,7 +148,7 @@ GameObject:
   - component: {fileID: 5447126421015506087}
   - component: {fileID: 2573888093291887302}
   m_Layer: 5
-  m_Name: Category
+  m_Name: CategorySlot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
