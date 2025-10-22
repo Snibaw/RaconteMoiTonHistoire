@@ -8,6 +8,7 @@ public class Question
     public int Id { get; set; } = -1;
     public string ShortTitle { get; set; } = "Unknown Question";
     public string FullTitle { get; set; } = "No detailed question available.";
+    public int NumberOfAnswers { get; set; } = 0;
     public DateTime LastUpdated { get; set; } = DateTime.MinValue;
     public Category Category { get; set; } = null;
 

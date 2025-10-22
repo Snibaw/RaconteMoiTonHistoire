@@ -10,6 +10,7 @@ public class Category
     public Sprite Icon { get; set; } = null;
     public Color IconBackgroundColor { get; set; } = Color.white;
     public Color PageBackgroundColor { get; set; } = Color.white;
+    public int NumberOfQuestions { get; set; } = 0;
     public DateTime LastUpdated { get; set; } = DateTime.MinValue;
     
     public Category() {}

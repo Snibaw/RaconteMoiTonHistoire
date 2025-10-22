@@ -74,6 +74,11 @@ public static class QuestionUtils
             }
             categoryQuestionMap[category].Add( questions[questionSo.ID] );
         }
+
+        foreach( KeyValuePair<Category, List<Question>> entry in categoryQuestionMap )
+        {
+            entry.Key.NumberOfQuestions = entry.Value.Count;
+        }
     }
     
     private static void InitAnswers()
@@ -96,6 +101,11 @@ public static class QuestionUtils
                 questionAnswerMap[question] = new List<Answer>();
             }
             questionAnswerMap[question].Add( answers[answerSo.ID] );
+        }
+
+        foreach( KeyValuePair<Question, List<Answer>> entry in questionAnswerMap )
+        {
+            entry.Key.NumberOfAnswers = entry.Value.Count;
         }
     }
 

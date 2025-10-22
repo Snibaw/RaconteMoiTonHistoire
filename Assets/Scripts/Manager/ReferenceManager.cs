@@ -1,9 +1,7 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class ReferenceManager : MonoBehaviour
 {
-
     private static ReferenceManager instance;
     [ SerializeField ] private ReferenceSo referenceSo;
 
