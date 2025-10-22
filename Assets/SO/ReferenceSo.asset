@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c4631a2d1e905ad4c945aac59aff5780, type: 3}
   m_Name: ReferenceSo
   m_EditorClassIdentifier: Assembly-CSharp::ReferenceSo
+  paramsSo: {fileID: 11400000, guid: d7b69f39f20edc644a83fbcd8715f94e, type: 2}
   categoryListSo: {fileID: 11400000, guid: d9108b134e692db4cb438fa83b50385e, type: 2}
   questionListSo: {fileID: 11400000, guid: f8748943c719c834193bdbd7e90123ce, type: 2}
   answerListSo: {fileID: 11400000, guid: 18f7695fd43e21e48a9efc2aaba371c3, type: 2}

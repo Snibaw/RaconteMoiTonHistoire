@@ -148,7 +148,7 @@ GameObject:
   - component: {fileID: 4069458414605712510}
   - component: {fileID: 8679739132217827077}
   m_Layer: 5
-  m_Name: FamilyText
+  m_Name: NumberOfAnswersText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -168,10 +168,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 4630797847844383707}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 80, y: 50}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 68.64, y: -29.927998}
+  m_SizeDelta: {x: 68.26, y: 50}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!222 &4069458414605712510
 CanvasRenderer:
@@ -210,8 +210,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294950656
-  m_fontColor: {r: 0, g: 0.7490196, b: 1, a: 1}
+    rgba: 4287390760
+  m_fontColor: {r: 0.15744035, g: 0.391278, b: 0.5471698, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -284,7 +284,7 @@ GameObject:
   - component: {fileID: 8933258358797480650}
   - component: {fileID: 6407224967327373467}
   m_Layer: 5
-  m_Name: FamilyIcon
+  m_Name: AnswersIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -304,10 +304,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 4630797847844383707}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 50, y: 50}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 139.96796, y: -31.12601}
+  m_SizeDelta: {x: 67.04, y: 57.46}
   m_Pivot: {x: 1, y: 0.5}
 --- !u!222 &8933258358797480650
 CanvasRenderer:
@@ -337,7 +337,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1871573879178306411, guid: cba755eb1a07f9b4c9f3c91b005f5fb3, type: 3}
+  m_Sprite: {fileID: 21300000, guid: fbbfc5727a48b014086fbded50bf17dc, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -494,9 +494,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4630797847844383707}
-  - component: {fileID: 7842421477102241234}
   m_Layer: 5
-  m_Name: FamilyZone
+  m_Name: AnswersZone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -523,32 +522,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
---- !u!114 &7842421477102241234
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2224550335080088274}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_Padding:
-    m_Left: 0
-    m_Right: 0
-    m_Top: 0
-    m_Bottom: 0
-  m_ChildAlignment: 5
-  m_Spacing: 10
-  m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
-  m_ChildControlHeight: 0
-  m_ChildScaleWidth: 1
-  m_ChildScaleHeight: 1
-  m_ReverseArrangement: 0
 --- !u!1 &4669331511684102434
 GameObject:
   m_ObjectHideFlags: 0
@@ -596,6 +569,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6607816065272631570}
   - component: {fileID: 7970043760985958723}
+  - component: {fileID: 1046258191940096429}
   m_Layer: 5
   m_Name: QuestionPanel
   m_TagString: Untagged
@@ -631,6 +605,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5050480938674371320}
   m_CullTransparentMesh: 1
+--- !u!114 &1046258191940096429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5050480938674371320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3880eadd6a7e43b478a1bbfabda18abe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  questionText: {fileID: 5573238475585049360}
+  numberOfAnswersText: {fileID: 8679739132217827077}
+  answeredPill: {fileID: 5697048553915065683}
+  unansweredPill: {fileID: 5932723342847961800}
+  backgroundImage: {fileID: 6851676796218092630}
 --- !u!1 &5697048553915065683
 GameObject:
   m_ObjectHideFlags: 0
@@ -666,8 +657,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 8.03, y: 0}
+  m_SizeDelta: {x: 16.06, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4522521164161117119
 CanvasRenderer:
@@ -719,7 +710,7 @@ GameObject:
   - component: {fileID: 9171952228850711678}
   - component: {fileID: 799461560479818494}
   m_Layer: 5
-  m_Name: PendingPill
+  m_Name: UnansweredPill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -742,8 +733,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 8.029999, y: 0}
+  m_SizeDelta: {x: 16.06, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9171952228850711678
 CanvasRenderer:
@@ -1130,6 +1121,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cd56e55dd45b89b42a9f3014efeea11c, type: 3}
+--- !u!114 &5573238475585049360 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2876437147486799497, guid: cd56e55dd45b89b42a9f3014efeea11c, type: 3}
+  m_PrefabInstance: {fileID: 7688548937929135513}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!224 &8558279405446393455 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2050874248978070518, guid: cd56e55dd45b89b42a9f3014efeea11c, type: 3}

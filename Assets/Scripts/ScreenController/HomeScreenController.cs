@@ -7,7 +7,8 @@ public class TitleScreenController : BasicScreenController
     [Header("Greeting Message")]
     [SerializeField] private TMP_Text greetingText;
     [SerializeField] private string greetingPattern = "Bonjour {0} !";
-    [Header("Dail")]
+    [Header("Daily question")]
+    [SerializeField] private QuestionRef dailyQuestionRef;
     
     public static TitleScreenController Instance { get; private set; }
 
@@ -17,7 +18,7 @@ public class TitleScreenController : BasicScreenController
         Instance = this;
 
         greetingText.text = string.Format( greetingPattern, PlayerUtils.PlayerName );
-        
+        dailyQuestionRef.SetQuestion(QuestionUtils.DailyQuestion);
         
         // startButton.onClick.AddListener( () => Show( PlayerListScreenController.Instance ) );
         // creditButton.onClick.AddListener( () => Show( CreditScreenController.Instance ) );
