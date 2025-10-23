@@ -8,7 +8,7 @@ public class RefreshLayout : MonoBehaviour
 {
     [ SerializeField ] private int numberOfRefresh = 1;
     private RectTransform _layoutRoot;
-    void Start()
+    void OnEnable()
     {
         _layoutRoot = GetComponent<RectTransform>();
         RefreshLayoutNow();

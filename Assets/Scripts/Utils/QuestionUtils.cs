@@ -121,5 +121,12 @@ public static class QuestionUtils
     {
         return new Question(ReferenceManager.Instance.ReferenceSo.QuestionListSo.DailyQuestion);
     }
+    
+    public static float GetPercentageOfAnswers(Category category)
+    {
+        if(category.NumberOfQuestions == 0) return 0;
+        
+        return (float)category.NumberOfQuestionsAnsweredByPlayer / category.NumberOfQuestions * 100f;
+    }
 }
 

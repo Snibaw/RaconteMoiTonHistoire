@@ -12,7 +12,7 @@ public class CategoryRef : MonoBehaviour
     public void SetCategory( Category category )
     {
         categoryText.text = category.Title;
-        percentageText.text = $"{category.NumberOfQuestionsAnsweredByPlayer.ToString()}/{category.NumberOfQuestions.ToString()}";
+        percentageText.text = $"{QuestionUtils.GetPercentageOfAnswers(category)}%";
         icon.sprite = category.Icon;
         iconBackgroundImage.color = category.IconBackgroundColor;
     }
