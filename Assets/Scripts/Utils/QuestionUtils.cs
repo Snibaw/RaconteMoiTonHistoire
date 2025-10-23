@@ -93,14 +93,22 @@ public static class QuestionUtils
                 Debug.LogWarning( $"Answer with ID {answerSo.ID} : {answerSo.FullText} already exists in the answers dictionary : {answers[answerSo.ID].FullText}" );
             }
 
+            // Ajout dans la map Answer -> Question
             Question question = questions[answerSo.QuestionSo.ID];
             answerQuestionMap.Add( answer, question );
 
+            // Ajout dans la map Question -> List<Answer>
             if( !questionAnswerMap.ContainsKey(question) || questionAnswerMap[question] == null )
             {
                 questionAnswerMap[question] = new List<Answer>();
             }
             questionAnswerMap[question].Add( answers[answerSo.ID] );
+            
+            // Ajout dans le nombre de réponses de la catégorie
+            question.NumberOfAnswers++;
+            // C'est forcément la réponse du joueur actuel
+            question.AnsweredByPlayer = true;
+            question.Category.NumberOfQuestionsAnsweredByPlayer++;
         }
 
         foreach( KeyValuePair<Question, List<Answer>> entry in questionAnswerMap )

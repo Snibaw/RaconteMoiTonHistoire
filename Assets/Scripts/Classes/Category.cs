@@ -11,6 +11,7 @@ public class Category
     public Color IconBackgroundColor { get; set; } = Color.white;
     public Color PageBackgroundColor { get; set; } = Color.white;
     public int NumberOfQuestions { get; set; } = 0;
+    public int NumberOfQuestionsAnsweredByPlayer { get; set; } = 0;
     public DateTime LastUpdated { get; set; } = DateTime.MinValue;
     
     public Category() {}

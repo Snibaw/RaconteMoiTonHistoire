@@ -11,9 +11,14 @@ public class RefreshLayout : MonoBehaviour
     void Start()
     {
         _layoutRoot = GetComponent<RectTransform>();
-        StartCoroutine( Refresh() );
+        RefreshLayoutNow();
     }
 
+    public void RefreshLayoutNow()
+    {
+        StartCoroutine( Refresh() );
+    }
+    
     private IEnumerator Refresh()
     {
         for( int i = 0; i < numberOfRefresh; i++ )

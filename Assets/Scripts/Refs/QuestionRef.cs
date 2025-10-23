@@ -1,6 +1,5 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class QuestionRef : MonoBehaviour
@@ -15,8 +14,8 @@ public class QuestionRef : MonoBehaviour
     {
         questionText.text = question.ShortTitle;
         numberOfAnswersText.text = question.NumberOfAnswers.ToString();
-        RefreshBackgroundImageAlpha( question.PlayerAnswered );
-        RefreshPillShowed( question.PlayerAnswered );
+        RefreshBackgroundImageAlpha( question.AnsweredByPlayer );
+        RefreshPillShowed( question.AnsweredByPlayer );
     }
 
     private void RefreshBackgroundImageAlpha( bool is_answered )
