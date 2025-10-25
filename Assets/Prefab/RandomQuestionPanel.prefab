@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 1735259205920714130}
   - component: {fileID: 7427724955647163591}
   - component: {fileID: 8179839396431797960}
+  - component: {fileID: 3284726818966268156}
   m_Layer: 5
   m_Name: QuestionButton
   m_TagString: Untagged
@@ -255,6 +256,20 @@ MonoBehaviour:
   hueStartValue: 0
   hueSpeed: 0
   forcedHueValue: 0
+--- !u!114 &3284726818966268156
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3764959240954374098}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d30b31f06769774f959fd3a5c661b4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuestionButton
+  questionButton: {fileID: 7427724955647163591}
+  navigationType: 0
 --- !u!1 &7725436465300644400
 GameObject:
   m_ObjectHideFlags: 0
@@ -458,6 +473,18 @@ PrefabInstance:
     - target: {fileID: 2050874248978070518, guid: cd56e55dd45b89b42a9f3014efeea11c, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2876437147486799497, guid: cd56e55dd45b89b42a9f3014efeea11c, type: 3}
+      propertyPath: m_text
+      value: "Question al\xE9atoire sur la cat\xE9gorie"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2876437147486799497, guid: cd56e55dd45b89b42a9f3014efeea11c, type: 3}
+      propertyPath: m_fontSize
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 2876437147486799497, guid: cd56e55dd45b89b42a9f3014efeea11c, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 50
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

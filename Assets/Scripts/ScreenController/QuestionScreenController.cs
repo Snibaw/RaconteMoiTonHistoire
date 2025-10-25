@@ -14,6 +14,8 @@ public class QuestionScreenController : BasicScreenController
     [ SerializeField ] private TMP_Text categoryText;
     [ SerializeField ] private Image questionBackground;
     [ Header( "Buttons" ) ]
+    [ SerializeField ] private Button previousQuestionButton;
+    [ SerializeField ] private Button nextQuestionButton;
     [ SerializeField ] private Button returnButton;
     [ SerializeField ] private Button submitAnswerButton;
     [ SerializeField ] private Button microphoneButton;
@@ -36,28 +38,32 @@ public class QuestionScreenController : BasicScreenController
     {
         base.OnShow();
 
-        currentCategory = Navigationutils.CurrentCategory;
-        currentQuestion = Navigationutils.CurrentQuestion;
-        
+        currentCategory = NavigationUtils.CurrentCategory;
+        currentQuestion = NavigationUtils.CurrentQuestion;
+
         questionText.text = currentQuestion.FullTitle;
         categoryText.text = currentCategory.Title;
         questionBackground.color = currentCategory.PageBackgroundColor;
         
-        if(!QuestionUtils.QuestionAnswerMap.ContainsKey(currentQuestion) || 
-           QuestionUtils.QuestionAnswerMap[currentQuestion].Count == 0)
+        previousQuestionButton.enabled = NavigationUtils.IsPreviousQuestionPossible;
+        nextQuestionButton.enabled = NavigationUtils.IsNextQuestionPossible;
+
+        if( !QuestionUtils.QuestionAnswerMap.ContainsKey( currentQuestion ) ||
+            QuestionUtils.QuestionAnswerMap[ currentQuestion ].Count == 0 )
         {
             //TODO : Change when multiplayer
             currentAnswer = new Answer()
             {
                 Id = -1, Question = currentQuestion
             };
+
             answerInputField.text = "";
             wasAnswerCreated = true;
         }
         else
         {
             //TODO : Change when multiplayer
-            currentAnswer = QuestionUtils.QuestionAnswerMap[currentQuestion][0];
+            currentAnswer = QuestionUtils.QuestionAnswerMap[ currentQuestion ][ 0 ];
             answerInputField.text = currentAnswer.FullText;
             wasAnswerCreated = false;
         }
@@ -66,26 +72,43 @@ public class QuestionScreenController : BasicScreenController
     protected override void ToggleListeners( bool toggle )
     {
         base.ToggleListeners( toggle );
+        previousQuestionButton.onClick.SetListener( OnPreviousQuestionButtonClicked, toggle );
+        nextQuestionButton.onClick.SetListener( OnNextQuestionButtonClicked, toggle );
         returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
         submitAnswerButton.onClick.SetListener( OnSubmitAnswerButtonClicked, toggle );
         microphoneButton.onClick.SetListener( OnMicrophoneButtonClicked, toggle );
     }
 
+    private void OnPreviousQuestionButtonClicked()
+    {
+        NavigationUtils.SetPreviousQuestion();
+        Show(this);
+    }
+
+    private void OnNextQuestionButtonClicked()
+    {
+        NavigationUtils.SetNextQuestion();
+        Show(this);
+    }
+    
     private void OnMicrophoneButtonClicked()
-    { 
+    {
         Debug.Log( "Microphone button clicked - voice input not implemented yet." );
     }
 
     private void OnSubmitAnswerButtonClicked()
     {
         currentQuestion.AnsweredByPlayer = answerInputField.text.Length > 0;
-        
+
         currentAnswer.FullText = answerInputField.text;
         currentAnswer.LastUpdated = DateTime.Now;
 
         if( wasAnswerCreated )
         {
-            QuestionUtils.QuestionAnswerMap[currentQuestion] = new List<Answer>() { currentAnswer };
+            QuestionUtils.QuestionAnswerMap[ currentQuestion ] = new List<Answer>()
+            {
+                currentAnswer
+            };
 
             if( !QuestionUtils.Answers.TryAdd( currentAnswer.Id, currentAnswer ) )
             {
@@ -96,6 +119,6 @@ public class QuestionScreenController : BasicScreenController
 
     private void OnReturnButtonClicked()
     {
-        Show( CategoryScreenController.Instance);
+        Show( CategoryScreenController.Instance );
     }
 }

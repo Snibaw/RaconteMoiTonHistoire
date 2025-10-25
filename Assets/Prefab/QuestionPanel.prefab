@@ -618,6 +618,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3880eadd6a7e43b478a1bbfabda18abe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  navigationType: 1
   questionButton: {fileID: 5432764327412292935}
   questionText: {fileID: 5573238475585049360}
   numberOfAnswersText: {fileID: 8679739132217827077}

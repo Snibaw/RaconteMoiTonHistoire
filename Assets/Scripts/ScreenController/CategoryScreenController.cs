@@ -33,7 +33,7 @@ public class CategoryScreenController : BasicScreenController
     {
         base.OnShow();
 
-        currentCategory = Navigationutils.CurrentCategory;
+        currentCategory = NavigationUtils.CurrentCategory;
         categoryTitle.text = currentCategory.Title;
         categoryStats.text = $"{currentCategory.NumberOfQuestions} questions - {QuestionUtils.GetPercentageOfAnswers( currentCategory )}%";
         categoryBackground.color = currentCategory.PageBackgroundColor;
@@ -66,12 +66,13 @@ public class CategoryScreenController : BasicScreenController
     {
         base.ToggleListeners( toggle );
         returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
-        QuestionRef.questionRefClickedEvent.SetListener( OnQuestionRefClicked, toggle );
+        QuestionRef.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
     }
 
-    private void OnQuestionRefClicked( Question question )
+    private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
     {
-        Navigationutils.CurrentQuestion = question;
+        NavigationUtils.CurrentQuestion = question;
+        NavigationUtils.SetNavigationType(EQuestionNavigationType.CATEGORY);
         Show( QuestionScreenController.Instance );
     }
 

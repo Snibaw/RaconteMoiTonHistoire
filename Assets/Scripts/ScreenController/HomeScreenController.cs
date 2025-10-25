@@ -38,7 +38,7 @@ public class HomeScreenController : BasicScreenController
 
     private void OnCategoryRefClicked( Category category )
     {
-        Navigationutils.CurrentCategory = category;
+        NavigationUtils.CurrentCategory = category;
         Show( CategoryScreenController.Instance );
     }
 
