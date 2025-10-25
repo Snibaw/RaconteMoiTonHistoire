@@ -66,6 +66,13 @@ public class CategoryScreenController : BasicScreenController
     {
         base.ToggleListeners( toggle );
         returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
+        QuestionRef.questionRefClickedEvent.SetListener( OnQuestionRefClicked, toggle );
+    }
+
+    private void OnQuestionRefClicked( Question question )
+    {
+        Navigationutils.CurrentQuestion = question;
+        Show( QuestionScreenController.Instance );
     }
 
     private void OnReturnButtonClicked()

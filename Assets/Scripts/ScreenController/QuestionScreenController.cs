@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 using UnityEngineInternal;
+using Random = System.Random;
 
 public class QuestionScreenController : BasicScreenController
 {
@@ -20,6 +21,8 @@ public class QuestionScreenController : BasicScreenController
 
     private Category currentCategory;
     private Question currentQuestion;
+    private Answer currentAnswer;
+    private bool wasAnswerCreated = false;
 
     public static QuestionScreenController Instance { get; private set; }
 
@@ -39,6 +42,25 @@ public class QuestionScreenController : BasicScreenController
         questionText.text = currentQuestion.FullTitle;
         categoryText.text = currentCategory.Title;
         questionBackground.color = currentCategory.PageBackgroundColor;
+        
+        if(!QuestionUtils.QuestionAnswerMap.ContainsKey(currentQuestion) || 
+           QuestionUtils.QuestionAnswerMap[currentQuestion].Count == 0)
+        {
+            //TODO : Change when multiplayer
+            currentAnswer = new Answer()
+            {
+                Id = -1, Question = currentQuestion
+            };
+            answerInputField.text = "";
+            wasAnswerCreated = true;
+        }
+        else
+        {
+            //TODO : Change when multiplayer
+            currentAnswer = QuestionUtils.QuestionAnswerMap[currentQuestion][0];
+            answerInputField.text = currentAnswer.FullText;
+            wasAnswerCreated = false;
+        }
     }
 
     protected override void ToggleListeners( bool toggle )
@@ -57,6 +79,19 @@ public class QuestionScreenController : BasicScreenController
     private void OnSubmitAnswerButtonClicked()
     {
         currentQuestion.AnsweredByPlayer = answerInputField.text.Length > 0;
+        
+        currentAnswer.FullText = answerInputField.text;
+        currentAnswer.LastUpdated = DateTime.Now;
+
+        if( wasAnswerCreated )
+        {
+            QuestionUtils.QuestionAnswerMap[currentQuestion] = new List<Answer>() { currentAnswer };
+
+            if( !QuestionUtils.Answers.TryAdd( currentAnswer.Id, currentAnswer ) )
+            {
+                Debug.LogWarning( $"Answer with ID {currentAnswer.Id} already exists in the answers dictionary." );
+            }
+        }
     }
 
     private void OnReturnButtonClicked()
