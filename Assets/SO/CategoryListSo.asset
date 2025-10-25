@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: CategoryListSo
   m_EditorClassIdentifier: Assembly-CSharp::CategoryListSo
   categories:
-  - {fileID: 11400000, guid: 936611df06e59c747ab96f460c44014d, type: 2}
+  - {fileID: 11400000, guid: d5602e2e3256120469786b479333388b, type: 2}
   - {fileID: 11400000, guid: 55e1b1a199a6c7e4dafc4ecafbaf3c24, type: 2}
-  - {fileID: 11400000, guid: 70f67c83b49486d4b93bd5df0bf1edb2, type: 2}
-  - {fileID: 11400000, guid: 8059920e8fe36f3429db0ea1d0d6c135, type: 2}
-  - {fileID: 11400000, guid: 1d869faf50a0a3f49a0d2a40c77f48f6, type: 2}
+  - {fileID: 11400000, guid: 250a388e795f18348be6163e7857060e, type: 2}
+  - {fileID: 11400000, guid: d54585b8205417f42b1e40966d62cce9, type: 2}
+  - {fileID: 11400000, guid: bb9a9c3fa4d7d5343811ce5cff2e9eb7, type: 2}

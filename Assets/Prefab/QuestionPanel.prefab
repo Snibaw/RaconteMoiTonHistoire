@@ -411,7 +411,7 @@ MonoBehaviour:
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
+  m_Maskable: 0
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -618,6 +618,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3880eadd6a7e43b478a1bbfabda18abe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  questionButton: {fileID: 5432764327412292935}
   questionText: {fileID: 5573238475585049360}
   numberOfAnswersText: {fileID: 8679739132217827077}
   answeredPill: {fileID: 5697048553915065683}

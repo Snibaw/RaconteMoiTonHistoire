@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Nom de naissance
   m_EditorClassIdentifier: 
   id: 0
-  shortText: 
-  fullText: Quel est ton nom complet de naissance ?
+  shortText: Quel est ton nom complet de naissance ?
+  fullText: CITE Quel est ton nom complet de naissance ?
   categorySo: {fileID: 11400000, guid: 936611df06e59c747ab96f460c44014d, type: 2}

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using UnityEngineInternal;
 
@@ -10,6 +11,10 @@ public class CategoryScreenController : BasicScreenController
     [ Header( "Category Title" ) ]
     [ SerializeField ] private TMP_Text categoryTitle;
     [ SerializeField ] private TMP_Text categoryStats;
+    [ SerializeField ] private Image categoryBackground;
+    [ Header( "Question Panel" ) ]
+    [ SerializeField ] private QuestionRef questionRefPrefab;
+    [ SerializeField ] private Transform questionsContainer;
 
     [ Header( "Buttons" ) ]
     [ SerializeField ] private Button returnButton;
@@ -27,12 +32,36 @@ public class CategoryScreenController : BasicScreenController
     protected override void OnShow()
     {
         base.OnShow();
-        
+
         currentCategory = Navigationutils.CurrentCategory;
         categoryTitle.text = currentCategory.Title;
-        categoryStats.text = $"{currentCategory.NumberOfQuestions} questions - {QuestionUtils.GetPercentageOfAnswers(currentCategory)}%";
+        categoryStats.text = $"{currentCategory.NumberOfQuestions} questions - {QuestionUtils.GetPercentageOfAnswers( currentCategory )}%";
+        categoryBackground.color = currentCategory.PageBackgroundColor;
+        InitQuestionRefs();
     }
-    
+
+    private void InitQuestionRefs()
+    {
+        foreach( Transform child in questionsContainer )
+        {
+            Destroy( child.gameObject );
+        }
+
+        if( !QuestionUtils.CategoryQuestionMap.ContainsKey( currentCategory ) || QuestionUtils.CategoryQuestionMap[ currentCategory ].Count == 0 )
+        {
+            Debug.LogWarning( $"No questions found for category {currentCategory.Title}" );
+            return;
+        }
+        else
+        {
+            foreach( Question question in QuestionUtils.CategoryQuestionMap[ currentCategory ] )
+            {
+                QuestionRef questionRef = Instantiate( questionRefPrefab, questionsContainer );
+                questionRef.SetQuestion( question );
+            }
+        }
+    }
+
     protected override void ToggleListeners( bool toggle )
     {
         base.ToggleListeners( toggle );
@@ -41,6 +70,6 @@ public class CategoryScreenController : BasicScreenController
 
     private void OnReturnButtonClicked()
     {
-        Show( HomeScreenController.Instance);
+        Show( HomeScreenController.Instance );
     }
 }

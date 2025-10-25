@@ -126,7 +126,7 @@ public static class QuestionUtils
     {
         if(category.NumberOfQuestions == 0) return 0;
         
-        return (float)category.NumberOfQuestionsAnsweredByPlayer / category.NumberOfQuestions * 100f;
+        return Mathf.Round((float)category.NumberOfQuestionsAnsweredByPlayer / category.NumberOfQuestions * 100f);
     }
 }
 

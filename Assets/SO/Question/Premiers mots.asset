@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Premiers mots
   m_EditorClassIdentifier: 
   id: 1
-  shortText: 
-  fullText: "Quels \xE9taient tes premiers mots ?"
-  categorySo: {fileID: 11400000, guid: 936611df06e59c747ab96f460c44014d, type: 2}
+  shortText: "Quels \xE9taient tes premiers mots ?"
+  fullText: "CITE Quels \xE9taient tes premiers mots ?"
+  categorySo: {fileID: 11400000, guid: 55e1b1a199a6c7e4dafc4ecafbaf3c24, type: 2}

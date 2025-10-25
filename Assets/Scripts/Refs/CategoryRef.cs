@@ -29,9 +29,9 @@ public class CategoryRef : MonoBehaviour
     public void SetCategory( Category category )
     {
         currentCategory = category;
-        categoryText.text = currentCategory.Title;
-        percentageText.text = $"{QuestionUtils.GetPercentageOfAnswers( currentCategory )}%";
-        icon.sprite = currentCategory.Icon;
-        iconBackgroundImage.color = currentCategory.IconBackgroundColor;
+        categoryText.text = category.Title;
+        percentageText.text = $"{QuestionUtils.GetPercentageOfAnswers( category )}%";
+        icon.sprite = category.Icon;
+        iconBackgroundImage.color = category.IconBackgroundColor;
     }
 }
