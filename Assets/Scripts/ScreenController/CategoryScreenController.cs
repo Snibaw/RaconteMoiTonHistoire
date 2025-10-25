@@ -22,15 +22,25 @@ public class CategoryScreenController : BasicScreenController
     {
         base.Init();
         Instance = this;
-        
-        returnButton.onClick.AddListener( () => Show( TitleScreenController.Instance ) );
     }
 
     protected override void OnShow()
     {
+        base.OnShow();
+        
         currentCategory = Navigationutils.CurrentCategory;
         categoryTitle.text = currentCategory.Title;
         categoryStats.text = $"{currentCategory.NumberOfQuestions} questions - {QuestionUtils.GetPercentageOfAnswers(currentCategory)}%";
     }
+    
+    protected override void ToggleListeners( bool toggle )
+    {
+        base.ToggleListeners( toggle );
+        returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
+    }
 
+    private void OnReturnButtonClicked()
+    {
+        Show( HomeScreenController.Instance);
+    }
 }

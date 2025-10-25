@@ -35,11 +35,17 @@ public abstract class BasicScreenController : MonoBehaviour
     protected virtual void OnShow()
     {
         gameObject.SetActive( true );
+        ToggleListeners( true );
     }
 
     protected virtual void OnHide()
     {
+        ToggleListeners( false );
         gameObject.SetActive( false );
+    }
+
+    protected virtual void ToggleListeners( bool toggle )
+    {
     }
 
     public virtual void Init()

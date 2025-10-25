@@ -481,9 +481,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18c8fdc0a2e61634ebf7d1e5f32fa384, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  randomStartValue: 1
+  randomStartValue: 0
   hueStartValue: 0
-  hueSpeed: 50
+  hueSpeed: 0
   forcedHueValue: 0
 --- !u!1 &2224550335080088274
 GameObject:
@@ -570,6 +570,7 @@ GameObject:
   - component: {fileID: 6607816065272631570}
   - component: {fileID: 7970043760985958723}
   - component: {fileID: 1046258191940096429}
+  - component: {fileID: 8659685288435432699}
   m_Layer: 5
   m_Name: QuestionPanel
   m_TagString: Untagged
@@ -622,6 +623,26 @@ MonoBehaviour:
   answeredPill: {fileID: 5697048553915065683}
   unansweredPill: {fileID: 5932723342847961800}
   backgroundImage: {fileID: 6851676796218092630}
+--- !u!114 &8659685288435432699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5050480938674371320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: 180
+  m_FlexibleWidth: 1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
 --- !u!1 &5697048553915065683
 GameObject:
   m_ObjectHideFlags: 0

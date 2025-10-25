@@ -1,3 +1,4 @@
+using UnityEngine;
 using UnityEngine.Events;
 
 public static class Utils
@@ -16,5 +17,10 @@ public static class Utils
 
         if( toggle )
             unity_event.AddListener( action );
+    }
+
+    public static void DebugLogMessage( string message )
+    {
+        Debug.Log( message );
     }
 }

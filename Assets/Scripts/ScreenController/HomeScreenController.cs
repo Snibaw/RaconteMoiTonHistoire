@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class TitleScreenController : BasicScreenController
+public class HomeScreenController : BasicScreenController
 {
     [Header("Greeting Message")]
     [SerializeField] private TMP_Text greetingText;
@@ -16,7 +16,7 @@ public class TitleScreenController : BasicScreenController
     
     private RefreshLayout categoriesContainerRefreshLayout;
     
-    public static TitleScreenController Instance { get; private set; }
+    public static HomeScreenController Instance { get; private set; }
 
     public override void Init()
     {
@@ -28,9 +28,18 @@ public class TitleScreenController : BasicScreenController
         
         categoriesContainerRefreshLayout = categoriesContainer.GetComponent<RefreshLayout>();
         InitCategoryRefs();
-        // startButton.onClick.AddListener( () => Show( PlayerListScreenController.Instance ) );
-        // creditButton.onClick.AddListener( () => Show( CreditScreenController.Instance ) );
-        // ruleButton.onClick.AddListener( () => Show( RuleScreenController.Instance ) );
+    }
+
+    protected override void ToggleListeners( bool toggle )
+    {
+        base.ToggleListeners( toggle );
+        CategoryRef.categoryRefClickedEvent.SetListener( OnCategoryRefClicked, toggle );
+    }
+
+    private void OnCategoryRefClicked( Category category )
+    {
+        Navigationutils.CurrentCategory = category;
+        Show( CategoryScreenController.Instance );
     }
 
     private void InitCategoryRefs()
