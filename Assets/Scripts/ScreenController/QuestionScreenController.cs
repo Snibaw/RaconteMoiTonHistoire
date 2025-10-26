@@ -44,9 +44,9 @@ public class QuestionScreenController : BasicScreenController
         questionText.text = currentQuestion.FullTitle;
         categoryText.text = currentCategory.Title;
         questionBackground.color = currentCategory.PageBackgroundColor;
-        
-        previousQuestionButton.enabled = NavigationUtils.IsPreviousQuestionPossible;
-        nextQuestionButton.enabled = NavigationUtils.IsNextQuestionPossible;
+
+        previousQuestionButton.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible );
+        nextQuestionButton.gameObject.SetActive( NavigationUtils.IsNextQuestionPossible );
 
         if( !QuestionUtils.QuestionAnswerMap.ContainsKey( currentQuestion ) ||
             QuestionUtils.QuestionAnswerMap[ currentQuestion ].Count == 0 )
@@ -82,15 +82,15 @@ public class QuestionScreenController : BasicScreenController
     private void OnPreviousQuestionButtonClicked()
     {
         NavigationUtils.SetPreviousQuestion();
-        Show(this);
+        Show( this );
     }
 
     private void OnNextQuestionButtonClicked()
     {
         NavigationUtils.SetNextQuestion();
-        Show(this);
+        Show( this );
     }
-    
+
     private void OnMicrophoneButtonClicked()
     {
         Debug.Log( "Microphone button clicked - voice input not implemented yet." );
@@ -119,6 +119,6 @@ public class QuestionScreenController : BasicScreenController
 
     private void OnReturnButtonClicked()
     {
-        Show( CategoryScreenController.Instance );
+        ShowLastScreen();
     }
 }

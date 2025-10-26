@@ -8,7 +8,7 @@ public class HomeScreenController : BasicScreenController
     [Header("Greeting Message")]
     [SerializeField] private TMP_Text greetingText;
     [SerializeField] private string greetingPattern = "Bonjour {0} !";
-    [Header("Daily question")]
+    [Header("Questions")]
     [SerializeField] private QuestionRef dailyQuestionRef;
     [Header("Categories")]
     [SerializeField] private CategoryRef categoryRefPrefab;
@@ -34,6 +34,20 @@ public class HomeScreenController : BasicScreenController
     {
         base.ToggleListeners( toggle );
         CategoryRef.categoryRefClickedEvent.SetListener( OnCategoryRefClicked, toggle );
+        QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
+    }
+
+    private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
+    {
+        NavigationUtils.SetNavigationType(navigation_type, question == null);
+        
+        if( question != null ) // Only daily question
+        {
+            NavigationUtils.CurrentQuestion = question;
+            NavigationUtils.CurrentCategory = question.Category;
+        }
+        
+        Show(QuestionScreenController.Instance);
     }
 
     private void OnCategoryRefClicked( Category category )

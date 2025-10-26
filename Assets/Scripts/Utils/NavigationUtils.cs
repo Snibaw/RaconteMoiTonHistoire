@@ -82,7 +82,7 @@ public static class NavigationUtils
         }
     }
 
-    public static void SetNavigationType(EQuestionNavigationType navigation_type)
+    public static void SetNavigationType(EQuestionNavigationType navigation_type, bool set_next_question = false)
     {
         currentNavigationType = navigation_type;
         navigableQuestionList.Clear();
@@ -113,5 +113,11 @@ public static class NavigationUtils
         possibleNavigableQuestionList = new List<Question>(navigableQuestionList);
         IsPreviousQuestionPossible = navigableQuestionList.Count > 1;
         IsNextQuestionPossible = navigableQuestionList.Count > 1;
+
+        if( set_next_question )
+        {
+            SetNextQuestion();
+            CurrentCategory = CurrentQuestion.Category;
+        }
     }
 }

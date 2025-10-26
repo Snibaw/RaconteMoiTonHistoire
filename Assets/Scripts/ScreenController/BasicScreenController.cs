@@ -3,6 +3,12 @@ using UnityEngine;
 public abstract class BasicScreenController : MonoBehaviour
 {
     private static BasicScreenController currentScreen;
+    private static BasicScreenController lastScreen;
+
+    public static void ShowLastScreen()
+    {
+        Show( lastScreen );
+    }
 
     public static void Show( BasicScreenController new_screen )
     {
@@ -11,6 +17,11 @@ public abstract class BasicScreenController : MonoBehaviour
             currentScreen.OnHide();
         }
 
+        if( currentScreen != new_screen )
+        {
+            lastScreen = currentScreen;
+        }
+        
         currentScreen = new_screen;
 
         if( currentScreen != null )
