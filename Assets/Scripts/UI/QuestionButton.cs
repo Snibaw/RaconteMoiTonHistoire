@@ -8,7 +8,7 @@ public class QuestionButton : MonoBehaviour
     [Header("Button")]
     [SerializeField] private Button questionButton;
     [Header("Navigation Modifier")]
-    [SerializeField] private EQuestionNavigationType navigationType = EQuestionNavigationType.NONE;
+    public EQuestionNavigationType navigationType = EQuestionNavigationType.NONE;
     
     public static readonly UnityEvent<Question, EQuestionNavigationType> questionButtonClickedEvent = new UnityEvent<Question, EQuestionNavigationType>();
 

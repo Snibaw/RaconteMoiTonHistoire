@@ -1,0 +1,43 @@
+fileFormatVersion: 2
+guid: 728c76958cac55a4093cee773ff25a16
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: ac69724a0d29c2b43917235d0115eedc, type: 3}
+  _pages:
+  - enabled: 1
+    id: 0:1
+    name: Page 1
+  _fonts:
+  - fontName: Inter-Regular
+    font: {fileID: 11400000, guid: 88656430d8bb5f7499eb02b35cab5edd, type: 2}
+  - fontName: Inter-SemiBold
+    font: {fileID: 11400000, guid: ebe972efe164e044ba86f12411d85e4a, type: 2}
+  - fontName: Inter-Bold
+    font: {fileID: 11400000, guid: 15a1db22ce7f68d46a1861615a92df4f, type: 2}
+  - fontName: Inter-Medium
+    font: {fileID: 11400000, guid: b49a9ae1db0523d4aa005b19a8e237f9, type: 2}
+  _fallbackFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  _pageReferences:
+  - {fileID: 9047220725666072297, guid: 728c76958cac55a4093cee773ff25a16, type: 3}
+  _layer: 5
+  _pixelsPerUnit: 100
+  _scaleFactor: 1
+  _gradientResolution: 128
+  _minTextureSize: 64
+  _maxTextureSize: 1024
+  _rectTextureSize: 32
+  _rectResolutionScale: 1
+  _wrapMode: 1
+  _filterMode: 1
+  _sampleCount: 4
+  _expandEdges: 0
+  _markExternalAssetAsDependency: 1
+  _generateUniqueNodeName: 0
+  _localizationConverter: 
+  _effectConverters: []
+  _assetBindings: []

@@ -10,6 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6107227734968460808}
   - component: {fileID: 7850052537024106251}
+  - component: {fileID: 5789665348751853202}
+  - component: {fileID: 1801922503195170783}
   m_Layer: 5
   m_Name: RandomQuestionPanel
   m_TagString: Untagged
@@ -45,6 +47,40 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 104308855668769686}
   m_CullTransparentMesh: 1
+--- !u!114 &5789665348751853202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104308855668769686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d30b31f06769774f959fd3a5c661b4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuestionButton
+  questionButton: {fileID: 7427724955647163591}
+  navigationType: 0
+--- !u!114 &1801922503195170783
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 104308855668769686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: 180
+  m_FlexibleWidth: 1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
 --- !u!1 &3185112731413548463
 GameObject:
   m_ObjectHideFlags: 0
@@ -130,7 +166,6 @@ GameObject:
   - component: {fileID: 1735259205920714130}
   - component: {fileID: 7427724955647163591}
   - component: {fileID: 8179839396431797960}
-  - component: {fileID: 3284726818966268156}
   m_Layer: 5
   m_Name: QuestionButton
   m_TagString: Untagged
@@ -256,20 +291,6 @@ MonoBehaviour:
   hueStartValue: 0
   hueSpeed: 0
   forcedHueValue: 0
---- !u!114 &3284726818966268156
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3764959240954374098}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6d30b31f06769774f959fd3a5c661b4a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::QuestionButton
-  questionButton: {fileID: 7427724955647163591}
-  navigationType: 0
 --- !u!1 &7725436465300644400
 GameObject:
   m_ObjectHideFlags: 0

@@ -14,6 +14,7 @@ public class CategoryScreenController : BasicScreenController
     [ SerializeField ] private Image categoryBackground;
     [ Header( "Question Panel" ) ]
     [ SerializeField ] private QuestionRef questionRefPrefab;
+    [SerializeField ] private QuestionButton categoryRandomPrefab;
     [ SerializeField ] private Transform questionsContainer;
 
     [ Header( "Buttons" ) ]
@@ -52,13 +53,13 @@ public class CategoryScreenController : BasicScreenController
             Debug.LogWarning( $"No questions found for category {currentCategory.Title}" );
             return;
         }
-        else
+        
+        QuestionButton randomQuestionButton = Instantiate( categoryRandomPrefab, questionsContainer );
+        randomQuestionButton.navigationType = EQuestionNavigationType.CATEGORY_RANDOM;
+        foreach( Question question in QuestionUtils.CategoryQuestionMap[ currentCategory ] )
         {
-            foreach( Question question in QuestionUtils.CategoryQuestionMap[ currentCategory ] )
-            {
-                QuestionRef questionRef = Instantiate( questionRefPrefab, questionsContainer );
-                questionRef.SetQuestion( question );
-            }
+            QuestionRef questionRef = Instantiate( questionRefPrefab, questionsContainer );
+            questionRef.SetQuestion( question );
         }
     }
 
@@ -66,18 +67,23 @@ public class CategoryScreenController : BasicScreenController
     {
         base.ToggleListeners( toggle );
         returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
-        QuestionRef.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
+        QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
     }
 
     private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
     {
-        NavigationUtils.CurrentQuestion = question;
-        NavigationUtils.SetNavigationType(EQuestionNavigationType.CATEGORY);
-        Show( QuestionScreenController.Instance );
+        NavigationUtils.SetNavigationType(navigation_type, question == null);
+        
+        if( question != null ) // Only daily question
+        {
+            NavigationUtils.CurrentQuestion = question;
+        }
+        
+        Show(QuestionScreenController.Instance);
     }
 
     private void OnReturnButtonClicked()
     {
-        ShowLastScreen();
+        Show( HomeScreenController.Instance );
     }
 }

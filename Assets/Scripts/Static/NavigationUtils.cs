@@ -33,8 +33,8 @@ public static class NavigationUtils
 
     private static void SetNeighborQuestion(int i)
     {
-        IsNextQuestionPossible = true;
-        IsPreviousQuestionPossible = true;
+        IsPreviousQuestionPossible = navigableQuestionList.Count > 1;
+        IsNextQuestionPossible = navigableQuestionList.Count > 1;
         if (possibleNavigableQuestionList.Count == 0)
         {
             possibleNavigableQuestionList = new List<Question>(navigableQuestionList);
@@ -44,9 +44,10 @@ public static class NavigationUtils
         {
             case EQuestionNavigationType.CATEGORY:
             {
-                currentCategoryIndex = (currentCategoryIndex + i + possibleNavigableQuestionList.Count)
-                    % possibleNavigableQuestionList.Count;
-                CurrentQuestion = possibleNavigableQuestionList[currentCategoryIndex];
+                currentCategoryIndex = (currentCategoryIndex + i + navigableQuestionList.Count)
+                    % navigableQuestionList.Count;
+                CurrentQuestion = navigableQuestionList[currentCategoryIndex];
+                IsPreviousQuestionPossible = true;
                 break;
             }
 
@@ -77,6 +78,8 @@ public static class NavigationUtils
                 {
                     IsPreviousQuestionPossible = false;
                 }
+                
+                IsPreviousQuestionPossible = questionHistory.Count > 0 && currentHistoryIndex > 0;
                 break;
             }
         }
@@ -111,7 +114,7 @@ public static class NavigationUtils
         }
 
         possibleNavigableQuestionList = new List<Question>(navigableQuestionList);
-        IsPreviousQuestionPossible = navigableQuestionList.Count > 1;
+        IsPreviousQuestionPossible = false;
         IsNextQuestionPossible = navigableQuestionList.Count > 1;
 
         if( set_next_question )
