@@ -130,5 +130,15 @@ public static class QuestionUtils
         
         return Mathf.Round((float)category.NumberOfQuestionsAnsweredByPlayer / category.NumberOfQuestions * 100f);
     }
+    
+    public static int GetCurrentQuestionIndexInCurrentCategory()
+    {
+        if(NavigationUtils.CurrentCategory == null || NavigationUtils.CurrentQuestion == null)
+        {
+            Debug.LogWarning("Current category or current question is null.");
+            return -1;
+        }
+        return categoryQuestionMap[NavigationUtils.CurrentCategory].IndexOf(NavigationUtils.CurrentQuestion);
+    }
 }
 

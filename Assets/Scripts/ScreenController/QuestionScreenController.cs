@@ -9,17 +9,13 @@ using Random = System.Random;
 
 public class QuestionScreenController : BasicScreenController
 {
-    [ Header( "Question Panel" ) ]
-    [ SerializeField ] private TMP_Text questionText;
-    [ SerializeField ] private TMP_Text categoryText;
-    [ SerializeField ] private Image questionBackground;
-    [ Header( "Buttons" ) ]
-    [ SerializeField ] private Button previousQuestionButton;
-    [ SerializeField ] private Button nextQuestionButton;
     [ SerializeField ] private Button returnButton;
-    [ SerializeField ] private Button submitAnswerButton;
-    [ SerializeField ] private Button microphoneButton;
+    [ SerializeField ] private Image questionBackground;
+    [ SerializeField ] private TMP_Text categoryText;
+    [ SerializeField ] private TMP_Text questionNumberText;
+    [ SerializeField ] private TMP_Text questionText;
     [ SerializeField ] private TMP_InputField answerInputField;
+    [ SerializeField ] private NavBar navBar;
 
     private Category currentCategory;
     private Question currentQuestion;
@@ -44,9 +40,10 @@ public class QuestionScreenController : BasicScreenController
         questionText.text = currentQuestion.FullTitle;
         categoryText.text = currentCategory.Title;
         questionBackground.color = currentCategory.PageBackgroundColor;
+        questionNumberText.text = $"Question {QuestionUtils.GetCurrentQuestionIndexInCurrentCategory()} / {currentCategory.NumberOfQuestions}";
 
-        previousQuestionButton.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible );
-        nextQuestionButton.gameObject.SetActive( NavigationUtils.IsNextQuestionPossible );
+        //previousQuestionButton.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible );
+        //nextQuestionButton.gameObject.SetActive( NavigationUtils.IsNextQuestionPossible );
 
         if( !QuestionUtils.QuestionAnswerMap.ContainsKey( currentQuestion ) ||
             QuestionUtils.QuestionAnswerMap[ currentQuestion ].Count == 0 )
@@ -72,11 +69,7 @@ public class QuestionScreenController : BasicScreenController
     protected override void ToggleListeners( bool toggle )
     {
         base.ToggleListeners( toggle );
-        previousQuestionButton.onClick.SetListener( OnPreviousQuestionButtonClicked, toggle );
-        nextQuestionButton.onClick.SetListener( OnNextQuestionButtonClicked, toggle );
         returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
-        submitAnswerButton.onClick.SetListener( OnSubmitAnswerButtonClicked, toggle );
-        microphoneButton.onClick.SetListener( OnMicrophoneButtonClicked, toggle );
     }
 
     private void OnPreviousQuestionButtonClicked()
