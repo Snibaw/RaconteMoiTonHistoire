@@ -8,18 +8,19 @@ using UnityEngineInternal;
 
 public class CategoryScreenController : BasicScreenController
 {
-    [ Header( "Category Title" ) ]
-    [ SerializeField ] private TMP_Text categoryTitle;
-    [ SerializeField ] private TMP_Text categoryStats;
+    [ SerializeField ] private Button returnButton;
     [ SerializeField ] private Image categoryBackground;
+    [ SerializeField ] private TMP_Text categoryTitle;
+    [Header("Stats")]
+    [ SerializeField ] private TMP_Text categoryAnsweredStats;
+    [SerializeField] private TMP_Text categoryPercentageStats;
+    [SerializeField] private Slider categoryProgressBar;
     [ Header( "Question Panel" ) ]
     [ SerializeField ] private QuestionRef questionRefPrefab;
-    [SerializeField ] private QuestionButton categoryRandomPrefab;
     [ SerializeField ] private Transform questionsContainer;
-
-    [ Header( "Buttons" ) ]
-    [ SerializeField ] private Button returnButton;
-
+    [Header("NavBar")]
+    [SerializeField] private NavBar navBar;
+    
     private Category currentCategory;
 
     public static CategoryScreenController Instance { get; private set; }
@@ -35,9 +36,16 @@ public class CategoryScreenController : BasicScreenController
         base.OnShow();
 
         currentCategory = NavigationUtils.CurrentCategory;
-        categoryTitle.text = currentCategory.Title;
-        categoryStats.text = $"{currentCategory.NumberOfQuestions} questions - {QuestionUtils.GetPercentageOfAnswers( currentCategory )}%";
+        
         categoryBackground.color = currentCategory.PageBackgroundColor;
+        categoryTitle.text = currentCategory.Title;
+        categoryAnsweredStats.text = $"{currentCategory.NumberOfQuestions} questions";
+        float percentageOfAnswers = QuestionUtils.GetPercentageOfAnswers( currentCategory );
+        categoryPercentageStats.text = percentageOfAnswers + "%";
+        categoryProgressBar.value = percentageOfAnswers;
+        
+        // TODO : INIT NAV BAR
+        
         InitQuestionRefs();
     }
 
@@ -54,8 +62,6 @@ public class CategoryScreenController : BasicScreenController
             return;
         }
         
-        QuestionButton randomQuestionButton = Instantiate( categoryRandomPrefab, questionsContainer );
-        randomQuestionButton.navigationType = EQuestionNavigationType.CATEGORY_RANDOM;
         foreach( Question question in QuestionUtils.CategoryQuestionMap[ currentCategory ] )
         {
             QuestionRef questionRef = Instantiate( questionRefPrefab, questionsContainer );
