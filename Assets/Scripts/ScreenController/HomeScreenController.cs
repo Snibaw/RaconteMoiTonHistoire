@@ -1,21 +1,31 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class HomeScreenController : BasicScreenController
 {
-    [Header("Greeting Message")]
-    [SerializeField] private TMP_Text greetingText;
-    [SerializeField] private string greetingPattern = "Bonjour {0} !";
-    [Header("Questions")]
-    [SerializeField] private QuestionRef dailyQuestionRef;
-    [Header("Categories")]
-    [SerializeField] private CategoryRef categoryRefPrefab;
-    [SerializeField] private Transform categoriesContainer;
-    
-    private RefreshLayout categoriesContainerRefreshLayout;
-    
+    [ Header( "TopInfos" ) ]
+    [ SerializeField ] private Button profileButton;
+    [ SerializeField ] private TMP_Text dateText;
+    [ SerializeField ] private string datePattern = "{0}. {1} {2}.";
+    [ SerializeField ] private TMP_Text titleText;
+    [ SerializeField ] private string titlePattern = "Bonjour {0} !";
+    [ SerializeField ] private TMP_Text subTitleText;
+    [ SerializeField ] private string subTitlePattern = "Tu as répondu à {0} questions !";
+    [ Header( "SearchBar" ) ]
+    [ SerializeField ] private Button searchBarButton;
+    [ SerializeField ] private Button filterButton;
+    [ Header( "Questions" ) ]
+    [ SerializeField ] private QuestionRef dailyQuestionRef;
+    [ SerializeField ] private Button randomQuestionButton;
+    [ SerializeField ] private Button dropdownRandomQuestionButton;
+    [ Header( "Categories" ) ]
+    [ SerializeField ] private CategoryRef categoryRefPrefab;
+    [ SerializeField ] private Transform categoriesContainer;
+
     public static HomeScreenController Instance { get; private set; }
 
     public override void Init()
@@ -23,10 +33,12 @@ public class HomeScreenController : BasicScreenController
         base.Init();
         Instance = this;
 
-        greetingText.text = string.Format( greetingPattern, PlayerUtils.PlayerName );
-        dailyQuestionRef.SetQuestion(QuestionUtils.DailyQuestion);
+        dateText.text = GetDateString();
+        titleText.text = string.Format( titlePattern, PlayerUtils.PlayerName );
+        subTitleText.text = string.Format( subTitlePattern, PlayerUtils.TotalAnsweredQuestions );
         
-        categoriesContainerRefreshLayout = categoriesContainer.GetComponent<RefreshLayout>();
+        dailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );
+        
         InitCategoryRefs();
     }
 
@@ -35,19 +47,64 @@ public class HomeScreenController : BasicScreenController
         base.ToggleListeners( toggle );
         CategoryRef.categoryRefClickedEvent.SetListener( OnCategoryRefClicked, toggle );
         QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
+        profileButton.onClick.SetListener( OnProfileButtonClicked, toggle );
+        searchBarButton.onClick.SetListener( OnSearchBarButtonClicked, toggle );
+        filterButton.onClick.SetListener( OnFilterButtonClicked, toggle );
+        randomQuestionButton.onClick.SetListener( OnRandomQuestionButtonClicked, toggle );
+        dropdownRandomQuestionButton.onClick.SetListener( OnDropwdownRandomQuestionButtonClicked, toggle );
+    }
+
+    private void OnDropwdownRandomQuestionButtonClicked()
+    {
+        Debug.Log( "Dropdown random question button clicked !" );
+    }
+
+    private void OnRandomQuestionButtonClicked()
+    {
+        Debug.Log( "Random question button clicked !" );
+    }
+
+    private void OnFilterButtonClicked()
+    {
+        Debug.Log( "Filter button clicked !" );
+    }
+
+    private void OnSearchBarButtonClicked()
+    {
+        Debug.Log( "Search bar button clicked !" );
+    }
+
+    private void OnProfileButtonClicked()
+    {
+        Debug.Log( "Profile button clicked !" );
+    }
+    
+    
+
+    private string GetDateString()
+    {
+        string dayOfWeek = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetDayName( System.DateTime.Now.DayOfWeek );
+        string formattedDayOfWeek = char.ToUpper( dayOfWeek[0] ) + dayOfWeek.Substring( 1, Math.Min(2, dayOfWeek.Length - 1 ) ).ToLower();
+        
+        string month = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName( System.DateTime.Now.Month );
+        string formattedMonth = char.ToUpper( month[0] ) + month.Substring( 1, Math.Min(2, month.Length - 1 ) ).ToLower();
+        
+        string day = System.DateTime.Now.Day.ToString();
+        
+        return string.Format( datePattern, formattedDayOfWeek, day, formattedMonth );
     }
 
     private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
     {
-        NavigationUtils.SetNavigationType(navigation_type, question == null);
-        
+        NavigationUtils.SetNavigationType( navigation_type, question == null );
+
         if( question != null ) // Only daily question
         {
             NavigationUtils.CurrentQuestion = question;
             NavigationUtils.CurrentCategory = question.Category;
         }
-        
-        Show(QuestionScreenController.Instance);
+
+        Show( QuestionScreenController.Instance );
     }
 
     private void OnCategoryRefClicked( Category category )
@@ -58,17 +115,15 @@ public class HomeScreenController : BasicScreenController
 
     private void InitCategoryRefs()
     {
-        foreach ( Transform child in categoriesContainer )
+        foreach( Transform child in categoriesContainer )
         {
             Destroy( child.gameObject );
-        }    
-            
-        foreach ( Category category in QuestionUtils.Categories.Values )
+        }
+
+        foreach( Category category in QuestionUtils.Categories.Values )
         {
             CategoryRef categoryRef = Instantiate( categoryRefPrefab, categoriesContainer );
             categoryRef.SetCategory( category );
         }
-        
-        categoriesContainerRefreshLayout.RefreshLayoutNow();
     }
 }

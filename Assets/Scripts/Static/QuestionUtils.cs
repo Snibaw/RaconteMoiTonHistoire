@@ -109,6 +109,8 @@ public static class QuestionUtils
             // C'est forcément la réponse du joueur actuel
             question.AnsweredByPlayer = true;
             question.Category.NumberOfQuestionsAnsweredByPlayer++;
+            // Ajout dans le nombre de réponses totales
+            PlayerUtils.TotalAnsweredQuestions++;
         }
 
         foreach( KeyValuePair<Question, List<Answer>> entry in questionAnswerMap )

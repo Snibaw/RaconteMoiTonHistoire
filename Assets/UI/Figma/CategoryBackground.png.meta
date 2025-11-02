@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 13d3b17712603de4c93594441b50e0b4
+guid: d1496a4f33b7d3e488b47532131941dd
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8824451831692788045
-    second: Background (11)_0
+      213: 821870444114525342
+    second: Background (18)_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -105,7 +105,7 @@ TextureImporter:
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
-    overridden: 0
+    overridden: 1
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0

@@ -2,6 +2,8 @@ using UnityEngine;
 
 public static class PlayerUtils
 {
+    public static int TotalAnsweredQuestions { get; set; } = 0;
+    
     private static string playerName;
 
     public static string PlayerName
