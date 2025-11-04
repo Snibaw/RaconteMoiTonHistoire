@@ -1,8 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
-public static class CSVReader
+public static class CSVUtils
 {
     public static List<Dictionary<string, string>> Read(string file_path)
     {
@@ -24,58 +25,40 @@ public static class CSVReader
         return rows;
     }
     
-     public static List<CategoryDto> GetAllCategories()
+     public static List<Category> GetAllCategories()
      { 
-         List<CategoryDto> categoriesDto = new List<CategoryDto>();
          List<Dictionary<string, string>> rows = Read( Path.Combine( Application.streamingAssetsPath, "RMTH - Catégories.tsv" ) ); 
-         foreach (Dictionary<string, string> row in rows)
-         {
-             categoriesDto.Add( new CategoryDto(
-                 int.Parse( row[ "id" ] ),
+         
+         return rows.Select( row => new Category( int.Parse( row[ "id" ] ),
                  row[ "title" ],
                  row[ "iconBase64" ],
                  row[ "iconBackgroundColor" ],
                  row[ "pageBackgroundColor" ],
-                 row[ "lastUpdated" ]
-             ) );
-         }
-
-         return categoriesDto;
+                 row[ "lastUpdated" ] ) )
+             .ToList();
      }
     
-    public static List<QuestionDto> GetAllQuestions()
+    public static List<Question> GetAllQuestions()
     {
-        List<QuestionDto> questionsDto = new List<QuestionDto>();
-        List<Dictionary<string, string>> rows = Read( Path.Combine( Application.streamingAssetsPath, "RMTH - Questions.tsv" ) ); 
-        foreach (Dictionary<string, string> row in rows)
-        {
-            questionsDto.Add( new QuestionDto(
-                int.Parse( row[ "id" ] ),
+        List<Dictionary<string, string>> rows = Read( Path.Combine( Application.streamingAssetsPath, "RMTH - Questions.tsv" ) );
+
+        return rows.Select( row => new Question( int.Parse( row[ "id" ] ),
                 int.Parse( row[ "categoryId" ] ),
                 row[ "shortTitle" ],
                 row[ "fullTitle" ],
-                row[ "lastUpdated" ]
-            ) );
-        }
-
-        return questionsDto;
+                row[ "lastUpdated" ] ) )
+            .ToList();
     }
 
-    public static List<AnswerDto> GetAllAnswers()
+    public static List<Answer> GetAllAnswers()
     {
-        List<AnswerDto> answersDto = new List<AnswerDto>();
         List<Dictionary<string, string>> rows = Read( Path.Combine( Application.streamingAssetsPath, "RMTH - Réponses.tsv" ) );
-        foreach (Dictionary<string, string> row in rows)
-        {
-            answersDto.Add( new AnswerDto(
-                int.Parse( row[ "id" ] ),
+
+        return rows.Select( row => new Answer( int.Parse( row[ "id" ] ),
                 int.Parse( row[ "questionId" ] ),
                 row[ "allText" ],
-                row["shortText" ],
-                row[ "lastUpdated" ]
-            ) );
-        }
-        
-        return answersDto;
+                row[ "shortText" ],
+                row[ "lastUpdated" ] ) )
+            .ToList();
     }
 }

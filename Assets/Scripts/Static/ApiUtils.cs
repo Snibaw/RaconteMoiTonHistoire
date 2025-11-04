@@ -5,15 +5,12 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 
-public static class ApiClient
+public static class ApiUtils
 {
     private const string BASE_URL = "https://rmth.alexpedia.fr/api/";
     
     public async static Task<bool> IsOnline()
     {
-#if UNITY_EDITOR
-        return ReferenceManager.Instance.ReferenceSo.DebugSo.DataFetchType == Enums.EDataFetchType.API;
-#endif
         try
         {
             using HttpClient client = new HttpClient();
@@ -43,7 +40,7 @@ public static class ApiClient
             try
             {
                 string json = request.downloadHandler.text;
-                CategoryDto[] categories = JsonHelper.FromJson<CategoryDto>(json);
+                CategoryDto[] categories = JsonUtils.FromJson<CategoryDto>(json);
                 return new List<CategoryDto>(categories);
             }
             catch (Exception e)
@@ -72,7 +69,7 @@ public static class ApiClient
             try
             {
                 string json = request.downloadHandler.text;
-                QuestionDto[] questions = JsonHelper.FromJson<QuestionDto>(json);
+                QuestionDto[] questions = JsonUtils.FromJson<QuestionDto>(json);
                 return new List<QuestionDto>(questions);
             }
             catch (Exception e)
@@ -101,7 +98,7 @@ public static class ApiClient
             try
             {
                 string json = request.downloadHandler.text;
-                AnswerDto[] answers = JsonHelper.FromJson<AnswerDto>(json);
+                AnswerDto[] answers = JsonUtils.FromJson<AnswerDto>(json);
                 return new List<AnswerDto>(answers);
             }
             catch (Exception e)

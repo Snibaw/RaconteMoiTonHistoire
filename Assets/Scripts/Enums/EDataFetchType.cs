@@ -1,9 +1,7 @@
-﻿namespace Enums
+﻿public enum EDataFetchType
 {
-    public enum EDataFetchType
-    {
-        API,
-        SAVE,
-        FILE
-    }
+    AUTO,
+    API,
+    CACHE,
+    EXCEL
 }

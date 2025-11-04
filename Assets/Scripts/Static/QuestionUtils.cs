@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -30,13 +31,13 @@ public static class QuestionUtils
         }
     }
 
-    public async static Task RefreshAll()
+    public async static Task FetchAll()
     {
         ClearAllQuestionData();
-        bool isOnline = await ApiClient.IsOnline();
-        await RefreshCategoriesDto(isOnline);
-        await RefreshQuestionsDto(isOnline);
-        await RefreshAnswersDto(isOnline);
+        EDataFetchType fetchType = await CacheUtils.GetFetchType();
+        await FetchCategories( fetchType );
+        await FetchQuestions( fetchType );
+        await FetchAnswers( fetchType );
         RefreshCategoriesQuestionsLink();
         RefreshQuestionsAnswersLink();
     }
@@ -51,55 +52,134 @@ public static class QuestionUtils
         questionAnswerMap.Clear();
     }
 
-    private async static Task RefreshCategoriesDto( bool is_online )
+    private async static Task FetchCategories( EDataFetchType fetch_type )
     {
-        List<CategoryDto> categoriesDto;
-        if(is_online) categoriesDto = await ApiClient.GetAllCategories();
-        else categoriesDto = CSVReader.GetAllCategories();
+        List<Category> categoryList = new List<Category>();
 
-        foreach( CategoryDto categoryDto in categoriesDto )
+        switch( fetch_type )
         {
-            //Init
-            Category category = new Category( categoryDto );
-            categories[category.Id] = category;
+            case EDataFetchType.API:
+                try
+                {
+                    List<CategoryDto> categoriesDto = await ApiUtils.GetAllCategories();
+                    categoryList = categoriesDto.ConvertAll( dto => new Category( dto ) );
+
+                    CacheUtils.LocalSaveData.categories = categoriesDto.ConvertAll( dto => new CategorySave
+                    {
+                        data = dto, isSynced = true
+                    } );
+
+                    CacheUtils.Save();
+                }
+                catch( Exception ex )
+                {
+                    Debug.LogWarning( $"FetchCategories failed: {ex}" );
+                    await FetchCategories( CacheUtils.Exists() ? EDataFetchType.CACHE : EDataFetchType.EXCEL );
+                    return;
+                }
+
+                break;
+            case EDataFetchType.CACHE:
+                categoryList = CacheUtils.LocalSaveData.categories.ConvertAll( save => new Category( save ) );
+                break;
+            case EDataFetchType.EXCEL:
+                categoryList = CSVUtils.GetAllCategories();
+                break;
+        }
+
+        foreach( Category category in categoryList )
+        {
+            categories[ category.Id ] = category;
         }
     }
 
-    private async static Task RefreshQuestionsDto( bool is_online )
+    private async static Task FetchQuestions( EDataFetchType fetch_type )
     {
-        List<QuestionDto> questionsDto;
-        if(is_online) questionsDto = await ApiClient.GetAllQuestions();
-        else questionsDto = CSVReader.GetAllQuestions();
+        List<Question> questionList = new List<Question>();
 
-        foreach( QuestionDto questionDto in questionsDto )
+        switch( fetch_type )
+        {
+            case EDataFetchType.API:
+                try
+                {
+                    List<QuestionDto> questionsDto = await ApiUtils.GetAllQuestions();
+                    questionList = questionsDto.ConvertAll( dto => new Question( dto ) );
+
+                    CacheUtils.LocalSaveData.questions = questionsDto.ConvertAll( dto => new QuestionSave
+                    {
+                        data = dto, isSynced = true
+                    } );
+
+                    CacheUtils.Save();
+                }
+                catch( Exception ex )
+                {
+                    Debug.LogWarning( $"FetchQuestions failed: {ex}" );
+                    await FetchQuestions( CacheUtils.Exists() ? EDataFetchType.CACHE : EDataFetchType.EXCEL );
+                    return;
+                }
+
+                break;
+            case EDataFetchType.CACHE:
+                questionList = CacheUtils.LocalSaveData.questions.ConvertAll( save => new Question( save ) );
+                break;
+            case EDataFetchType.EXCEL:
+                questionList = CSVUtils.GetAllQuestions();
+                break;
+        }
+
+        foreach( Question question in questionList )
         {
             //Init
-            Question question = new Question( questionDto );
+            if( !categories.ContainsKey( question.Category.Id ) ) continue;
+            question.Category = categories[ question.Category.Id ];
 
-            //If no category linked to this question, skip
-            if( !categories.ContainsKey( questionDto.categoryId ) ) continue;
-            question.Category = categories[ questionDto.categoryId ];
-
-            questions[ questionDto.id ] = question;
+            questions[ question.Id ] = question;
         }
     }
 
-    private async static Task RefreshAnswersDto( bool is_online )
+    private async static Task FetchAnswers( EDataFetchType fetch_type )
     {
-        List<AnswerDto> answersDto;
-        if(is_online) answersDto = await ApiClient.GetAllAnswers();
-        else answersDto = CSVReader.GetAllAnswers();
+        List<Answer> answerList = new List<Answer>();
 
-        foreach( AnswerDto answerDto in answersDto )
+        switch( fetch_type )
+        {
+            case EDataFetchType.API:
+                try
+                {
+                    List<AnswerDto> answersDto = await ApiUtils.GetAllAnswers();
+                    answerList = answersDto.ConvertAll( dto => new Answer( dto ) );
+
+                    CacheUtils.LocalSaveData.answers = answersDto.ConvertAll( dto => new AnswerSave
+                    {
+                        data = dto, isSynced = true
+                    } );
+
+                    CacheUtils.Save();
+                }
+                catch( Exception ex )
+                {
+                    Debug.LogWarning( $"FetchAnswers failed: {ex}" );
+                    await FetchAnswers( CacheUtils.Exists() ? EDataFetchType.CACHE : EDataFetchType.EXCEL );
+                    return;
+                }
+
+                break;
+            case EDataFetchType.CACHE:
+                answerList = CacheUtils.LocalSaveData.answers.ConvertAll( save => new Answer( save ) );
+                break;
+            case EDataFetchType.EXCEL:
+                answerList = CSVUtils.GetAllAnswers();
+                break;
+        }
+
+        foreach( Answer answer in answerList )
         {
             //Init
-            Answer newAnswer = new Answer( answerDto );
+            if( !questions.ContainsKey( answer.Question.Id ) ) continue;
+            answer.Question = questions[ answer.Question.Id ];
 
-            //If no question linked to this answer, skip
-            if( !questions.ContainsKey( answerDto.questionId ) ) continue;
-            newAnswer.Question = questions[ answerDto.questionId ];
-
-            answers[ answerDto.id ] = newAnswer;
+            answers[ answer.Id ] = answer;
         }
     }
 
@@ -129,7 +209,7 @@ public static class QuestionUtils
             }
 
             questionAnswerMap[ answer.Question ].Add( answer );
-            
+
             answer.Question.NumberOfAnswers++;
 
             if( !answer.Question.AnsweredByPlayer )
@@ -138,7 +218,7 @@ public static class QuestionUtils
                 //It's the player's answer
                 answer.Question.AnsweredByPlayer = true;
                 answer.Question.Category.NumberOfQuestionsAnsweredByPlayer++;
-                
+
                 PlayerUtils.TotalAnsweredQuestions++;
             }
         }
@@ -147,7 +227,7 @@ public static class QuestionUtils
     private static Question GetDailyQuestion()
     {
         //TODO : implement real daily question
-        return Questions[ 1 ]; 
+        return Questions[ 1 ];
     }
 
     public static float GetPercentageOfAnswers( Category category )

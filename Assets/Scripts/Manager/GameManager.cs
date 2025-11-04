@@ -6,7 +6,7 @@ public class GameManager : MonoBehaviour
 {
     async void Start()
     {
-        await QuestionUtils.RefreshAll();
+        await QuestionUtils.FetchAll();
         ScreensManager.Instance.Init();
     }
 }
