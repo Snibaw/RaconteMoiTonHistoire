@@ -25,4 +25,12 @@ public class Answer
         Question = QuestionUtils.Questions[answer_so.QuestionSo.ID];
         LastUpdated = DateTime.Now;
     }
+    
+    public Answer( AnswerDto answer_dto )
+    {
+        Id = answer_dto.id;
+        ShortText = answer_dto.shortText;
+        FullText = answer_dto.allText; ;
+        LastUpdated = DateTime.Parse( answer_dto.lastUpdated );
+    }
 }

@@ -23,4 +23,12 @@ public class Question
         Category = QuestionUtils.Categories[question_so.CategorySo.ID];
         LastUpdated = DateTime.Now;
     }
+    
+    public Question( QuestionDto question_dto )
+    {
+        Id = question_dto.id;
+        ShortTitle = question_dto.shortTitle;
+        FullTitle = question_dto.fullTitle; ;
+        LastUpdated = DateTime.Parse( question_dto.lastUpdated );
+    }
 }
