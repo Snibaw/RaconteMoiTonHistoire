@@ -1,0 +1,451 @@
+id	shortTitle	fullTitle	categoryId	lastUpdated
+1	Premier souvenir	Quel est ton tout premier souvenir d’enfance ?	1	
+2	Maison enfance	À quoi ressemblait la maison où tu as grandi ?	1	
+3	Quartier	Comment décrirais-tu ton quartier d’enfance ?	1	
+4	Jeux préférés	Quels jeux aimais-tu le plus quand tu étais petit ?	1	
+5	Objet précieux	Aavais-tu un objet précieux ou un doudou ?	1	
+6	Amis enfance	Qui étaient tes amis proches dans ton enfance ?	1	
+7	Activités enfant	Quelles activités faisais-tu le plus enfant ?	1	
+8	Rêves enfant	Quel était ton rêve ou métier d’enfant ?	1	
+9	Animal préféré	Quel était ton animal préféré quand tu étais enfant ?	1	
+10	Repas enfance	Quel plat te rappelle le plus ton enfance ?	1	
+11	Traditions famille	Aviez-vous des traditions familiales quand tu étais petit ?	1	
+12	Peur enfant	De quoi avais-tu le plus peur quand tu étais enfant ?	1	
+13	Fêtes enfance	Quel souvenir as-tu d'un anniversaire mémorable ?	1	
+14	École début	Comment s'est passée ta première rentrée scolaire ?	1	
+15	Vacances enfant	Comment passais-tu les vacances quand tu étais petit ?	1	
+16	Frères sœurs	Quelle était ta relation avec tes frères et sœurs ?	1	
+17	Parents enfance	Comment décrirais-tu tes parents quand tu étais petit ?	1	
+18	Discipline	Avais-tu des règles strictes à la maison ?	1	
+19	Sorties famille	Quel type de sorties faisiez-vous en famille ?	1	
+20	Jeu société	Quel jeu de société adorais-tu enfant ?	1	
+21	Moment heureux	Quel est ton plus beau souvenir d’enfance ?	1	
+22	Dessin animé	Quel dessin animé regardais-tu tout le temps ?	1	
+23	Bêtise faite	Quelle est la plus grosse bêtise que tu aies faite ?	1	
+24	Cadeau marquant	Quel cadeau t’a le plus marqué ?	1	
+25	Apprentissage clé	Qu'as-tu appris très tôt dans ta vie ?	1	
+26	Héros enfant	Avais-tu un héros ou modèle enfant ?	1	
+27	Matière préférée	Quelle était ta matière préférée à l’école enfant ?	1	
+28	Goûter préféré	Quel était ton goûter favori enfant ?	1	
+29	Habitudes familiales	Avez-vous des habitudes familiales particulières ?	1	
+30	Photo enfance	Quelle photo d’enfance a la plus belle histoire ?	1	
+31	Premier souvenir du collège	Quel est ton premier souvenir marquant du collège ?	2	
+32	Lycée vs collège	Comment as-tu vécu le passage du collège au lycée ?	2	
+33	Amitiés marquantes	Quels amis t'ont le plus marqué durant ton adolescence et pourquoi ?	2	
+34	Rébellion ado	Quelle a été ta plus grosse période de rébellion ?	2	
+35	Première liberté	Quel moment t’a donné pour la première fois un vrai sentiment de liberté ?	2	
+36	Passions ado	Quelles étaient tes passions à l’adolescence ?	2	
+37	Changement physique	Comment as-tu vécu les changements physiques de l’adolescence ?	2	
+38	Première sortie	Raconte ta première soirée ou sortie entre amis ?	2	
+39	Activités extrascolaires	Quels clubs ou activités faisais-tu après l’école ?	2	
+40	Premier téléphone	Comment était ton premier téléphone et comment l’utilisais-tu ?	2	
+41	Musique préférée	Quelle musique te représentait le plus à l’époque ?	2	
+42	Style vestimentaire	Quel était ton style vestimentaire d’adolescent ?	2	
+43	Mode influence	Quelle mode ou tendance de l'époque suivais-tu ?	2	
+44	Conflits familiaux	Te souviens-tu d’un conflit marquant avec ta famille ?	2	
+45	Vie amoureuse ado	Comment as-tu découvert l’amour à l’adolescence ?	2	
+46	Premier cœur brisé	Racontes-tu ta première déception amoureuse ?	2	
+47	Peurs ado	De quoi avais-tu le plus peur à l’adolescence ?	2	
+48	Rêve de l'époque	Quels étaient tes plus grands rêves à cet âge ?	2	
+49	Télé & internet	Quel rôle jouaient la télévision et internet dans ta vie ado ?	2	
+50	Réseaux sociaux début	Comment as-tu vécu l’arrivée des réseaux sociaux ?	2	
+51	Relations avec profs	Avais-tu des professeurs qui t’ont marqué, en bien ou en mal ?	2	
+52	Résultats scolaires	Comment étaient tes résultats scolaires ?	2	
+53	Travail étudiant	As-tu eu un petit boulot pendant ton adolescence ?	2	
+54	Camarades de classe	Comment te sentais-tu dans ta classe en général ?	2	
+55	Identité	Comment voyais-tu ton identité à l'époque ?	2	
+56	Expérience marquante	Quelle expérience de ton adolescence t’a le plus transformé ?	2	
+57	Vie familiale	Comment se passait la vie à la maison pendant ton adolescence ?	2	
+58	Inspiration ado	Qui était ton modèle ou inspiration à cet âge ?	2	
+59	Grosse bêtise	Quelle est la plus grosse bêtise que tu as faite ado ?	2	
+60	Message à soi-même	Quel conseil donnerais-tu à l’adolescent que tu étais ?	2	
+61	Première école	À quoi ressemblait ton école primaire ?	3	
+62	Profs marquants	Quels professeurs t'ont marqué ?	3	
+63	Matière préférée	Quelle était ta matière préférée, et pourquoi ?	3	
+64	Matière détestée	Quelle matière détestais-tu le plus ?	3	
+65	Bulletins	Comment réagissais-tu aux bulletins scolaires ?	3	
+66	Travail groupe	Que pensais-tu des travaux de groupe ?	3	
+67	Cantine	Quels souvenirs as-tu de la cantine ?	3	
+68	Trajet école	Comment allais-tu à l'école ?	3	
+69	Premier jour	Te souviens-tu de ton premier jour d'école ?	3	
+70	Dernier jour	Comment s'est passé ton dernier jour d'école ?	3	
+71	Punition	As-tu déjà été puni à l'école ? Pourquoi ?	3	
+72	Meilleur souvenir	Ton meilleur souvenir d'école ?	3	
+73	Pire souvenir	Ton pire souvenir d'école ?	3	
+74	Sorties scolaires	Quelles sorties scolaires t'ont marqué ?	3	
+75	Clubs	Participais-tu à des clubs scolaires ?	3	
+76	Notes	Comment vivais-tu les notes et examens ?	3	
+77	Examens	Quel examen t’a le plus stressé ?	3	
+78	Orientation	Comment as-tu choisi ton orientation ?	3	
+79	Tuteur modèle	Qui t’a encouragé dans tes études ?	3	
+80	Vie sociale	Quelle était ta vie sociale à l’école ?	3	
+81	Motivation	Qu’est-ce qui te motivait à apprendre ?	3	
+82	Échec scolaire	As-tu déjà redoublé ou failli redoubler ?	3	
+83	Injustices	As-tu vécu des injustices à l’école ?	3	
+84	Objets école	Quels objets d’école t’ont marqué ?	3	
+85	Discipline	Comment te comportais-tu en classe ?	3	
+86	Rituels	Avais-tu des rituels scolaires ?	3	
+87	Système scolaire	Qu'aimerais-tu changer à l'école ?	3	
+88	Premier exposé	Quel souvenir gardes-tu de ton premier exposé ?	3	
+89	Notes parents	Comment tes parents vivaient tes résultats ?	3	
+90	Message école	Quel conseil donnerais-tu à toi élève ?	3	
+91	Début adulte	Comment s’est passé ton entrée dans la vie adulte ?	4	
+92	Indépendance	Quand t’es-tu senti autonome pour la première fois ?	4	
+93	Premier logement	Raconte ton premier logement.	4	
+94	Budget	Comment as-tu appris à gérer ton argent ?	4	
+95	Décisions	Quelle grande décision adulte as-tu dû prendre ?	4	
+96	Doutes	Quels doutes as-tu eus en devenant adulte ?	4	
+97	Vie sociale	Comment as-tu entretenu tes amitiés adultes ?	4	
+98	Routine	À quoi ressemblait ta routine d'adulte ?	4	
+99	Responsabilités	Quelles responsabilités t'ont marqué ?	4	
+100	Stabilité	Quand as-tu ressenti une stabilité dans ta vie ?	4	
+101	Moments difficiles	Quels défis as-tu dû surmonter à l’âge adulte ?	4	
+102	Choix importants	Quel choix adulte a le plus influencé ta vie ?	4	
+103	Achat important	Quel premier achat important as-tu fait ?	4	
+104	Changements	Quel changement d’adulte t’a le plus transformé ?	4	
+105	Santé	Comment as-tu pris soin de ta santé adulte ?	4	
+106	Équilibre vie	Comment gères-tu vie pro / perso ?	4	
+107	Priorités	Quelles sont devenues tes priorités en grandissant ?	4	
+108	Rêves adulte	Quels rêves as-tu poursuivi à l’âge adulte ?	4	
+109	Vie sociale	Comment a évolué ton cercle social ?	4	
+110	Relations famille	Comment ont évolué tes relations familiales ?	4	
+111	Objectifs	Quels objectifs t’ont guidé ?	4	
+112	Fiertés	De quoi es-tu le plus fier ?	4	
+113	Erreurs	Quelle erreur t’a fait le plus grandir ?	4	
+114	Succès	Quel a été ton plus beau succès ?	4	
+115	Moments clés	Quels moments clés ont marqué ta vie adulte ?	4	
+116	Gratitude	Pour quoi es-tu reconnaissant ?	4	
+117	Apprentissages	Que t’a appris la vie d’adulte ?	4	
+118	Stress	Comment gérais-tu le stress ?	4	
+119	Recommencer	Que referais-tu différemment ?	4	
+120	Message	Quel conseil donnerais-tu à un jeune adulte ?	4	
+121	Parents	Parle-moi de tes parents.	5	
+122	Frères sœurs	Quels souvenirs avec tes frères/sœurs ?	5	
+123	Grand-parents	Quels souvenirs avec tes grands-parents ?	5	
+124	Règles maison	Y avait-il des règles strictes à la maison ?	5	
+125	Rituels famille	Quels rituels familiaux avais-vous ?	5	
+126	Vacances famille	Souvenirs de vacances en famille ?	5	
+127	Repas famille	Comment se passaient les repas en famille ?	5	
+128	Moments drôles	Moment drôle vécu en famille ?	5	
+129	Conflits	As-tu vécu des conflits familiaux ?	5	
+130	Traditions	Quelles traditions familiales te tenaient à cœur ?	5	
+131	Événements	Quels grands événements familiaux t’ont marqué ?	5	
+132	Perte proche	As-tu perdu un proche jeune ?	5	
+133	Val. famille	Quelles valeurs familiales t'ont formé ?	5	
+134	Soutien	Quand ta famille t'a-t-elle soutenu ?	5	
+135	Transmission	Que souhaites-tu transmettre à ta famille ?	5	
+136	Cousins cousines	Avais-tu une relation forte avec tes cousins ?	5	
+137	Fratrie rôle	Quel rôle avais-tu dans la fratrie ?	5	
+138	Nom famille	Que représente ton nom de famille ?	5	
+139	Naissances	Souvenirs de naissances dans la famille ?	5	
+140	Mariages	Souvenirs de mariages dans la famille ?	5	
+141	Séparations	As-tu vécu des séparations familiales ?	5	
+142	Soutiens difficiles	Moments difficiles en famille ?	5	
+143	Héritage moral	Quel héritage moral as-tu reçu ?	5	
+144	Héros famille	Qui était le “héros” de ta famille pour toi ?	5	
+145	Maison famille	Décris la maison de ton enfance.	5	
+146	Humour famille	Comment était l'humour dans ta famille ?	5	
+147	Célébrations	Comment célébriez-vous les fêtes ?	5	
+148	Appels	Comment gardiez-vous contact ?	5	
+149	Éducation	Quel style éducatif dans ta famille ?	5	
+150	Message	Quel message laisserais-tu à ta famille ?	5	
+151	Premier amour	Te souviens-tu de ton premier amour ?	6	
+152	Rencontre marquante	Comment as-tu rencontré quelqu’un qui t’a marqué ?	6	
+153	Grande histoire	Quelle est ta plus belle histoire d'amour ?	6	
+154	Coup de foudre	As-tu déjà vécu un coup de foudre ?	6	
+155	Rupture marquante	Une rupture t’a-t-elle profondément changé(e) ?	6	
+156	Ce que tu cherches	Qu’attends-tu le plus d’une relation ?	6	
+157	Déclaration amour	Quelle a été ta plus belle déclaration ?	6	
+158	Chose touchante	Quel geste amoureux t'a le plus ému ?	6	
+159	Moment romantique	Quel est ton souvenir romantique préféré ?	6	
+160	Premier rendez-vous	Ton meilleur premier rendez-vous ?	6	
+161	Qualité essentielle	Quelle qualité est indispensable en amour ?	6	
+162	Apprentissage amour	Qu’as-tu appris grâce à l’amour ?	6	
+163	Moment difficile	Quel moment difficile avez-vous surmonté ?	6	
+164	Chose folle	Quelle folie as-tu faite par amour ?	6	
+165	Cadeau marquant	Quel cadeau amoureux t’a le plus marqué ?	6	
+166	Complicité	Comment définis-tu la complicité amoureuse ?	6	
+167	Preuve d’amour	Quelle est ta façon de montrer ton amour ?	6	
+168	Relation idéale	Comment imagines-tu une relation idéale ?	6	
+169	Vision long terme	Que signifie construire à deux pour toi ?	6	
+170	Distance	As-tu déjà vécu une relation à distance ?	6	
+171	Pardon amour	Est-il possible de tout pardonner en amour ?	6	
+172	Regret amour	Quel choix amoureux regrettes-tu ?	6	
+173	Leçon cœur	Quelle leçon ton cœur a-t-il appris ?	6	
+174	Admiration	Qu’admires-tu le plus chez ton/ta partenaire idéal(e) ?	6	
+175	Routine amour	Comment entretiens-tu l’amour au quotidien ?	6	
+176	Modèle couple	Quel couple t’inspire ?	6	
+177	Chanson amour	Quelle chanson représente le mieux l’amour pour toi ?	6	
+178	Surprise amoureuse	As-tu déjà préparé une surprise marquante ?	6	
+179	Compromis	Quel compromis est important en amour ?	6	
+180	Définition amour	Comment définirais-tu l’amour ?	6	
+181	Premier ami	Qui a été ton premier vrai ami ?	7	
+182	Amitié forte	Quelle amitié a le plus compté ?	7	
+183	Rencontre ami	Comment as-tu rencontré ton ami le plus proche ?	7	
+184	Qualité ami	Qu’attends-tu d’un ami ?	7	
+185	Trahison	As-tu déjà vécu une trahison amicale ?	7	
+186	Fou rire	Quel est ton plus grand fou rire entre amis ?	7	
+187	Soutien amical	Quand un ami t’a-t-il vraiment aidé ?	7	
+188	Amitié longue	Quelle amitié dure depuis le plus longtemps ?	7	
+189	Voyage amis	As-tu voyagé avec des amis ? Souvenir ?	7	
+190	Conflit ami	Comment résous-tu un conflit entre amis ?	7	
+191	Perte ami	As-tu perdu un ami important ?	7	
+192	Première soirée	Souvenir d’une première soirée mémorable ?	7	
+193	Geste amitié	Quel geste d’amitié t’a marqué ?	7	
+194	Épreuve	Quelle épreuve a renforcé une amitié ?	7	
+195	Différences	Comment gères-tu les différences avec un ami ?	7	
+196	Déception ami	Une déception amicale t’a-t-elle changé(e) ?	7	
+197	Admiration ami	Que respectes-tu le plus chez tes amis ?	7	
+198	Rituel amis	As-tu un rituel avec tes amis ?	7	
+199	Ami online	As-tu créé une amitié en ligne ?	7	
+200	Secret ami	Quel secret un ami t’a-t-il confié ?	7	
+201	Amitié perdue	As-tu perdu contact avec quelqu’un ? Pourquoi ?	7	
+202	Soutien toi	Comment soutiens-tu tes amis ?	7	
+203	Élargir cercle	Comment rencontres-tu de nouveaux amis ?	7	
+204	Ami d’enfance	As-tu gardé des amis d’enfance ?	7	
+205	Qualité rare	Quelle rare qualité as-tu vue chez un ami ?	7	
+206	Projet amis	As-tu construit un projet avec un ami ?	7	
+207	Héros ami	Quel ami est un exemple pour toi ?	7	
+208	Amitié toxique	Comment reconnais-tu une amitié toxique ?	7	
+209	Meilleur souvenir	Ton plus beau souvenir entre amis ?	7	
+210	Définition amitié	Comment définirais-tu l’amitié ?	7	
+211	Premier job	Quel a été ton premier job ?	8	
+212	Rêve pro	Quel était ton métier rêvé enfant ?	8	
+213	Décisif pro	Quel choix pro a changé ta vie ?	8	
+214	Mentor	As-tu eu un mentor au travail ?	8	
+215	Premier jour	Souvenir de ton premier jour au travail ?	8	
+216	Plus grande fierté	De quoi es-tu le plus fier professionnellement ?	8	
+217	Plus grosse difficulté	Quel défi professionnel t’a marqué ?	8	
+218	Échec pro	Quel échec t’a appris le plus ?	8	
+219	Projet marquant	Quel projet t’a le plus marqué ?	8	
+220	Compétence clé	Quelle compétence t’a le plus servi ?	8	
+221	Travail d’équipe	Ta meilleure expérience en équipe ?	8	
+222	Conflit travail	As-tu déjà vécu un conflit au travail ?	8	
+223	Évolution	Comment as-tu évolué professionnellement ?	8	
+224	Déclic carrière	Quand as-tu compris ta voie professionnelle ?	8	
+225	Reconnaissance	Comment as-tu reçu une reconnaissance importante ?	8	
+226	Culture entreprise	Quelle culture d’entreprise t’a marqué ?	8	
+227	Télétravail	Que penses-tu du télétravail ?	8	
+228	Pression	Comment gères-tu la pression au travail ?	8	
+229	Burnout	As-tu déjà frôlé le burnout ?	8	
+230	Inspiration	Qui t’inspire dans ta carrière ?	8	
+231	Erreur pro	Quelle erreur t’a fait grandir ?	8	
+232	Priorité boulot	Quelles sont tes priorités au travail ?	8	
+233	Mission idéale	Quel serait ton rôle rêvé ?	8	
+234	Soft skills	Quelles qualités humaines t'aident au travail ?	8	
+235	Travail difficile	As-tu eu un job difficile ? Pourquoi ?	8	
+236	Manager idéal	Comment serait ton manager idéal ?	8	
+237	Gestion stress	Ta technique pour gérer le stress au travail ?	8	
+238	Leçon pro	Quelle leçon as-tu retenue du monde pro ?	8	
+239	Réorientation	As-tu envisagé une reconversion ?	8	
+240	Vision carrière	Comment vois-tu ton avenir professionnel ?	8	
+241	Passion forte	Quelle passion te définit le plus ?	9	
+242	Début passion	Comment ta passion principale a commencé ?	9	
+243	Temps libre	Comment remplis-tu ton temps libre ?	9	
+244	Activité relax	Quelle activité te détend le plus ?	9	
+245	Apprentissage	Quelle compétence as-tu appris seul(e) ?	9	
+246	Créativité	Comment exprimes-tu ta créativité ?	9	
+247	Projet passion	As-tu mené un projet par passion ?	9	
+248	Discipline passion	Quelle passion demande le plus de discipline ?	9	
+249	Lecture	Quel livre t’a marqué le plus ?	9	
+250	Art favori	Quel type d’art te touche le plus ?	9	
+251	Sport favori	Quel sport a marqué ta vie ?	9	
+252	Musique	Quels genres de musique t’inspirent ?	9	
+253	Équipement	Quel achat lié à ta passion t’a le plus réjoui ?	9	
+254	Inspiration artiste	Quel artiste t’inspire ?	9	
+255	Événement passion	Un événement marquant lié à ta passion ?	9	
+256	Collection	As-tu déjà collectionné quelque chose ?	9	
+257	Première passion	Quelle était ta passion enfant ?	9	
+258	Projet abandonné	As-tu abandonné une passion ? Pourquoi ?	9	
+259	Passion secrète	Quelle passion peu connue as-tu ?	9	
+260	Échec passion	Quel échec t’a fait progresser dans ta passion ?	9	
+261	Partage passion	Avec qui partages-tu ta passion ?	9	
+262	Compétition	As-tu déjà participé à une compétition ?	9	
+263	Création	Quelle création personnelle te rend fier(e) ?	9	
+264	Moment immersion	Moment où tu as été totalement absorbé(e) ?	9	
+265	Enseigner	As-tu déjà transmis ta passion ?	9	
+266	Expérience nouvelle	Quelle activité veux-tu essayer un jour ?	9	
+267	Rêve passion	Opportunité rêvée liée à ta passion ?	9	
+268	Documentaire	Quel docu t’a ouvert les yeux ?	9	
+269	Passion future	Quelle passion voudrais-tu développer ?	9	
+270	Vie sans passion	Que serait-ta vie sans passions ?	9	
+271	Premier voyage	Quel a été ton premier voyage marquant ?	10	
+272	Destination rêve	Quelle est ta destination rêvée ?	10	
+273	Rencontre voyage	Une rencontre marquante en voyage ?	10	
+274	Découverte	Quelle découverte t’a marqué pendant un voyage ?	10	
+275	Ville préférée	Quelle ville as-tu préférée visiter ?	10	
+276	Nature	Quel paysage naturel t’a ébloui ?	10	
+277	Roadtrip	As-tu déjà fait un roadtrip ? Souvenir ?	10	
+278	Choc culturel	Une expérience de choc culturel ?	10	
+279	Voyage raté	As-tu vécu un voyage catastrophique ?	10	
+280	Voyage solo	As-tu déjà voyagé seul(e) ?	10	
+281	Perdu voyage	T’es-tu déjà perdu en voyage ?	10	
+282	Compagnon idéal	Avec qui aimes-tu voyager ?	10	
+283	Nourriture locale	Plats locaux marquants ?	10	
+284	Hébergement	Expérience mémorable d’hébergement ?	10	
+285	Aventure	Aventure la plus intense vécue ?	10	
+286	Objet essentiel	Objet indispensable en voyage ?	10	
+287	Peur voyage	Quel moment t’a fait peur en voyage ?	10	
+288	Voyage famille	Souvenir de voyage en famille ?	10	
+289	Voyage dernière minute	Voyage improvisé mémorable ?	10	
+290	Langue étrangère	As-tu utilisé une autre langue en voyage ?	10	
+291	Activité locale	Expérience culturelle authentique vécue ?	10	
+292	Soleil vs neige	Destination préférée : soleil ou neige ?	10	
+293	Transport	Transport le plus mémorable ?	10	
+294	Souvenir ramené	Souvenir symbolique de voyage ?	10	
+295	Personne inspirante	Personne inspirante rencontrée en voyage ?	10	
+296	Leçon voyage	Qu’as-tu appris grâce aux voyages ?	10	
+297	Voyage futur	Où veux-tu aller prochainement ?	10	
+298	Habitude voyage	Rituel quand tu voyages ?	10	
+299	Photo voyage	Photo de voyage la plus précieuse ?	10	
+300	Vision monde	Comment les voyages ont changé ta vision du monde ?	10	
+301	Routine matin	À quoi ressemble ton matin idéal ?	11	
+302	Routine soir	Comment termines-tu ta journée ?	11	
+303	Rituel bien-être	Quel est ton rituel bien-être préféré ?	11	
+304	Habitude essentielle	Quelle habitude te rend meilleur(e) ?	11	
+305	Objet indispensable	Objet indispensable du quotidien ?	11	
+306	Boisson	Ta boisson préférée au quotidien ?	11	
+307	Repas typique	Que manges-tu le plus souvent ?	11	
+308	Organisation	Comment t’organises-tu au quotidien ?	11	
+309	Tâche ménagère	Quelle tâche ménagère détestes-tu ?	11	
+310	Vie numérique	Quelle place prend ton téléphone ?	11	
+311	Minimalisme	Quel objet pourrais-tu jeter ?	11	
+312	Dépenses	À quoi dépenses-tu le plus ?	11	
+313	Routine weekend	Ton rituel du week-end ?	11	
+314	Moment préféré	Ton moment préféré de la journée ?	11	
+315	Stress	Ce qui te stresse le plus au quotidien ?	11	
+316	Pause	Comment prends-tu une pause ?	11	
+317	Maison idéale	À quoi ressemble ton foyer idéal ?	11	
+318	Vie calme	Comment trouves-tu le calme ?	11	
+319	Nourriture réconfort	Ton plat réconfort ?	11	
+320	Pause numérique	Prends-tu des pauses d'écran ?	11	
+321	Sommeil	Ta routine pour bien dormir ?	11	
+322	Habitude oubliée	Quelle habitude voudrais-tu retrouver ?	11	
+323	Agenda	Utilises-tu un agenda ? Comment ?	11	
+324	Maison rangée	Comment gardes-tu ton espace propre ?	11	
+325	Entraînement	Comment intègres-tu le sport dans ta vie ?	11	
+326	Voisinage	Ta relation avec ton voisinage ?	11	
+327	Course	Ta façon de faire tes courses ?	11	
+328	Temps seul	Quelle importance donnes-tu au temps seul ?	11	
+329	Gestion imprévus	Comment gères-tu les imprévus ?	11	
+330	Vie idéale	À quoi ressemble ta journée parfaite ?	11	
+331	Nature enfant	Ton rapport à la nature enfant ?	12	
+332	Écologie	Qu’est-ce qui t'a éveillé à l’écologie ?	12	
+333	Ville vs nature	Préfères-tu ville ou campagne ? Pourquoi ?	12	
+334	Lieu ressourçant	Quel lieu te ressource le plus ?	12	
+335	Animaux	Quel rôle jouent les animaux dans ta vie ?	12	
+336	Jardin	As-tu déjà cultivé quelque chose ?	12	
+337	Pollution	Un moment où tu as pris conscience de la pollution ?	12	
+338	Déchets	Comment gères-tu tes déchets au quotidien ?	12	
+339	Transport	Comment choisis-tu ton mode de transport ?	12	
+340	Énergie	Comment fais-tu attention à l’énergie ?	12	
+341	Eau	Comment économises-tu l’eau ?	12	
+342	Consommation	Comment consommes-tu de façon responsable ?	12	
+343	Nature marquante	Un paysage qui t’a bouleversé ?	12	
+344	Animal sauvage	Rencontre marquante avec un animal ?	12	
+345	Activité nature	Activité extérieure préférée ?	12	
+346	Climat	Comment le changement climatique t’impacte-t-il ?	12	
+347	Respect nature	Comment montres-tu ton respect à la nature ?	12	
+348	Extérieur favori	Endroit où tu aimes te promener ?	12	
+349	Habitat futur	Où voudrais-tu vivre plus tard ?	12	
+350	Réchauffement	Ton premier souvenir lié au climat ?	12	
+351	Objet durable	Quel objet durable utilises-tu ?	12	
+352	Mode écolo	Comment choisis-tu tes vêtements ?	12	
+353	Impact perso	Quelle action écolo te rend fier(e) ?	12	
+354	Reconnexion nature	Comment te reconnectes-tu à la nature ?	12	
+355	Compost	As-tu déjà composté ?	12	
+356	Pollution sonore	Bruit qui t’affecte le plus ?	12	
+357	Premier jardin	Souvenir de ta première plante ?	12	
+358	Voyage nature	Destination nature marquante ?	12	
+359	Environnement futur	Comment imagine-tu la planète dans 30 ans ?	12	
+360	Contribution	Comment voudrais-tu aider la planète ?	12	
+361	Moment clé	Moment qui a changé ta vie ?	13	
+362	Victoire perso	Ta plus grande victoire personnelle ?	13	
+363	Défaite marquante	Une défaite qui t’a appris ?	13	
+364	Surprise	Plus grande surprise reçue ?	13	
+365	Cadeau marquant	Cadeau le plus significatif reçu ?	13	
+366	Rencontre clé	Rencontre qui a tout changé ?	13	
+367	Fierté famille	Un moment de fierté familiale ?	13	
+368	Jour spécial	Journée inoubliable dans ta vie ?	13	
+369	Révélation	Un moment de prise de conscience forte ?	13	
+370	Changement vie	Un grand changement dans ta vie ?	13	
+371	Départ	Un départ marquant ?	13	
+372	Retour	Un retour important dans ta vie ?	13	
+373	Grosse peur	Moment où tu as vraiment eu peur ?	13	
+374	Moment drôle	Situation la plus drôle vécue ?	13	
+375	Bouleversement	Événement bouleversant ?	13	
+376	Succès pro	Succès professionnel marquant ?	13	
+377	Projet vie	Projet accompli dont tu es fier(e) ?	13	
+378	Sauvetage	As-tu déjà aidé quelqu’un dans une urgence ?	13	
+379	Perte	Une perte qui t’a marqué ?	13	
+380	Grosse décision	Décision la plus difficile prise ?	13	
+381	Premier pas	Premier moment où tu t’es senti adulte ?	13	
+382	Inspiration	Moment qui t’a inspiré profondément ?	13	
+383	Changement habitude	Changement radical dans ta vie ?	13	
+384	Moment de paix	Souvenir de paix absolue ?	13	
+385	Moment stupide	Situation embarrassante marquante ?	13	
+386	Rencontre hasard	Rencontre par hasard marquante ?	13	
+387	Courage	Moment où tu as fait preuve de courage ?	13	
+388	Fierté perso	Un défi personnel surmonté ?	13	
+389	Surprise donnée	Surprise que tu as faite à quelqu’un ?	13	
+390	Leçon vie	La plus grande leçon que la vie t’a apprise ?	13	
+391	Valeurs clés	Quelles sont les valeurs les plus importantes pour toi ?	14	
+392	Valeurs famille	Quelle valeur t’a le plus marqué dans ta famille ?	14	
+393	Respect	Que représente le respect pour toi ?	14	
+394	Honnêteté	Pourquoi l’honnêteté est-elle importante pour toi ?	14	
+395	Loyauté	Quelle place a la loyauté dans ta vie ?	14	
+396	Justice	Comment réagis-tu face à une injustice ?	14	
+397	Gentillesse	Comment définis-tu la gentillesse ?	14	
+398	Courage	Qu’est-ce que le courage signifie pour toi ?	14	
+399	Liberté	Quelle est ta définition de la liberté ?	14	
+400	Empathie	Comment exprimes-tu ton empathie envers les autres ?	14	
+401	Bienveillance	Quelle place a la bienveillance dans ton quotidien ?	14	
+402	Tolérance	Qu’est-ce que la tolérance pour toi ?	14	
+403	Responsabilité	Comment gères-tu tes responsabilités ?	14	
+404	Éthique	Quelle décision éthique t’a marqué dans ta vie ?	14	
+405	Persévérance	Quelle situation t’a demandé le plus de persévérance ?	14	
+406	Humilité	Comment cultives-tu l’humilité ?	14	
+407	Gratitude	De quoi te sens-tu le plus reconnaissant ?	14	
+408	Discipline	Quelle valeur as-tu développée grâce à la discipline ?	14	
+409	Solidarité	Comment aides-tu les autres autour de toi ?	14	
+410	Fiabilité	Comment fais-tu pour être quelqu’un de fiable ?	14	
+411	Authenticité	Comment restes-tu fidèle à toi-même ?	14	
+412	Équité	Quelle est ta vision de l’équité ?	14	
+413	Transmission	Quelles valeurs souhaites-tu transmettre ?	14	
+414	Conflit valeurs	As-tu déjà été en conflit avec tes valeurs ?	14	
+415	Valeur changement	Quelle valeur as-tu découverte en grandissant ?	14	
+416	Valeur inspire	Quelle personne t’inspire par ses valeurs ?	14	
+417	Sacrifice	Quelle valeur t’a poussé à faire un sacrifice ?	14	
+418	Acceptation	Comment apprends-tu à accepter les autres tels qu’ils sont ?	14	
+419	Justice perso	Quel moment t’a prouvé l’importance de la justice ?	14	
+420	Être bon	Pour toi, c’est quoi être une “bonne personne” ?	14	
+421	Anecdote drôle	Quelle est l’anecdote la plus drôle de ta vie ?	15	
+422	Situation gênante	Quelle situation embarrassante te fait rire aujourd’hui ?	15	
+423	Coïncidence	As-tu vécu une coïncidence incroyable ?	15	
+424	Grosse frayeur	Quelle a été ta plus grosse frayeur ?	15	
+425	Rencontre surprise	As-tu déjà fait une rencontre inattendue marquante ?	15	
+426	Gaffe	Quelle est la plus grosse gaffe que tu aies faite ?	15	
+427	Voyage drôle	Raconte une anecdote amusante en voyage.	15	
+428	Famille drôle	Une anecdote familiale inoubliable ?	15	
+429	Soirée folle	Quelle soirée restera gravée dans ta mémoire ?	15	
+430	Coup chance	Raconte un moment où tu as eu une chance incroyable.	15	
+431	École drôle	Une anecdote amusante de ton temps à l’école ?	15	
+432	Travail drôle	Une situation drôle vécue au travail ?	15	
+433	Enfant naïf	Une anecdote drôle de ton enfance ?	15	
+434	Maladresse	Une maladresse dont tu te souviens encore ?	15	
+435	Oubli important	As-tu déjà oublié quelque chose de crucial ?	15	
+436	Mensonge enfant	Un petit mensonge qui a dégénéré ?	15	
+437	Animal drôle	Une anecdote impliquant un animal ?	15	
+438	Impro totale	Moment où tu as dû tout improviser ?	15	
+439	Perte objet	Une fois où tu as perdu puis retrouvé quelque chose d’important ?	15	
+440	Fou rire	Un fou rire incontrôlable ?	15	
+441	Surprise positive	Un moment où quelqu’un t’a agréablement surpris ?	15	
+442	Accident cuisine	Une anecdote en cuisine ?	15	
+443	Transport	Une situation drôle dans les transports ?	15	
+444	Souvenir vacances	Un souvenir de vacances mémorable et amusant ?	15	
+445	Déguisement	Moment embarrassant avec un déguisement ?	15	
+446	Impact minime	Petit événement qui t'a marqué disproportionnellement ?	15	
+447	Cadeau raté	As-tu déjà offert ou reçu un cadeau raté ?	15	
+448	Quiproquo	Une anecdote basée sur un malentendu ?	15	
+449	Impro possible	Situation où tu t'es débrouillé contre toute attente ?	15	
+450	Rire famille	Une histoire que ta famille raconte toujours sur toi ?	15	

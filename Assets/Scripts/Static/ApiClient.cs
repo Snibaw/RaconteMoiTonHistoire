@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -7,6 +8,23 @@ using UnityEngine.Networking;
 public static class ApiClient
 {
     private const string BASE_URL = "https://rmth.alexpedia.fr/api/";
+    
+    public async static Task<bool> IsOnline()
+    {
+#if UNITY_EDITOR
+        return ReferenceManager.Instance.ReferenceSo.DebugSo.DataFetchType == Enums.EDataFetchType.API;
+#endif
+        try
+        {
+            using HttpClient client = new HttpClient();
+            HttpResponseMessage response = await client.GetAsync("https://www.google.com/generate_204");
+            return response.StatusCode == System.Net.HttpStatusCode.NoContent;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     public async static Task<List<CategoryDto>> GetAllCategories()
     {

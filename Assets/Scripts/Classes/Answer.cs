@@ -15,22 +15,11 @@ public class Answer
     
     public Answer() {}
     
-    public Answer(AnswerSo answer_so)
-    {
-        Id = answer_so.ID;
-        ShortText = answer_so.ShortText;
-        FullText = answer_so.FullText;
-        AuthorId = answer_so.AuthorId;
-        AuthorName = answer_so.AuthorName;
-        Question = QuestionUtils.Questions[answer_so.QuestionSo.ID];
-        LastUpdated = DateTime.Now;
-    }
-    
     public Answer( AnswerDto answer_dto )
     {
         Id = answer_dto.id;
         ShortText = answer_dto.shortText;
         FullText = answer_dto.allText; ;
-        LastUpdated = DateTime.Parse( answer_dto.lastUpdated );
+        LastUpdated = Utils.ParseDateTime( answer_dto.lastUpdated );
     }
 }

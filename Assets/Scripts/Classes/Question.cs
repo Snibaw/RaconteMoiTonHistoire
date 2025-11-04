@@ -14,21 +14,12 @@ public class Question
     public Category Category { get; set; } = null;
 
     public Question() {}
-
-    public Question( QuestionSo question_so)
-    {
-        Id = question_so.ID;
-        ShortTitle = question_so.ShortText;
-        FullTitle = question_so.FullText;
-        Category = QuestionUtils.Categories[question_so.CategorySo.ID];
-        LastUpdated = DateTime.Now;
-    }
     
     public Question( QuestionDto question_dto )
     {
         Id = question_dto.id;
         ShortTitle = question_dto.shortTitle;
         FullTitle = question_dto.fullTitle; ;
-        LastUpdated = DateTime.Parse( question_dto.lastUpdated );
+        LastUpdated = Utils.ParseDateTime( question_dto.lastUpdated );
     }
 }

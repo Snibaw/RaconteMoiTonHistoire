@@ -5,6 +5,9 @@ public abstract class BasicScreenController : MonoBehaviour
     private static BasicScreenController currentScreen;
     private static BasicScreenController lastScreen;
 
+    public static BasicScreenController CurrentScreen => currentScreen;
+    public static BasicScreenController LastScreen => lastScreen;
+
     public static void ShowLastScreen()
     {
         Show( lastScreen );

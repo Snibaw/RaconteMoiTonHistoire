@@ -34,17 +34,19 @@ public class ScreensManager : MonoBehaviour
         }
     }
 
-    public void Init()
+    public void Init(bool show_first_screen = true)
     {
+        BasicScreenController currentScreen = BasicScreenController.CurrentScreen;
         foreach( BasicScreenController screen in allScreens )
         {
             screen.Init();
             BasicScreenController.Hide( screen );
         }
 
-        if( firstScreen != null )
+        BasicScreenController screenToShow = show_first_screen ? firstScreen : currentScreen;
+        if( screenToShow != null )
         {
-            BasicScreenController.Show( firstScreen );
+            BasicScreenController.Show( screenToShow );
         }
     }
 }

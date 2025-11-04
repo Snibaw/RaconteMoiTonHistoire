@@ -17,16 +17,6 @@ public class Category
     public int NumberOfQuestionsAnsweredByPlayer { get; set; } = 0;
     
     public Category() {}
-    
-    public Category( CategorySo category_so)
-    {
-        Id = category_so.ID;
-        Title = category_so.Title;
-        Icon = category_so.Icon;
-        IconBackgroundColor = category_so.Color;
-        PageBackgroundColor = category_so.BackgroundColor;
-        LastUpdated = DateTime.Now;
-    }
 
     public Category( CategoryDto category_dto )
     {
@@ -35,6 +25,6 @@ public class Category
         Icon = Utils.Base64ToSprite( category_dto.iconBase64 );
         IconBackgroundColor = Utils.HexToColor( category_dto.iconBackgroundColor );
         PageBackgroundColor = Utils.HexToColor( category_dto.pageBackgroundColor );
-        LastUpdated = DateTime.Parse( category_dto.lastUpdated );
+        LastUpdated = Utils.ParseDateTime( category_dto.lastUpdated );
     }
 }

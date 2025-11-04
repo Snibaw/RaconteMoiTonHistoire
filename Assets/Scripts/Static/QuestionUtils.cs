@@ -21,7 +21,7 @@ public static class QuestionUtils
     {
         get
         {
-            if( dailyQuestion == null ) // TODO : add OR date is yeterday or before
+            if( dailyQuestion == null ) // TODO : add OR date is yesterday or before
             {
                 dailyQuestion = GetDailyQuestion();
             }
@@ -33,9 +33,10 @@ public static class QuestionUtils
     public async static Task RefreshAll()
     {
         ClearAllQuestionData();
-        await RefreshCategoriesDto();
-        await RefreshQuestionsDto();
-        await RefreshAnswersDto();
+        bool isOnline = await ApiClient.IsOnline();
+        await RefreshCategoriesDto(isOnline);
+        await RefreshQuestionsDto(isOnline);
+        await RefreshAnswersDto(isOnline);
         RefreshCategoriesQuestionsLink();
         RefreshQuestionsAnswersLink();
     }
@@ -50,9 +51,11 @@ public static class QuestionUtils
         questionAnswerMap.Clear();
     }
 
-    private async static Task RefreshCategoriesDto()
+    private async static Task RefreshCategoriesDto( bool is_online )
     {
-        List<CategoryDto> categoriesDto = await ApiClient.GetAllCategories();
+        List<CategoryDto> categoriesDto;
+        if(is_online) categoriesDto = await ApiClient.GetAllCategories();
+        else categoriesDto = CSVReader.GetAllCategories();
 
         foreach( CategoryDto categoryDto in categoriesDto )
         {
@@ -62,9 +65,11 @@ public static class QuestionUtils
         }
     }
 
-    private async static Task RefreshQuestionsDto()
+    private async static Task RefreshQuestionsDto( bool is_online )
     {
-        List<QuestionDto> questionsDto = await ApiClient.GetAllQuestions();
+        List<QuestionDto> questionsDto;
+        if(is_online) questionsDto = await ApiClient.GetAllQuestions();
+        else questionsDto = CSVReader.GetAllQuestions();
 
         foreach( QuestionDto questionDto in questionsDto )
         {
@@ -79,9 +84,11 @@ public static class QuestionUtils
         }
     }
 
-    private async static Task RefreshAnswersDto()
+    private async static Task RefreshAnswersDto( bool is_online )
     {
-        List<AnswerDto> answersDto = await ApiClient.GetAllAnswers();
+        List<AnswerDto> answersDto;
+        if(is_online) answersDto = await ApiClient.GetAllAnswers();
+        else answersDto = CSVReader.GetAllAnswers();
 
         foreach( AnswerDto answerDto in answersDto )
         {
@@ -140,7 +147,7 @@ public static class QuestionUtils
     private static Question GetDailyQuestion()
     {
         //TODO : implement real daily question
-        return Questions[ 0 ]; 
+        return Questions[ 1 ]; 
     }
 
     public static float GetPercentageOfAnswers( Category category )

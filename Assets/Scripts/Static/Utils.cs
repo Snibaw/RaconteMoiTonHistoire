@@ -69,4 +69,9 @@ public static class Utils
 
         return Color.white;
     }
+    
+    public static DateTime ParseDateTime(string date_time_string)
+    {
+        return DateTime.TryParse(date_time_string, out DateTime result) ? result : DateTime.MinValue;
+    }
 }
