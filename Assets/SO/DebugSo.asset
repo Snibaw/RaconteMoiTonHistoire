@@ -12,4 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee0b2f00d39a9e743977d78132df625c, type: 3}
   m_Name: DebugSo
   m_EditorClassIdentifier: Assembly-CSharp::DebugSo
-  dataFetchType: 3
+  dataFetchType: 0
+  forceNewFetchType: 0
+  forceOffline: 1

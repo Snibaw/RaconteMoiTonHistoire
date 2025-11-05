@@ -77,37 +77,40 @@ public static class QuestionUtils
 
     private async static Task<bool> FetchCategories( )
     {
-        List<Category> categoryListTemp = new List<Category>();
+        List<Category> categoryListTemp;
 
-        switch( CacheUtils.CurrentFetchType )
+        if( CacheUtils.CurrentFetchType == EDataFetchType.CACHE )
         {
-            case EDataFetchType.API:
+            categoryListTemp = CacheUtils.LocalSaveData.categories.ConvertAll( save => new Category( save ) );
+        }
+        else
+        {
+            List<CategoryDto> categoriesDto;
+            if( CacheUtils.CurrentFetchType == EDataFetchType.EXCEL )
+            {
+                categoriesDto = CSVUtils.GetAllCategoriesDto();
+            }
+            else
+            {
                 try
                 {
-                    List<CategoryDto> categoriesDto = await ApiUtils.GetAllCategories();
-                    categoryListTemp = categoriesDto.ConvertAll( dto => new Category( dto ) );
-
-                    CacheUtils.LocalSaveData.categories = categoriesDto.ConvertAll( dto => new CategorySave
-                    {
-                        data = dto, needSync = false
-                    } );
-
-                    CacheUtils.Save();
+                    categoriesDto = await ApiUtils.GetAllCategories();
                 }
                 catch( Exception ex )
                 {
                     Debug.LogWarning( $"FetchCategories failed: {ex}" );
-
                     return false;
                 }
+            }
+            
+            CacheUtils.LocalSaveData.categories = categoriesDto.ConvertAll( dto => new CategorySave
+            {
+                data = dto, needSync = false
+            } );
 
-                break;
-            case EDataFetchType.CACHE:
-                categoryListTemp = CacheUtils.LocalSaveData.categories.ConvertAll( save => new Category( save ) );
-                break;
-            case EDataFetchType.EXCEL:
-                categoryListTemp = CSVUtils.GetAllCategories();
-                break;
+            CacheUtils.Save();
+            
+            categoryListTemp = categoriesDto.ConvertAll( dto => new Category( dto ) );
         }
 
         categoryList = categoryListTemp;
@@ -116,36 +119,40 @@ public static class QuestionUtils
 
     private async static Task<bool> FetchQuestions( )
     {
-        List<Question> questionListTemp = new List<Question>();
+        List<Question> questionListTemp;
 
-        switch( CacheUtils.CurrentFetchType )
+        if( CacheUtils.CurrentFetchType == EDataFetchType.CACHE )
         {
-            case EDataFetchType.API:
+            questionListTemp = CacheUtils.LocalSaveData.questions.ConvertAll( save => new Question( save ) );
+        }
+        else
+        {
+            List<QuestionDto> questionsDto;
+            if( CacheUtils.CurrentFetchType == EDataFetchType.EXCEL )
+            {
+                questionsDto = CSVUtils.GetAllQuestionsDto();
+            }
+            else
+            {
                 try
                 {
-                    List<QuestionDto> questionsDto = await ApiUtils.GetAllQuestions();
-                    questionListTemp = questionsDto.ConvertAll( dto => new Question( dto ) );
-
-                    CacheUtils.LocalSaveData.questions = questionsDto.ConvertAll( dto => new QuestionSave
-                    {
-                        data = dto, needSync = false
-                    } );
-
-                    CacheUtils.Save();
+                    questionsDto = await ApiUtils.GetAllQuestions();
                 }
                 catch( Exception ex )
                 {
                     Debug.LogWarning( $"FetchQuestions failed: {ex}" );
                     return false;
                 }
+            }
+            
+            CacheUtils.LocalSaveData.questions = questionsDto.ConvertAll( dto => new QuestionSave
+            {
+                data = dto, needSync = false
+            } );
 
-                break;
-            case EDataFetchType.CACHE:
-                questionListTemp = CacheUtils.LocalSaveData.questions.ConvertAll( save => new Question( save ) );
-                break;
-            case EDataFetchType.EXCEL:
-                questionListTemp = CSVUtils.GetAllQuestions();
-                break;
+            CacheUtils.Save();
+            
+            questionListTemp = questionsDto.ConvertAll( dto => new Question( dto ) );
         }
         
         questionList = questionListTemp;
@@ -154,38 +161,41 @@ public static class QuestionUtils
 
     private async static Task<bool> FetchAnswers( )
     {
-        List<Answer> answerListTemp = new List<Answer>();
-
-        switch( CacheUtils.CurrentFetchType )
+        List<Answer> answerListTemp;
+        
+        if( CacheUtils.CurrentFetchType == EDataFetchType.CACHE )
         {
-            case EDataFetchType.API:
+            answerListTemp = CacheUtils.LocalSaveData.answers.ConvertAll( save => new Answer( save ) );
+        }
+        else
+        {
+            List<AnswerDto> answersDto;
+            if( CacheUtils.CurrentFetchType == EDataFetchType.EXCEL )
+            {
+                answersDto = CSVUtils.GetAllAnswersDto();
+            }
+            else
+            {
                 try
                 {
-                    List<AnswerDto> answersDto = await ApiUtils.GetAllAnswers();
-                    answerListTemp = answersDto.ConvertAll( dto => new Answer( dto ) );
-
-                    CacheUtils.LocalSaveData.answers = answersDto.ConvertAll( dto => new AnswerSave
-                    {
-                        data = dto, needSync = false
-                    } );
-
-                    CacheUtils.Save();
+                    answersDto = await ApiUtils.GetAllAnswers();
                 }
                 catch( Exception ex )
                 {
                     Debug.LogWarning( $"FetchAnswers failed: {ex}" );
                     return false;
                 }
+            }
+            
+            CacheUtils.LocalSaveData.answers = answersDto.ConvertAll( dto => new AnswerSave
+            {
+                data = dto, needSync = false
+            } );
 
-                break;
-            case EDataFetchType.CACHE:
-                answerListTemp = CacheUtils.LocalSaveData.answers.ConvertAll( save => new Answer( save ) );
-                break;
-            case EDataFetchType.EXCEL:
-                answerListTemp = CSVUtils.GetAllAnswers();
-                break;
+            CacheUtils.Save();
+            
+            answerListTemp = answersDto.ConvertAll( dto => new Answer( dto ) );
         }
-
         answerList = answerListTemp;
         return true;
     }

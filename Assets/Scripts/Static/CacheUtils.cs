@@ -64,6 +64,14 @@ public static class CacheUtils
         string json = File.ReadAllText(FilePath);
         localSaveData = JsonUtility.FromJson<LocalSaveData>(json);
     }
+    
+    public static void DeleteFile()
+    {
+        if (File.Exists(FilePath))
+        {
+            File.Delete(FilePath);
+        }
+    }
 
     public static bool IsFetchTypeValid( EDataFetchType fetch_type )
     {

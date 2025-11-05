@@ -11,6 +11,13 @@ public static class ApiUtils
     
     public async static Task<bool> IsOnline()
     {
+#if UNITY_EDITOR
+        if( ReferenceManager.Instance.ReferenceSo.DebugSo.ForceOffline )
+        {
+            return false;
+        }
+#endif
+        
         try
         {
             using HttpClient client = new HttpClient();
