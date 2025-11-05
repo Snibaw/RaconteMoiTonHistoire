@@ -37,7 +37,7 @@ public class Category
         IconBackgroundColor = Utils.HexToColor( category_save.data.iconBackgroundColor );
         PageBackgroundColor = Utils.HexToColor( category_save.data.pageBackgroundColor );
         LastUpdated = Utils.ParseDateTime( category_save.data.lastUpdated );
-        IsSynced = category_save.isSynced;
+        IsSynced = category_save.needSync;
     }
     
     public Category( int id, string title, string icon_base64, string icon_background_color, string page_background_color, string last_updated )

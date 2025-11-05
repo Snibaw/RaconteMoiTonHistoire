@@ -1,25 +1,28 @@
 ﻿using System;
 using System.Collections.Generic;
 
+[ Serializable ]
+public class ClassSave
+{
+    public bool needSync = false;
+}
+
 [Serializable]
-public class CategorySave
+public class CategorySave : ClassSave
 {
     public CategoryDto data;
-    public bool isSynced = true;
 }
 
 [Serializable]
-public class QuestionSave
+public class QuestionSave : ClassSave
 {
     public QuestionDto data;
-    public bool isSynced = true;
 }
 
 [Serializable]
-public class AnswerSave
+public class AnswerSave : ClassSave
 {
     public AnswerDto data;
-    public bool isSynced = true;
 }
 
 [Serializable]

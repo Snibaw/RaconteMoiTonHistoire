@@ -12,7 +12,8 @@ public class Question
     public bool AnsweredByPlayer { get; set; } = false;
     public DateTime LastUpdated { get; set; } = DateTime.MinValue;
     public Category Category { get; set; } = null;
-    public bool IsSynced { get; set; } = true;
+    public int CategoryId { get; set; } = -1;
+    public bool NeedSync { get; set; } = false;
 
     public Question() {}
     
@@ -22,6 +23,7 @@ public class Question
         ShortTitle = question_dto.shortTitle;
         FullTitle = question_dto.fullTitle; ;
         LastUpdated = Utils.ParseDateTime( question_dto.lastUpdated );
+        CategoryId = question_dto.categoryId;
     }
     
     public Question(QuestionSave question_save)
@@ -30,7 +32,8 @@ public class Question
         ShortTitle = question_save.data.shortTitle;
         FullTitle = question_save.data.fullTitle; ;
         LastUpdated = Utils.ParseDateTime( question_save.data.lastUpdated );
-        IsSynced = question_save.isSynced;
+        NeedSync = question_save.needSync;
+        CategoryId = question_save.data.categoryId;
     }
     
     public Question( int id, int category_id, string short_title, string full_title, string last_updated )
@@ -39,5 +42,6 @@ public class Question
         ShortTitle = short_title;
         FullTitle = full_title;
         LastUpdated = Utils.ParseDateTime( last_updated );
+        CategoryId = category_id;
     }
 }

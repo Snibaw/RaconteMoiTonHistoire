@@ -5,14 +5,15 @@ using UnityEngine;
 public class DebugSo : ScriptableObject
 {
     [ SerializeField ] private EDataFetchType dataFetchType = EDataFetchType.API;
+    [ SerializeField ] private bool forceNewFetchType = true;
 
     public EDataFetchType DataFetchType => dataFetchType;
+    public bool ForceNewFetchType => forceNewFetchType;
     
     [ContextMenu("RefreshAll")]
     private async void RefreshAll()
     {
         await QuestionUtils.FetchAll();
         ScreensManager.Instance.Init(show_first_screen: false);
-        Debug.Log( $"RefreshAll done | DataFetchType: -{dataFetchType}- | Category count: {QuestionUtils.Categories.Count} | Question count: {QuestionUtils.Questions.Count} | Answer count: {QuestionUtils.Answers.Count}" );
     }
 }

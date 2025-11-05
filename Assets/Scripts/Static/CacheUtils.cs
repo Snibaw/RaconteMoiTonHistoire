@@ -8,6 +8,9 @@ public static class CacheUtils
     static string FilePath => Path.Combine(Application.persistentDataPath, "local_cache.json");
     
     private static LocalSaveData localSaveData;
+
+    public static EDataFetchType LastFetchType { get; set; } = EDataFetchType.AUTO;
+    public static EDataFetchType CurrentFetchType { get; set; } = EDataFetchType.AUTO;
     
     public static LocalSaveData LocalSaveData
     {
@@ -43,21 +46,34 @@ public static class CacheUtils
 
     public static void Save()
     {
+        localSaveData ??= new LocalSaveData();
+        
         string json = JsonUtility.ToJson(localSaveData, true);
         File.WriteAllText(FilePath, json);
-        Debug.Log($"[LocalCache] Saved → {FilePath}");
     }
 
     public static void Load()
     {
         if (!File.Exists(FilePath))
         {
+            localSaveData = new LocalSaveData();
             Debug.Log("[LocalCache] No cache found");
             return;
         }
 
         string json = File.ReadAllText(FilePath);
         localSaveData = JsonUtility.FromJson<LocalSaveData>(json);
+    }
+
+    public static bool IsFetchTypeValid( EDataFetchType fetch_type )
+    {
+        #if UNITY_EDITOR
+        if( ReferenceManager.Instance.ReferenceSo.DebugSo.ForceNewFetchType )
+        {
+            return true;
+        }
+        #endif
+        return (int)fetch_type >= (int)LastFetchType;
     }
 
     public static bool Exists() => File.Exists(FilePath);
