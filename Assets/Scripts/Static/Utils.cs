@@ -40,11 +40,36 @@ public static class Utils
 
         try
         {
+            // 🔹 Étape 1 : essayer de décoder une fois
+            string decoded;
+            try
+            {
+                decoded = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(base64));
+            }
+            catch
+            {
+                decoded = null;
+            }
+
+            // 🔹 Étape 2 : si le texte décodé contient "data:image"
+            if (!string.IsNullOrEmpty(decoded) && decoded.StartsWith("data:image"))
+            {
+                int commaIndex = decoded.IndexOf(',');
+                if (commaIndex >= 0)
+                {
+                    base64 = decoded.Substring(commaIndex + 1); // on garde juste la vraie image base64
+                }
+            }
+
+            // 🔹 Étape 3 : décodage final de l’image
             byte[] imageBytes = Convert.FromBase64String(base64);
 
             Texture2D texture = new Texture2D(2, 2);
             if (!texture.LoadImage(imageBytes))
+            {
+                Debug.LogError("Erreur : les données Base64 ne sont pas une image valide.");
                 return null;
+            }
 
             return Sprite.Create(
                 texture,
@@ -58,6 +83,10 @@ public static class Utils
             return null;
         }
     }
+
+
+
+
     
     public static Color HexToColor(string hex)
     {

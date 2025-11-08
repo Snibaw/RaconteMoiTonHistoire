@@ -21,10 +21,12 @@ public class HomeScreenController : BasicScreenController
     [ Header( "Questions" ) ]
     [ SerializeField ] private QuestionRef dailyQuestionRef;
     [ SerializeField ] private Button randomQuestionButton;
-    [ SerializeField ] private Button dropdownRandomQuestionButton;
+    [SerializeField] private RectTransform dropdownRandomQuestionIcon;
     [ Header( "Categories" ) ]
     [ SerializeField ] private CategoryRef categoryRefPrefab;
     [ SerializeField ] private Transform categoriesContainer;
+    [ Header( "Other" ) ]
+    [ SerializeField ] private RandomQuestionPopUp randomQuestionPopUp;
 
     public static HomeScreenController Instance { get; private set; }
 
@@ -36,10 +38,17 @@ public class HomeScreenController : BasicScreenController
         dateText.text = GetDateString();
         titleText.text = string.Format( titlePattern, PlayerUtils.PlayerName );
         subTitleText.text = string.Format( subTitlePattern, PlayerUtils.TotalAnsweredQuestions );
-        
+
         dailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );
-        
+
         InitCategoryRefs();
+    }
+
+    protected override void OnShow()
+    {
+        base.OnShow();
+        
+        randomQuestionPopUp.Hide();
     }
 
     protected override void ToggleListeners( bool toggle )
@@ -51,17 +60,24 @@ public class HomeScreenController : BasicScreenController
         searchBarButton.onClick.SetListener( OnSearchBarButtonClicked, toggle );
         filterButton.onClick.SetListener( OnFilterButtonClicked, toggle );
         randomQuestionButton.onClick.SetListener( OnRandomQuestionButtonClicked, toggle );
-        dropdownRandomQuestionButton.onClick.SetListener( OnDropwdownRandomQuestionButtonClicked, toggle );
-    }
-
-    private void OnDropwdownRandomQuestionButtonClicked()
-    {
-        Debug.Log( "Dropdown random question button clicked !" );
     }
 
     private void OnRandomQuestionButtonClicked()
     {
-        Debug.Log( "Random question button clicked !" );
+        ToggleListeners(false);
+        dropdownRandomQuestionIcon.Rotate( new Vector3( 0, 0, 180 ) );
+        randomQuestionPopUp.Show();
+        randomQuestionPopUp.onRandomQuestionClicked.SetListener(OnQuestionButtonClicked, true);
+        randomQuestionPopUp.onCloseButtonClicked.SetListener(OnPopUpCloseButtonClicked, true);
+    }
+    
+    private void OnPopUpCloseButtonClicked()
+    {
+        randomQuestionPopUp.onRandomQuestionClicked.SetListener(OnQuestionButtonClicked, false);
+        randomQuestionPopUp.onCloseButtonClicked.SetListener(OnPopUpCloseButtonClicked, false);
+        randomQuestionPopUp.Hide();
+        dropdownRandomQuestionIcon.Rotate( new Vector3( 0, 0, 0 ) );
+        ToggleListeners(true);
     }
 
     private void OnFilterButtonClicked()
@@ -78,19 +94,17 @@ public class HomeScreenController : BasicScreenController
     {
         Debug.Log( "Profile button clicked !" );
     }
-    
-    
 
     private string GetDateString()
     {
         string dayOfWeek = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetDayName( System.DateTime.Now.DayOfWeek );
-        string formattedDayOfWeek = char.ToUpper( dayOfWeek[0] ) + dayOfWeek.Substring( 1, Math.Min(2, dayOfWeek.Length - 1 ) ).ToLower();
-        
+        string formattedDayOfWeek = char.ToUpper( dayOfWeek[ 0 ] ) + dayOfWeek.Substring( 1, Math.Min( 2, dayOfWeek.Length - 1 ) ).ToLower();
+
         string month = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName( System.DateTime.Now.Month );
-        string formattedMonth = char.ToUpper( month[0] ) + month.Substring( 1, Math.Min(2, month.Length - 1 ) ).ToLower();
-        
+        string formattedMonth = char.ToUpper( month[ 0 ] ) + month.Substring( 1, Math.Min( 2, month.Length - 1 ) ).ToLower();
+
         string day = System.DateTime.Now.Day.ToString();
-        
+
         return string.Format( datePattern, formattedDayOfWeek, day, formattedMonth );
     }
 

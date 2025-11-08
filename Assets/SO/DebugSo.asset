@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DebugSo
   dataFetchType: 0
   forceNewFetchType: 0
-  forceOffline: 1
+  forceOffline: 0

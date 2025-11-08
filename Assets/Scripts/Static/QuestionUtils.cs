@@ -275,7 +275,15 @@ public static class QuestionUtils
     private static Question GetDailyQuestion()
     {
         //TODO : implement real daily question
-        return Questions[ 1 ];
+        
+        // For now get the last question in the list
+        if( questions.Count == 0 ) return null;
+        Question lastQuestion = null;
+        foreach( Question question in questions.Values )
+        {
+            lastQuestion = question;
+        }
+        return lastQuestion;
     }
 
     public static float GetPercentageOfAnswers( Category category )

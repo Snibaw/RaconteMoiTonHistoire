@@ -35,13 +35,4 @@ public class Answer
         NeedSync = answer_save.needSync;
         QuestionId = answer_save.data.questionId;
     }
-    
-    public Answer( int id, int question_id, string all_text, string short_text, string last_updated )
-    {
-        Id = id;
-        ShortText = short_text;
-        FullText = all_text;
-        LastUpdated = Utils.ParseDateTime( last_updated );
-        QuestionId = question_id;
-    }
 }

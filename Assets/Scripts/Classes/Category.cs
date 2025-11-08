@@ -39,14 +39,4 @@ public class Category
         LastUpdated = Utils.ParseDateTime( category_save.data.lastUpdated );
         IsSynced = category_save.needSync;
     }
-    
-    public Category( int id, string title, string icon_base64, string icon_background_color, string page_background_color, string last_updated )
-    {
-        Id = id;
-        Title = title;
-        Icon = Utils.Base64ToSprite( icon_base64 );
-        IconBackgroundColor = Utils.HexToColor( icon_background_color );
-        PageBackgroundColor = Utils.HexToColor( page_background_color );
-        LastUpdated = Utils.ParseDateTime( last_updated );
-    }
 }
