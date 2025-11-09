@@ -120,7 +120,7 @@ public static class ApiUtils
 
     public async static Task<int?> PostAnswer( Answer answer )
     {
-        return await PostAnswer( answer.Question.Id, answer.FullText, answer.ShortText );
+        return await PostAnswer( answer.Question.Id, answer.FullText, answer.FullText );
     }
     
     public async static Task<int?> PostAnswer(int question_id, string all_text, string short_text = null)
@@ -133,6 +133,8 @@ public static class ApiUtils
             allText = all_text,
             shortText = short_text
         };
+        
+        Debug.Log("Posting answer: " + JsonUtility.ToJson(body));
 
         string json = JsonUtility.ToJson(body);
 

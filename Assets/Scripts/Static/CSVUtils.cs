@@ -64,7 +64,6 @@ public static class CSVUtils
             id = int.Parse( row[ "id" ] ),
             questionId = int.Parse( row[ "questionId" ] ),
             allText = row[ "allText" ],
-            shortText = row[ "shortText" ],
             lastUpdated = row[ "lastUpdated" ]
         } ).ToList();
     }

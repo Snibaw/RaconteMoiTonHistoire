@@ -298,4 +298,13 @@ public static class QuestionUtils
         if( question == null ) return 0;
         return question.NumberOfAnswers - ( question.AnsweredByPlayer ? 1 : 0 );
     }
+    
+    public static Answer GetPlayerAnswer( Question question )
+    {
+        if( question == null ) return null;
+        if( !QuestionAnswerMap.ContainsKey( question )) return null;
+        
+        //TODO : Change when multiplayer
+        return QuestionAnswerMap[ question ][ 0 ];
+    }
 }

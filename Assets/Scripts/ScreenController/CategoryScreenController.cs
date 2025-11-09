@@ -20,9 +20,6 @@ public class CategoryScreenController : BasicScreenController
     [ SerializeField ] private Transform questionsContainer;
     [Header("NavBar")]
     [SerializeField] private CategoryNavBar categoryNavBar;
-    
-    private Category currentCategory;
-
     public static CategoryScreenController Instance { get; private set; }
 
     public override void Init()
@@ -34,13 +31,11 @@ public class CategoryScreenController : BasicScreenController
     protected override void OnShow()
     {
         base.OnShow();
-
-        currentCategory = NavigationUtils.CurrentCategory;
         
-        categoryBackground.color = currentCategory.PageBackgroundColor;
-        categoryTitle.text = currentCategory.Title;
-        categoryAnsweredStats.text = $"{currentCategory.NumberOfQuestions} questions";
-        float percentageOfAnswers = QuestionUtils.GetPercentageOfAnswers( currentCategory );
+        categoryBackground.color = NavigationUtils.CurrentCategory.PageBackgroundColor;
+        categoryTitle.text = NavigationUtils.CurrentCategory.Title;
+        categoryAnsweredStats.text = $"{NavigationUtils.CurrentCategory.NumberOfQuestions} questions";
+        float percentageOfAnswers = QuestionUtils.GetPercentageOfAnswers( NavigationUtils.CurrentCategory );
         categoryPercentageStats.text = percentageOfAnswers + "%";
         categoryProgressBar.value = percentageOfAnswers;
         
@@ -56,13 +51,13 @@ public class CategoryScreenController : BasicScreenController
             Destroy( child.gameObject );
         }
 
-        if( !QuestionUtils.CategoryQuestionMap.ContainsKey( currentCategory ) || QuestionUtils.CategoryQuestionMap[ currentCategory ].Count == 0 )
+        if( !QuestionUtils.CategoryQuestionMap.ContainsKey( NavigationUtils.CurrentCategory ) || QuestionUtils.CategoryQuestionMap[ NavigationUtils.CurrentCategory ].Count == 0 )
         {
-            Debug.LogWarning( $"No questions found for category {currentCategory.Title}" );
+            Debug.LogWarning( $"No questions found for category {NavigationUtils.CurrentCategory.Title}" );
             return;
         }
         
-        foreach( Question question in QuestionUtils.CategoryQuestionMap[ currentCategory ] )
+        foreach( Question question in QuestionUtils.CategoryQuestionMap[ NavigationUtils.CurrentCategory ] )
         {
             QuestionRef questionRef = Instantiate( questionRefPrefab, questionsContainer );
             questionRef.SetQuestion( question );

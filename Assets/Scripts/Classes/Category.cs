@@ -10,7 +10,7 @@ public class Category
     public Sprite Icon { get; set; } = null;
     public Color IconBackgroundColor { get; set; } = Color.white;
     public Color PageBackgroundColor { get; set; } = Color.white;
-    public DateTime LastUpdated { get; set; } = DateTime.MinValue;
+    public string LastUpdated { get; set; } = DateTime.MinValue.ToString("yyyy-MM-dd'T'HH:mm:sszzz");
     
     // Not DTO
     public int NumberOfQuestions { get; set; } = 0;
@@ -26,7 +26,7 @@ public class Category
         Icon = Utils.Base64ToSprite( category_dto.iconBase64 );
         IconBackgroundColor = Utils.HexToColor( category_dto.iconBackgroundColor );
         PageBackgroundColor = Utils.HexToColor( category_dto.pageBackgroundColor );
-        LastUpdated = Utils.ParseDateTime( category_dto.lastUpdated );
+        LastUpdated = category_dto.lastUpdated;
     }
     
     public Category(CategorySave category_save)
@@ -36,7 +36,7 @@ public class Category
         Icon = Utils.Base64ToSprite( category_save.data.iconBase64 );
         IconBackgroundColor = Utils.HexToColor( category_save.data.iconBackgroundColor );
         PageBackgroundColor = Utils.HexToColor( category_save.data.pageBackgroundColor );
-        LastUpdated = Utils.ParseDateTime( category_save.data.lastUpdated );
+        LastUpdated = category_save.data.lastUpdated;
         IsSynced = category_save.needSync;
     }
 }

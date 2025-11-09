@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -24,11 +25,6 @@ public class QuestionScreenController : BasicScreenController
     [ SerializeField ] private Button previousQuestionButton;
     [ SerializeField ] private Button nextQuestionButton;
 
-    private Category currentCategory;
-    private Question currentQuestion;
-    private Answer currentAnswer;
-    private bool wasAnswerCreated = false;
-
     public static QuestionScreenController Instance { get; private set; }
 
     public override void Init()
@@ -41,46 +37,33 @@ public class QuestionScreenController : BasicScreenController
     {
         base.OnShow();
 
-        currentCategory = NavigationUtils.CurrentCategory;
-        currentQuestion = NavigationUtils.CurrentQuestion;
-
         randomQuestionButton.gameObject.SetActive(NavigationUtils.CurrentNavigationType == EQuestionNavigationType.CATEGORY);
         
-        questionText.text = currentQuestion.FullTitle;
-        categoryText.text = currentCategory.Title;
-        questionBackground.color = currentCategory.PageBackgroundColor;
+        questionText.text = NavigationUtils.CurrentQuestion.FullTitle;
+        categoryText.text = NavigationUtils.CurrentCategory.Title;
+        questionBackground.color = NavigationUtils.CurrentCategory.PageBackgroundColor;
         questionNumberText.text = $"Question {NavigationUtils.GetCurrentQuestionIndexInCurrentNavigation()} / {NavigationUtils.GetTotalQuestionsInCurrentNavigation()}";
-        numberOfAnswersText.text = QuestionUtils.GetNumberOfAnswersInFamily( currentQuestion ).ToString();
+        numberOfAnswersText.text = QuestionUtils.GetNumberOfAnswersInFamily( NavigationUtils.CurrentQuestion ).ToString();
         UpdateAnswerPills();
 
         previousQuestionButton.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible );
         nextQuestionButton.gameObject.SetActive( NavigationUtils.IsNextQuestionPossible );
 
-        if( !QuestionUtils.QuestionAnswerMap.ContainsKey( currentQuestion ) ||
-            QuestionUtils.QuestionAnswerMap[ currentQuestion ].Count == 0 )
+        if( !QuestionUtils.QuestionAnswerMap.ContainsKey( NavigationUtils.CurrentQuestion ) ||
+            QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Count == 0 )
         {
-            //TODO : Change when multiplayer
-            currentAnswer = new Answer()
-            {
-                Id = -1, Question = currentQuestion
-            };
-
             answerInputField.text = "";
-            wasAnswerCreated = true;
         }
         else
         {
-            //TODO : Change when multiplayer
-            currentAnswer = QuestionUtils.QuestionAnswerMap[ currentQuestion ][ 0 ];
-            answerInputField.text = currentAnswer.FullText;
-            wasAnswerCreated = false;
+            answerInputField.text = QuestionUtils.GetPlayerAnswer(NavigationUtils.CurrentQuestion).FullText;
         }
     }
 
     private void UpdateAnswerPills()
     {
-        answeredPill.SetActive( currentQuestion.AnsweredByPlayer );
-        unansweredPill.SetActive( !currentQuestion.AnsweredByPlayer );
+        answeredPill.SetActive( NavigationUtils.CurrentQuestion.AnsweredByPlayer );
+        unansweredPill.SetActive( !NavigationUtils.CurrentQuestion.AnsweredByPlayer );
     }
 
     protected override void ToggleListeners( bool toggle )
@@ -90,6 +73,12 @@ public class QuestionScreenController : BasicScreenController
         previousQuestionButton.onClick.SetListener( OnPreviousQuestionButtonClicked, toggle );
         nextQuestionButton.onClick.SetListener( OnNextQuestionButtonClicked, toggle );
         QuestionButton.questionButtonClickedEvent.SetListener( OnRandomQuestionButtonClicked, toggle );
+        answerInputField.onEndEdit.SetListener( OnEndEdit, toggle );
+    }
+
+    private void OnEndEdit( string answer_text )
+    {
+        SubmitAnswer(answer_text);
     }
 
     private void OnRandomQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
@@ -110,25 +99,70 @@ public class QuestionScreenController : BasicScreenController
         Show( this );
     }
 
-    private void OnSubmitAnswerButtonClicked()
+    private async void SubmitAnswer(string text)
     {
-        currentQuestion.AnsweredByPlayer = answerInputField.text.Length > 0;
+        bool wasAnswerCreated = false;
+        Answer currentAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion );
+        if(currentAnswer == null)
+        {
+            currentAnswer = new Answer()
+            {
+                Id = int.Parse(DateTime.Now.ToString("HHmmssfff")),
+                AuthorId = PlayerUtils.PlayerId,
+                AuthorName = PlayerUtils.PlayerName,
+                Question = NavigationUtils.CurrentQuestion,
+                QuestionId = NavigationUtils.CurrentQuestion.Id,
+            };
+            
+            if(!QuestionUtils.QuestionAnswerMap.ContainsKey( NavigationUtils.CurrentQuestion ))
+            {
+                QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ] = new List<Answer>();
+            }
+            QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Add( currentAnswer );
+            NavigationUtils.CurrentQuestion.NumberOfAnswers++;
+            wasAnswerCreated = true;
+        }
+        
+        currentAnswer.FullText = text;
+        currentAnswer.LastUpdated = DateTime.Now.ToString("yyyy-MM-dd'T'HH:mm:sszzz");
+        
+        NavigationUtils.CurrentQuestion.AnsweredByPlayer = answerInputField.text.Length > 0;
+        UpdateAnswerPills();
 
-        currentAnswer.FullText = answerInputField.text;
-        currentAnswer.LastUpdated = DateTime.Now;
+        bool isOnline = await ApiUtils.IsOnline();
+        if( isOnline )
+        {
+            try
+            {
+                int? newId = await ApiUtils.PostAnswer( currentAnswer );
+                Debug.Log( $"Submitted answer for question {NavigationUtils.CurrentQuestion.FullTitle}, received new ID: {newId}, before was {currentAnswer.Id}, text: {text}" );
+                
+                if( newId.HasValue )
+                {
+                    currentAnswer.Id = newId.Value;
+                }
+            }
+            catch( Exception e )
+            {
+                currentAnswer.NeedSync = true;
+                Console.WriteLine( e );
+            } 
+        }
+        else
+        {
+            currentAnswer.NeedSync = true;
+        }
 
         if( wasAnswerCreated )
         {
-            QuestionUtils.QuestionAnswerMap[ currentQuestion ] = new List<Answer>()
-            {
-                currentAnswer
-            };
-
-            if( !QuestionUtils.Answers.TryAdd( currentAnswer.Id, currentAnswer ) )
-            {
-                Debug.LogWarning( $"Answer with ID {currentAnswer.Id} already exists in the answers dictionary." );
-            }
+            QuestionUtils.Answers.TryAdd( currentAnswer.Id, currentAnswer );
         }
+        
+        CacheUtils.LocalSaveData.answers = QuestionUtils.Answers.Values.ToList().ConvertAll( answer => new AnswerSave()
+        {
+            data = answer.ToDto(), needSync = answer.NeedSync
+        });
+        CacheUtils.Save();
     }
 
     private void OnReturnButtonClicked()
