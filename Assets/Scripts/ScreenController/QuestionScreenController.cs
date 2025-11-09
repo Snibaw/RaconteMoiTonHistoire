@@ -24,6 +24,7 @@ public class QuestionScreenController : BasicScreenController
     [ Header("Navigation")]
     [ SerializeField ] private Button previousQuestionButton;
     [ SerializeField ] private Button nextQuestionButton;
+    [ SerializeField ] private GameObject slideNavigationText;
 
     public static QuestionScreenController Instance { get; private set; }
 
@@ -48,6 +49,7 @@ public class QuestionScreenController : BasicScreenController
 
         previousQuestionButton.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible );
         nextQuestionButton.gameObject.SetActive( NavigationUtils.IsNextQuestionPossible );
+        slideNavigationText.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible || NavigationUtils.IsNextQuestionPossible );
 
         if( !QuestionUtils.QuestionAnswerMap.ContainsKey( NavigationUtils.CurrentQuestion ) ||
             QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Count == 0 )
