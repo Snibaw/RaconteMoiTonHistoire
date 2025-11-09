@@ -20,6 +20,7 @@ public static class NavigationUtils
 
     public static bool IsNextQuestionPossible { get; private set; }
     public static bool IsPreviousQuestionPossible { get; private set; }
+    public static EQuestionNavigationType CurrentNavigationType => currentNavigationType;
 
     public static Category GetNextCategory()
     {
@@ -116,7 +117,7 @@ public static class NavigationUtils
         navigableQuestionList = GetNavigableQuestionList(navigation_type);
 
         possibleNavigableQuestionList = new List<Question>(navigableQuestionList);
-        IsPreviousQuestionPossible = false;
+        IsPreviousQuestionPossible = navigation_type == EQuestionNavigationType.CATEGORY;
         IsNextQuestionPossible = navigableQuestionList.Count > 1;
 
         if( set_next_question )
@@ -132,6 +133,7 @@ public static class NavigationUtils
         {
             case EQuestionNavigationType.CATEGORY_RANDOM:
             case EQuestionNavigationType.CATEGORY:
+                var t = QuestionUtils.CategoryQuestionMap[CurrentCategory];
                 return QuestionUtils.CategoryQuestionMap[CurrentCategory];
 
             case EQuestionNavigationType.ALL_RANDOM:
@@ -150,5 +152,15 @@ public static class NavigationUtils
                 return new List<Question> { CurrentQuestion };
         }
         return new List<Question>();
+    }
+    
+    public static int GetCurrentQuestionIndexInCurrentNavigation()
+    {
+        return navigableQuestionList.IndexOf(CurrentQuestion) + 1;
+    }
+    
+    public static int GetTotalQuestionsInCurrentNavigation()
+    {
+        return navigableQuestionList.Count;
     }
 }

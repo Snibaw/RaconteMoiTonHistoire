@@ -296,7 +296,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuestionRef
   questionButton: {fileID: 8960530985335122018}
-  navigationType: 0
+  navigationType: 1
   questionText: {fileID: 7540374936401808560}
   numberOfAnswersText: {fileID: 7219957212068338157}
   answeredPill: {fileID: 4524036571542619143}
@@ -755,7 +755,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3228523246539718127, guid: 91cd06fd6dc3eb1468dbc5dc6a180d5d, type: 3}
       propertyPath: m_fontSize
-      value: 39.4
+      value: 40
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

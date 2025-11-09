@@ -13,10 +13,16 @@ public class QuestionScreenController : BasicScreenController
     [ SerializeField ] private Image questionBackground;
     [ SerializeField ] private TMP_Text categoryText;
     [ SerializeField ] private TMP_Text questionNumberText;
+    [ SerializeField ] private Button randomQuestionButton;
+    [Header("Question")]
     [ SerializeField ] private TMP_Text questionText;
     [ SerializeField ] private TMP_InputField answerInputField;
-    [ FormerlySerializedAs( "navBar" ) ]
-    [ SerializeField ] private CategoryNavBar categoryNavBar;
+    [ SerializeField ] private TMP_Text numberOfAnswersText;
+    [ SerializeField ] private GameObject answeredPill;
+    [ SerializeField ] private GameObject unansweredPill;
+    [ Header("Navigation")]
+    [ SerializeField ] private Button previousQuestionButton;
+    [ SerializeField ] private Button nextQuestionButton;
 
     private Category currentCategory;
     private Question currentQuestion;
@@ -38,13 +44,17 @@ public class QuestionScreenController : BasicScreenController
         currentCategory = NavigationUtils.CurrentCategory;
         currentQuestion = NavigationUtils.CurrentQuestion;
 
+        randomQuestionButton.gameObject.SetActive(NavigationUtils.CurrentNavigationType == EQuestionNavigationType.CATEGORY);
+        
         questionText.text = currentQuestion.FullTitle;
         categoryText.text = currentCategory.Title;
         questionBackground.color = currentCategory.PageBackgroundColor;
-        questionNumberText.text = $"Question {QuestionUtils.GetCurrentQuestionIndexInCurrentCategory()} / {currentCategory.NumberOfQuestions}";
+        questionNumberText.text = $"Question {NavigationUtils.GetCurrentQuestionIndexInCurrentNavigation()} / {NavigationUtils.GetTotalQuestionsInCurrentNavigation()}";
+        numberOfAnswersText.text = QuestionUtils.GetNumberOfAnswersInFamily( currentQuestion ).ToString();
+        UpdateAnswerPills();
 
-        //previousQuestionButton.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible );
-        //nextQuestionButton.gameObject.SetActive( NavigationUtils.IsNextQuestionPossible );
+        previousQuestionButton.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible );
+        nextQuestionButton.gameObject.SetActive( NavigationUtils.IsNextQuestionPossible );
 
         if( !QuestionUtils.QuestionAnswerMap.ContainsKey( currentQuestion ) ||
             QuestionUtils.QuestionAnswerMap[ currentQuestion ].Count == 0 )
@@ -67,10 +77,25 @@ public class QuestionScreenController : BasicScreenController
         }
     }
 
+    private void UpdateAnswerPills()
+    {
+        answeredPill.SetActive( currentQuestion.AnsweredByPlayer );
+        unansweredPill.SetActive( !currentQuestion.AnsweredByPlayer );
+    }
+
     protected override void ToggleListeners( bool toggle )
     {
         base.ToggleListeners( toggle );
         returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
+        previousQuestionButton.onClick.SetListener( OnPreviousQuestionButtonClicked, toggle );
+        nextQuestionButton.onClick.SetListener( OnNextQuestionButtonClicked, toggle );
+        QuestionButton.questionButtonClickedEvent.SetListener( OnRandomQuestionButtonClicked, toggle );
+    }
+
+    private void OnRandomQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
+    {
+        NavigationUtils.SetNavigationType( navigation_type);
+        Show( this );
     }
 
     private void OnPreviousQuestionButtonClicked()
@@ -83,11 +108,6 @@ public class QuestionScreenController : BasicScreenController
     {
         NavigationUtils.SetNextQuestion();
         Show( this );
-    }
-
-    private void OnMicrophoneButtonClicked()
-    {
-        Debug.Log( "Microphone button clicked - voice input not implemented yet." );
     }
 
     private void OnSubmitAnswerButtonClicked()

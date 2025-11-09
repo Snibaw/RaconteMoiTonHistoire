@@ -15,7 +15,7 @@ public class QuestionRef : QuestionButton
     {
         currentQuestion = question;
         questionText.text = question.ShortTitle;
-        numberOfAnswersText.text = question.NumberOfAnswers.ToString();
+        numberOfAnswersText.text = QuestionUtils.GetNumberOfAnswersInFamily(question).ToString();
         RefreshBackgroundImageAlpha( question.AnsweredByPlayer );
         RefreshPillShowed( question.AnsweredByPlayer );
     }
