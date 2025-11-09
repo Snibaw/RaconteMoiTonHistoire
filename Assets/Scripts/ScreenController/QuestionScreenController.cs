@@ -15,7 +15,8 @@ public class QuestionScreenController : BasicScreenController
     [ SerializeField ] private TMP_Text questionNumberText;
     [ SerializeField ] private TMP_Text questionText;
     [ SerializeField ] private TMP_InputField answerInputField;
-    [ SerializeField ] private NavBar navBar;
+    [ FormerlySerializedAs( "navBar" ) ]
+    [ SerializeField ] private CategoryNavBar categoryNavBar;
 
     private Category currentCategory;
     private Question currentQuestion;

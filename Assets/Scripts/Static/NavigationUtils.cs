@@ -21,6 +21,24 @@ public static class NavigationUtils
     public static bool IsNextQuestionPossible { get; private set; }
     public static bool IsPreviousQuestionPossible { get; private set; }
 
+    public static Category GetNextCategory()
+    {
+        return GetNeighborCategory( 1 );
+    }
+    
+    public static Category GetPreviousCategory()
+    {
+        return GetNeighborCategory( -1 );
+    }
+
+    private static Category GetNeighborCategory( int i )
+    {
+        List<Category> categories = QuestionUtils.Categories.Values.ToList();
+        int currentIndex = categories.IndexOf( CurrentCategory );
+        int neighborIndex = ( currentIndex + i + categories.Count ) % categories.Count;
+        return categories[ neighborIndex ];
+    }
+
     public static void SetNextQuestion()
     {
         SetNeighborQuestion(1);

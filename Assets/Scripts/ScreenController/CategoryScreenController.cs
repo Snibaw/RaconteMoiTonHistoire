@@ -19,7 +19,7 @@ public class CategoryScreenController : BasicScreenController
     [ SerializeField ] private QuestionRef questionRefPrefab;
     [ SerializeField ] private Transform questionsContainer;
     [Header("NavBar")]
-    [SerializeField] private NavBar navBar;
+    [SerializeField] private CategoryNavBar categoryNavBar;
     
     private Category currentCategory;
 
@@ -44,7 +44,7 @@ public class CategoryScreenController : BasicScreenController
         categoryPercentageStats.text = percentageOfAnswers + "%";
         categoryProgressBar.value = percentageOfAnswers;
         
-        // TODO : INIT NAV BAR
+        categoryNavBar.Init( NavigationUtils.GetPreviousCategory(), NavigationUtils.GetNextCategory() );
         
         InitQuestionRefs();
     }
@@ -74,6 +74,13 @@ public class CategoryScreenController : BasicScreenController
         base.ToggleListeners( toggle );
         returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
         QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
+        categoryNavBar.goToCategory.SetListener( OnCategoryNavBarButtonClicked, toggle );
+    }
+
+    private void OnCategoryNavBarButtonClicked( Category category )
+    {
+        NavigationUtils.CurrentCategory = category;
+        Show( this );
     }
 
     private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
