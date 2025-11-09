@@ -130,10 +130,11 @@ public class QuestionScreenController : BasicScreenController
         UpdateAnswerPills();
 
         bool isOnline = await ApiUtils.IsOnline();
-        if( isOnline )
+        if( false ) // Not working rn
         {
             try
             {
+                // Send creation date also
                 int? newId = await ApiUtils.PostAnswer( currentAnswer );
                 Debug.Log( $"Submitted answer for question {NavigationUtils.CurrentQuestion.FullTitle}, received new ID: {newId}, before was {currentAnswer.Id}, text: {text}" );
                 
