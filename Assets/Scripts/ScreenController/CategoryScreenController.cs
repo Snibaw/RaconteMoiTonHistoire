@@ -80,12 +80,12 @@ public class CategoryScreenController : BasicScreenController
 
     private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
     {
-        NavigationUtils.SetNavigationType(navigation_type, question == null);
-        
         if( question != null ) // Only daily question
         {
             NavigationUtils.CurrentQuestion = question;
         }
+        
+        NavigationUtils.SetNavigationType(navigation_type, question == null);
         
         Show(QuestionScreenController.Instance);
     }

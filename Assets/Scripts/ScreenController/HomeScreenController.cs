@@ -110,14 +110,13 @@ public class HomeScreenController : BasicScreenController
 
     private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
     {
-        NavigationUtils.SetNavigationType( navigation_type, question == null );
-
         if( question != null ) // Only daily question
         {
             NavigationUtils.CurrentQuestion = question;
             NavigationUtils.CurrentCategory = question.Category;
         }
-
+        
+        NavigationUtils.SetNavigationType( navigation_type, question == null );
         Show( QuestionScreenController.Instance );
     }
 
