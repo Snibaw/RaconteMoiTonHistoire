@@ -51,7 +51,9 @@ public static class NavigationUtils
                 break;
             }
 
+            case EQuestionNavigationType.UNANSWERED_RANDOM:
             case EQuestionNavigationType.ANSWERED_BY_FAMILY_RANDOM:
+            case EQuestionNavigationType.ANSWERED_RANDOM:
             case EQuestionNavigationType.ALL_RANDOM:
             case EQuestionNavigationType.CATEGORY_RANDOM:
             {
@@ -92,26 +94,8 @@ public static class NavigationUtils
         possibleNavigableQuestionList.Clear();
         questionHistory.Clear();
         currentHistoryIndex = -1;
-
-        switch (currentNavigationType)
-        {
-            case EQuestionNavigationType.CATEGORY_RANDOM:
-            case EQuestionNavigationType.CATEGORY:
-                navigableQuestionList = QuestionUtils.CategoryQuestionMap[CurrentCategory];
-                break;
-
-            case EQuestionNavigationType.ALL_RANDOM:
-                navigableQuestionList = new List<Question>(QuestionUtils.Questions.Values);
-                break;
-            
-            case EQuestionNavigationType.ANSWERED_BY_FAMILY_RANDOM:
-                navigableQuestionList = new List<Question>(QuestionUtils.Questions.Values.Where(q => q.NumberOfAnswers > 0));
-                break;
-                
-            case EQuestionNavigationType.NONE:
-                navigableQuestionList = new List<Question> { CurrentQuestion };
-                break;
-        }
+        
+        navigableQuestionList = GetNavigableQuestionList(navigation_type);
 
         possibleNavigableQuestionList = new List<Question>(navigableQuestionList);
         IsPreviousQuestionPossible = false;
@@ -122,5 +106,31 @@ public static class NavigationUtils
             SetNextQuestion();
             CurrentCategory = CurrentQuestion.Category;
         }
+    }
+
+    public static List<Question> GetNavigableQuestionList( EQuestionNavigationType navigation_type)
+    {
+        switch (navigation_type)
+        {
+            case EQuestionNavigationType.CATEGORY_RANDOM:
+            case EQuestionNavigationType.CATEGORY:
+                return QuestionUtils.CategoryQuestionMap[CurrentCategory];
+
+            case EQuestionNavigationType.ALL_RANDOM:
+                return new List<Question>(QuestionUtils.Questions.Values);
+            
+            case EQuestionNavigationType.ANSWERED_RANDOM:
+                return new List<Question>(QuestionUtils.Questions.Values.Where(q => q.AnsweredByPlayer));
+            
+            case EQuestionNavigationType.ANSWERED_BY_FAMILY_RANDOM:
+                return new List<Question>(QuestionUtils.Questions.Values.Where(q => q.NumberOfAnswers > 0 && q.AnsweredByPlayer == false));
+            
+            case EQuestionNavigationType.UNANSWERED_RANDOM:
+                return new List<Question>(QuestionUtils.Questions.Values.Where(q => q.NumberOfAnswers == 0));
+            
+            case EQuestionNavigationType.NONE:
+                return new List<Question> { CurrentQuestion };
+        }
+        return new List<Question>();
     }
 }

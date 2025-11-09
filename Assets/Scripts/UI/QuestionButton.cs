@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public class QuestionButton : MonoBehaviour
 {
     [Header("Button")]
-    [SerializeField] private Button questionButton;
+    [SerializeField] protected Button questionButton;
     [Header("Navigation Modifier")]
     public EQuestionNavigationType navigationType = EQuestionNavigationType.NONE;
     
