@@ -67,13 +67,13 @@ public class HomeScreenController : BasicScreenController
         ToggleListeners(false);
         dropdownRandomQuestionIcon.Rotate( new Vector3( 0, 0, 180 ) );
         randomQuestionPopUp.Show();
-        randomQuestionPopUp.onRandomQuestionClicked.SetListener(OnQuestionButtonClicked, true);
+        randomQuestionPopUp.onRandomQuestionClicked.SetListener(OnPopUpQuestionButtonClicked, true);
         randomQuestionPopUp.onCloseButtonClicked.SetListener(OnPopUpCloseButtonClicked, true);
     }
     
     private void OnPopUpCloseButtonClicked()
     {
-        randomQuestionPopUp.onRandomQuestionClicked.SetListener(OnQuestionButtonClicked, false);
+        randomQuestionPopUp.onRandomQuestionClicked.SetListener(OnPopUpQuestionButtonClicked, false);
         randomQuestionPopUp.onCloseButtonClicked.SetListener(OnPopUpCloseButtonClicked, false);
         randomQuestionPopUp.Hide();
         dropdownRandomQuestionIcon.Rotate( new Vector3( 0, 0, 0 ) );
@@ -108,6 +108,12 @@ public class HomeScreenController : BasicScreenController
         return string.Format( datePattern, formattedDayOfWeek, day, formattedMonth );
     }
 
+    private void OnPopUpQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
+    {
+        randomQuestionPopUp.Hide();
+        OnQuestionButtonClicked( question, navigation_type );
+    }
+    
     private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
     {
         if( question != null ) // Only daily question
