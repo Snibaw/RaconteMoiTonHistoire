@@ -1909,7 +1909,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.25}
   m_AnchorMax: {x: 1, y: 0.75}
-  m_AnchoredPosition: {x: -5.000107, y: 0}
+  m_AnchoredPosition: {x: -5.000061, y: 0}
   m_SizeDelta: {x: -20, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &352518899
@@ -13641,12 +13641,32 @@ PrefabInstance:
       value: "Al\xE9atoire parmi les questions..."
       objectReference: {fileID: 0}
     - target: {fileID: 292854231184240274, guid: 4fcf7d53171a0df4681ae53974682b6a, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: ebe972efe164e044ba86f12411d85e4a, type: 2}
+    - target: {fileID: 292854231184240274, guid: 4fcf7d53171a0df4681ae53974682b6a, type: 3}
       propertyPath: m_fontSizeMin
       value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 292854231184240274, guid: 4fcf7d53171a0df4681ae53974682b6a, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -2480564448761714886, guid: ebe972efe164e044ba86f12411d85e4a, type: 2}
+    - target: {fileID: 292854231184240274, guid: 4fcf7d53171a0df4681ae53974682b6a, type: 3}
       propertyPath: m_enableAutoSizing
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 292854231184240274, guid: 4fcf7d53171a0df4681ae53974682b6a, type: 3}
+      propertyPath: checkPaddingRequired
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 292854231184240274, guid: 4fcf7d53171a0df4681ae53974682b6a, type: 3}
+      propertyPath: m_enableExtraPadding
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 292854231184240274, guid: 4fcf7d53171a0df4681ae53974682b6a, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3439685626013317504, guid: 4fcf7d53171a0df4681ae53974682b6a, type: 3}
       propertyPath: m_Pivot.x
@@ -16074,6 +16094,14 @@ PrefabInstance:
       propertyPath: m_fontSize
       value: 31.05
       objectReference: {fileID: 0}
+    - target: {fileID: 8059883530656756089, guid: 27ae3112eba5d2d4eab707ca28e200ab, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8059883530656756089, guid: 27ae3112eba5d2d4eab707ca28e200ab, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8879163081549547215, guid: 27ae3112eba5d2d4eab707ca28e200ab, type: 3}
       propertyPath: m_fontSize
       value: 35.45
@@ -16712,7 +16740,7 @@ MonoBehaviour:
   m_ChildAlignment: 1
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 400, y: 188}
+  m_CellSize: {x: 460, y: 216}
   m_Spacing: {x: 20, y: 20}
   m_Constraint: 1
   m_ConstraintCount: 2
@@ -16742,7 +16770,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0dfe1a5354793b6468af3f033f9384b6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  referenceWidth: 860
+  referenceWidth: 955
   autoUpdate: 1
 --- !u!1 &9081713951982285147
 GameObject:
