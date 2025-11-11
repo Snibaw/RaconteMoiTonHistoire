@@ -5,6 +5,7 @@ using UnityEngine.Events;
 
 public static class NavigationUtils
 {
+    public static EScreenType CurrentScreenType { get; set; }
     public static Category CurrentCategory { get; set; }
     public static Question CurrentQuestion { get; set; }
     public static Answer CurrentAnswer { get; set; }
