@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEditor.Search;
 using UnityEngine;
+using UnityEngine.Events;
 
 public abstract class BasicScreenController : MonoBehaviour
 {
@@ -16,6 +17,8 @@ public abstract class BasicScreenController : MonoBehaviour
     private static Dictionary<EScreenType, BasicScreenController> firstScreenOfTypeDict = new Dictionary<EScreenType, BasicScreenController>();
     private static Dictionary<EScreenType, BasicScreenController> lastScreenOfTypeDict = new Dictionary<EScreenType, BasicScreenController>();
 
+    public static UnityEvent<EScreenType> onScreenChangedEvent = new UnityEvent<EScreenType>();
+
     public static void ShowLastScreen()
     {
         Show( lastScreen );
@@ -23,8 +26,8 @@ public abstract class BasicScreenController : MonoBehaviour
 
     public static void ShowScreenOfType( EScreenType screen_type )
     {
-        if(NavigationUtils.CurrentScreenType == screen_type) ShowFirstScreenOfType(screen_type);
-        else ShowLastScreenOfType(screen_type);
+        if( NavigationUtils.CurrentScreenType == screen_type ) ShowFirstScreenOfType( screen_type );
+        else ShowLastScreenOfType( screen_type );
     }
 
     private static void ShowFirstScreenOfType( EScreenType screen_type )
@@ -34,6 +37,7 @@ public abstract class BasicScreenController : MonoBehaviour
             Show( screen );
             return;
         }
+
         Debug.LogWarning( "No first screen of type " + screen_type + " found." );
     }
 
@@ -44,7 +48,8 @@ public abstract class BasicScreenController : MonoBehaviour
             Show( screen );
             return;
         }
-        Debug.LogWarning( "No last screen of type " + screen_type + " found." );
+
+        ShowFirstScreenOfType( screen_type );
     }
 
     public static void Show( BasicScreenController new_screen )
@@ -57,14 +62,19 @@ public abstract class BasicScreenController : MonoBehaviour
         if( currentScreen != new_screen )
         {
             lastScreen = currentScreen;
-            if(currentScreen != null) lastScreenOfTypeDict.TryAdd( currentScreen.ScreenType, currentScreen );
+
+            if( currentScreen != null )
+            {
+                lastScreenOfTypeDict[ currentScreen.ScreenType ] = currentScreen;
+            }
         }
-        
+
         currentScreen = new_screen;
 
         if( currentScreen != null )
         {
             NavigationUtils.CurrentScreenType = currentScreen.ScreenType;
+            onScreenChangedEvent.Invoke( currentScreen.ScreenType );
             currentScreen.OnShow();
         }
     }

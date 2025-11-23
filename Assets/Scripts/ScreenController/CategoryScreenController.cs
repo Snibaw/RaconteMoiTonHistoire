@@ -92,6 +92,6 @@ public class CategoryScreenController : BasicScreenController
 
     private void OnReturnButtonClicked()
     {
-        Show( HomeScreenController.Instance );
+        ShowLastScreen();
     }
 }

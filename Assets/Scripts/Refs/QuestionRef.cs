@@ -6,15 +6,17 @@ public class QuestionRef : QuestionButton
 {
     [Header("Question Ref")]
     [ SerializeField ] private TMP_Text questionText;
+    [ SerializeField ] private TMP_Text question2Text;
     [ SerializeField ] private TMP_Text numberOfAnswersText;
     [ SerializeField ] private GameObject answeredPill;
     [ SerializeField ] private GameObject unansweredPill;
     [ SerializeField ] private Image backgroundImage;
-    
-    public void SetQuestion( Question question )
+
+    public void SetQuestion( Question question, bool show_both_title = false )
     {
         currentQuestion = question;
-        questionText.text = question.ShortTitle;
+        questionText.text =  question.ShortTitle;
+        if(show_both_title) question2Text.text = question.FullTitle;
         numberOfAnswersText.text = QuestionUtils.GetNumberOfAnswersInFamily(question).ToString();
         RefreshBackgroundImageAlpha( question.AnsweredByPlayer );
         RefreshPillShowed( question.AnsweredByPlayer );

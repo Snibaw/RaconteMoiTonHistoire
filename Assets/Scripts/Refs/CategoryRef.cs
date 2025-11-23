@@ -32,6 +32,6 @@ public class CategoryRef : MonoBehaviour
         categoryText.text = category.Title;
         percentageText.text = $"{QuestionUtils.GetPercentageOfAnswers( category )}%";
         icon.sprite = category.Icon;
-        iconBackgroundImage.color = category.PageBackgroundColor;
+        iconBackgroundImage.color = category.IconBackgroundColor;
     }
 }

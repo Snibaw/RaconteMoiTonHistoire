@@ -15,9 +15,6 @@ public class HomeScreenController : BasicScreenController
     [ SerializeField ] private string titlePattern = "Bonjour {0} !";
     [ SerializeField ] private TMP_Text subTitleText;
     [ SerializeField ] private string subTitlePattern = "Tu as répondu à {0} questions !";
-    [ Header( "SearchBar" ) ]
-    [ SerializeField ] private Button searchBarButton;
-    [ SerializeField ] private Button filterButton;
     [ Header( "Questions" ) ]
     [ SerializeField ] private QuestionRef dailyQuestionRef;
     [ SerializeField ] private Button randomQuestionButton;
@@ -57,8 +54,6 @@ public class HomeScreenController : BasicScreenController
         CategoryRef.categoryRefClickedEvent.SetListener( OnCategoryRefClicked, toggle );
         QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
         profileButton.onClick.SetListener( OnProfileButtonClicked, toggle );
-        searchBarButton.onClick.SetListener( OnSearchBarButtonClicked, toggle );
-        filterButton.onClick.SetListener( OnFilterButtonClicked, toggle );
         randomQuestionButton.onClick.SetListener( OnRandomQuestionButtonClicked, toggle );
     }
 
@@ -78,16 +73,6 @@ public class HomeScreenController : BasicScreenController
         randomQuestionPopUp.Hide();
         dropdownRandomQuestionIcon.Rotate( new Vector3( 0, 0, 0 ) );
         ToggleListeners(true);
-    }
-
-    private void OnFilterButtonClicked()
-    {
-        Debug.Log( "Filter button clicked !" );
-    }
-
-    private void OnSearchBarButtonClicked()
-    {
-        Debug.Log( "Search bar button clicked !" );
     }
 
     private void OnProfileButtonClicked()

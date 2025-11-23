@@ -3,6 +3,7 @@
     NONE,
     HOME,
     SEARCH,
+    FAMILY,
     CHAT,
     PROFILE
 }
