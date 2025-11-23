@@ -5,6 +5,8 @@ using UnityEngine.Events;
 
 public abstract class BasicScreenController : MonoBehaviour
 {
+    private static Stack<BasicScreenController> navigationStack = new Stack<BasicScreenController>();
+    
     private static BasicScreenController currentScreen;
     private static BasicScreenController lastScreen;
 
@@ -21,7 +23,16 @@ public abstract class BasicScreenController : MonoBehaviour
 
     public static void ShowLastScreen()
     {
-        Show( lastScreen );
+        navigationStack.Pop();
+
+        BasicScreenController nextScreen = navigationStack.Peek();
+
+        if( nextScreen.ScreenType != currentScreen.ScreenType )
+        {
+            lastScreenOfTypeDict.Remove(currentScreen.ScreenType);
+        }
+        
+        Show( navigationStack.Peek(), true );
     }
 
     public static void ShowScreenOfType( EScreenType screen_type )
@@ -52,7 +63,7 @@ public abstract class BasicScreenController : MonoBehaviour
         ShowFirstScreenOfType( screen_type );
     }
 
-    public static void Show( BasicScreenController new_screen )
+    public static void Show( BasicScreenController new_screen, bool is_return = false )
     {
         if( currentScreen != null )
         {
@@ -63,10 +74,15 @@ public abstract class BasicScreenController : MonoBehaviour
         {
             lastScreen = currentScreen;
 
-            if( currentScreen != null )
+            if( currentScreen != null && !is_return )
             {
                 lastScreenOfTypeDict[ currentScreen.ScreenType ] = currentScreen;
             }
+        }
+
+        if( !is_return )
+        {
+            if( navigationStack.Count == 0 || navigationStack.Peek() != new_screen ) navigationStack.Push( new_screen );
         }
 
         currentScreen = new_screen;
