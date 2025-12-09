@@ -58,7 +58,7 @@ public class QuestionScreenController : BasicScreenController
         }
         else
         {
-            answerInputField.text = QuestionUtils.GetPlayerAnswer(NavigationUtils.CurrentQuestion).FullText;
+            answerInputField.text = QuestionUtils.GetPlayerAnswer(NavigationUtils.CurrentQuestion)?.FullText ?? "";
         }
     }
 
@@ -109,9 +109,9 @@ public class QuestionScreenController : BasicScreenController
         {
             currentAnswer = new Answer()
             {
-                Id = int.Parse(DateTime.Now.ToString("HHmmssfff")),
-                AuthorId = PlayerUtils.PlayerId,
-                AuthorName = PlayerUtils.PlayerName,
+                Id = -int.Parse(DateTime.Now.ToString("HHmmssfff")),
+                UserId = PlayerUtils.PlayerId,
+                UserName = PlayerUtils.PlayerName,
                 Question = NavigationUtils.CurrentQuestion,
                 QuestionId = NavigationUtils.CurrentQuestion.Id,
             };
@@ -132,17 +132,17 @@ public class QuestionScreenController : BasicScreenController
         UpdateAnswerPills();
 
         bool isOnline = await ApiUtils.IsOnline();
-        if( false ) // Not working rn
+        if( isOnline )
         {
             try
             {
                 // Send creation date also
-                int? newId = await ApiUtils.PostAnswer( currentAnswer );
-                Debug.Log( $"Submitted answer for question {NavigationUtils.CurrentQuestion.FullTitle}, received new ID: {newId}, before was {currentAnswer.Id}, text: {text}" );
-                
-                if( newId.HasValue )
+                AnswerResponse response = await ApiUtils.PostAnswer( currentAnswer );
+
+                if( response != null )
                 {
-                    currentAnswer.Id = newId.Value;
+                    Debug.Log( $"Answer {currentAnswer.Id} synced with server, assigned ID {response.id}, success: {response.success}, app-idd : {response.appId}, updated: {response.updated}" ); 
+                    currentAnswer.Id = response.id;
                 }
             }
             catch( Exception e )

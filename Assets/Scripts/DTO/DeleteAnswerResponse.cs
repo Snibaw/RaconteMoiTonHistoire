@@ -1,9 +1,8 @@
 ﻿using System;
 
 [Serializable]
-public class CreateAnswerResponse
+public class DeleteAnswerResponse
 {
     public bool success;
-    public int id;
     public string error;
 }

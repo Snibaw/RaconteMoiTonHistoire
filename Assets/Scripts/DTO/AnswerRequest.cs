@@ -1,9 +1,9 @@
 ﻿using System;
 
 [Serializable]
-public class CreateAnswerRequest
+public class AnswerRequest
 {
     public int questionId;
     public string allText;
-    public string shortText;
+    public int userId;
 }

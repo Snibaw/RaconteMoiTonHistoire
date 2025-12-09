@@ -5,7 +5,7 @@ public static class PlayerUtils
     public static int TotalAnsweredQuestions { get; set; } = 0;
     
     private static string playerName;
-    private static int playerId = -1;
+    private static int playerId = 1;
 
     public static string PlayerName
     {

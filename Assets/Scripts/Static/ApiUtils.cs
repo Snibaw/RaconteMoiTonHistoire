@@ -118,28 +118,28 @@ public static class ApiUtils
         return null;
     }
 
-    public async static Task<int?> PostAnswer( Answer answer )
+    public async static Task<AnswerResponse> PostAnswer(Answer answer)
     {
-        return await PostAnswer( answer.Question.Id, answer.FullText, answer.FullText );
+        return await PostAnswer(answer.QuestionId, answer.FullText, answer.UserId);
     }
-    
-    public async static Task<int?> PostAnswer(int question_id, string all_text, string short_text = null)
+
+    public async static Task<AnswerResponse> PostAnswer(int question_id, string all_text, int user_id)
     {
         const string url = BASE_URL + "answers";
 
-        CreateAnswerRequest body = new CreateAnswerRequest
+        AnswerRequest body = new AnswerRequest
         {
             questionId = question_id,
             allText = all_text,
-            shortText = short_text
+            userId = user_id
         };
-        
-        Debug.Log("Posting answer: " + JsonUtility.ToJson(body));
 
         string json = JsonUtility.ToJson(body);
+        Debug.Log("Posting answer: " + json);
 
         using UnityWebRequest request = new UnityWebRequest(url, "POST");
         byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
+
         request.uploadHandler = new UploadHandlerRaw(raw);
         request.downloadHandler = new DownloadHandlerBuffer();
         request.SetRequestHeader("Accept", "application/json");
@@ -149,27 +149,50 @@ public static class ApiUtils
         while (!operation.isDone)
             await Task.Yield();
 
-        if (request.result == UnityWebRequest.Result.Success)
+        if (request.result != UnityWebRequest.Result.Success)
         {
-            try
-            {
-                string responseJson = request.downloadHandler.text;
-                CreateAnswerResponse data = JsonUtility.FromJson<CreateAnswerResponse>(responseJson);
-
-                if (data != null && data.success)
-                    return data.id;
-
-                Debug.LogError("Erreur API réponse: " + data.error);
-                return null;
-            }
-            catch
-            {
-                Debug.LogError("Erreur parsing JSON: " + request.downloadHandler.text);
-                return null;
-            }
+            Debug.LogError("Erreur API POST: " + request.error);
+            return null;
         }
 
-        Debug.LogError("Erreur API POST: " + request.error);
-        return null;
+        try
+        {
+            string responseJson = request.downloadHandler.text;
+            Debug.Log("Response: " + responseJson);
+
+            AnswerResponse data = JsonUtility.FromJson<AnswerResponse>(responseJson);
+
+            if (data != null && data.success)
+                return data;
+
+            Debug.LogError("Erreur API réponse: " + data?.error);
+            return null;
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("Erreur parsing JSON: " + e.Message);
+            return null;
+        }
     }
+    
+    public async static Task<bool> DeleteAnswer(int answer_id)
+    {
+        string url = BASE_URL + "answers/" + answer_id;
+
+        using UnityWebRequest request = UnityWebRequest.Delete(url);
+        request.SetRequestHeader("Accept", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            return true;
+        }
+    
+        Debug.LogError("Erreur API DELETE: " + request.error);
+        return false;
+    }
+
 }

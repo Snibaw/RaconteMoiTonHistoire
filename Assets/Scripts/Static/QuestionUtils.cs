@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -178,6 +179,7 @@ public static class QuestionUtils
             {
                 try
                 {
+                    await SyncCachedAnswersWithApi();
                     answersDto = await ApiUtils.GetAllAnswers();
                 }
                 catch( Exception ex )
@@ -223,7 +225,7 @@ public static class QuestionUtils
         {
             if( !questions.TryGetValue( answer.QuestionId, out Question question ) )
             {
-                Debug.LogWarning( $"Answer {answer.Id} has no valid question (QuestionId: {answer.Question?.Id}). Skipping." );
+                Debug.LogWarning( $"Answer {answer.Id} has no valid question (QuestionId: {answer.QuestionId}). Skipping." );
                 continue;
             }
             answer.Question = question;
@@ -304,7 +306,21 @@ public static class QuestionUtils
         if( question == null ) return null;
         if( !QuestionAnswerMap.ContainsKey( question )) return null;
         
-        //TODO : Change when multiplayer
-        return QuestionAnswerMap[ question ][ 0 ];
+        return QuestionAnswerMap[ question ].FirstOrDefault( answer => answer.UserId == PlayerUtils.PlayerId );
+    }
+
+    public async static Task SyncCachedAnswersWithApi()
+    {
+        foreach( Answer answer in CacheUtils.LocalSaveData.answers.ConvertAll( save => new Answer( save ) ) )
+        {
+            if( answer.NeedSync )
+            {
+                AnswerResponse response = await ApiUtils.PostAnswer( answer );
+                if(response == null || !response.success)
+                {
+                    Debug.LogWarning( $"Failed to sync cached answer {answer.Id} with API." );
+                }
+            }
+        }
     }
 }
