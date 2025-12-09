@@ -66,4 +66,23 @@ public class DebugSo : ScriptableObject
             }
         }
     }
+    
+    [ ContextMenu( "DO NOT CLICK : DELETE EVERY ANSWER" ) ]
+    private async void DeleteEveryAnswer()
+    {
+        List<AnswerDto> listDto = await ApiUtils.GetAllAnswers();
+        
+        foreach (AnswerDto answer in listDto)
+        {
+            bool success = await ApiUtils.DeleteAnswer(answer.id);
+            if (success)
+            {
+                Debug.Log($"Deleted answer with ID: {answer.id}.");
+            }
+            else
+            {
+                Debug.LogError($"Failed to delete answer with ID: {answer.id}.");
+            }
+        }
+    }
 }

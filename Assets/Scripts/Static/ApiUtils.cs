@@ -106,6 +106,12 @@ public static class ApiUtils
             {
                 string json = request.downloadHandler.text;
                 AnswerDto[] answers = JsonUtils.FromJson<AnswerDto>(json);
+
+                foreach( AnswerDto answer in answers )
+                {
+                    Debug.Log( $"Answer ID: {answer.id}, Question ID: {answer.questionId}, User ID: {answer.userId}, Text: {answer.allText}" );
+                }
+                
                 return new List<AnswerDto>(answers);
             }
             catch (Exception e)
