@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,14 +13,27 @@ public class QuestionRef : QuestionButton
     [ SerializeField ] private GameObject unansweredPill;
     [ SerializeField ] private Image backgroundImage;
 
+    private void OnEnable()
+    {
+        if( currentQuestion != null )
+        {
+            RefreshQuestionUI();
+        }
+    }
+
     public void SetQuestion( Question question, bool show_both_title = false )
     {
         currentQuestion = question;
-        questionText.text =  question.ShortTitle;
+        questionText.text = question.ShortTitle;
         if(show_both_title) question2Text.text = question.FullTitle;
-        numberOfAnswersText.text = QuestionUtils.GetNumberOfAnswersInFamily(question).ToString();
-        RefreshBackgroundImageAlpha( question.AnsweredByPlayer );
-        RefreshPillShowed( question.AnsweredByPlayer );
+        RefreshQuestionUI();
+    }
+    
+    private void RefreshQuestionUI()
+    {
+        numberOfAnswersText.text = QuestionUtils.GetNumberOfAnswersInFamily(currentQuestion).ToString();
+        RefreshBackgroundImageAlpha( currentQuestion.AnsweredByPlayer );
+        RefreshPillShowed( currentQuestion.AnsweredByPlayer );
     }
 
     private void RefreshBackgroundImageAlpha( bool is_answered )
