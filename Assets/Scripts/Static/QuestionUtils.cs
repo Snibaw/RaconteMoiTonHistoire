@@ -313,7 +313,18 @@ public static class QuestionUtils
     {
         foreach( Answer answer in CacheUtils.LocalSaveData.answers.ConvertAll( save => new Answer( save ) ) )
         {
-            if( answer.NeedSync )
+            if( !answer.NeedSync )
+                continue;
+
+            if( string.IsNullOrEmpty( answer.FullText ) )
+            {
+                bool deleteSuccess = await ApiUtils.DeleteAnswer( answer.Id );
+                if(!deleteSuccess)
+                {
+                    Debug.LogWarning( $"Failed to delete cached answer {answer.Id} from API." );
+                }
+            }
+            else
             {
                 AnswerResponse response = await ApiUtils.PostAnswer( answer );
                 if(response == null || !response.success)
