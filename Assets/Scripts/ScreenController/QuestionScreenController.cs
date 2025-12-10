@@ -21,10 +21,10 @@ public class QuestionScreenController : BasicScreenController
     [ SerializeField ] private TMP_Text numberOfAnswersText;
     [ SerializeField ] private GameObject answeredPill;
     [ SerializeField ] private GameObject unansweredPill;
-    [ Header("Navigation")]
-    [ SerializeField ] private Button previousQuestionButton;
-    [ SerializeField ] private Button nextQuestionButton;
-    [ SerializeField ] private GameObject slideNavigationText;
+    // [ Header("Navigation")]
+    // [ SerializeField ] private Button previousQuestionButton;
+    // [ SerializeField ] private Button nextQuestionButton;
+    //[ SerializeField ] private GameObject slideNavigationText;
 
     public static QuestionScreenController Instance { get; private set; }
 
@@ -47,9 +47,9 @@ public class QuestionScreenController : BasicScreenController
         numberOfAnswersText.text = QuestionUtils.GetNumberOfAnswersInFamily( NavigationUtils.CurrentQuestion ).ToString();
         UpdateAnswerPills();
 
-        previousQuestionButton.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible );
-        nextQuestionButton.gameObject.SetActive( NavigationUtils.IsNextQuestionPossible );
-        slideNavigationText.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible || NavigationUtils.IsNextQuestionPossible );
+        //previousQuestionButton.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible );
+        //nextQuestionButton.gameObject.SetActive( NavigationUtils.IsNextQuestionPossible );
+        //slideNavigationText.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible || NavigationUtils.IsNextQuestionPossible );
 
         if( !QuestionUtils.QuestionAnswerMap.ContainsKey( NavigationUtils.CurrentQuestion ) ||
             QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Count == 0 )
@@ -72,8 +72,8 @@ public class QuestionScreenController : BasicScreenController
     {
         base.ToggleListeners( toggle );
         returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
-        previousQuestionButton.onClick.SetListener( OnPreviousQuestionButtonClicked, toggle );
-        nextQuestionButton.onClick.SetListener( OnNextQuestionButtonClicked, toggle );
+        //previousQuestionButton.onClick.SetListener( OnPreviousQuestionButtonClicked, toggle );
+        //nextQuestionButton.onClick.SetListener( OnNextQuestionButtonClicked, toggle );
         QuestionButton.questionButtonClickedEvent.SetListener( OnRandomQuestionButtonClicked, toggle );
         answerInputField.onEndEdit.SetListener( OnEndEdit, toggle );
     }
@@ -103,6 +103,12 @@ public class QuestionScreenController : BasicScreenController
 
     private async void SubmitAnswer(string text)
     {
+        if( text.Length == 0 )
+        {
+            DeleteAnswer( );
+            return;
+        }
+        
         bool wasAnswerCreated = false;
         Answer currentAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion );
         if(currentAnswer == null)
@@ -129,7 +135,7 @@ public class QuestionScreenController : BasicScreenController
         currentAnswer.FullText = text;
         currentAnswer.LastUpdated = DateTime.Now.ToString("yyyy-MM-dd'T'HH:mm:sszzz");
         
-        NavigationUtils.CurrentQuestion.AnsweredByPlayer = answerInputField.text.Length > 0;
+        NavigationUtils.CurrentQuestion.AnsweredByPlayer = text.Length > 0;
         UpdateAnswerPills();
 
         bool isOnline = await ApiUtils.IsOnline();
@@ -137,7 +143,6 @@ public class QuestionScreenController : BasicScreenController
         {
             try
             {
-                // Send creation date also
                 AnswerResponse response = await ApiUtils.PostAnswer( currentAnswer );
 
                 if( response != null )
@@ -166,6 +171,48 @@ public class QuestionScreenController : BasicScreenController
         {
             data = answer.ToDto(), needSync = answer.NeedSync
         });
+        CacheUtils.Save();
+    }
+
+    private async void DeleteAnswer()
+    {
+        Answer currentAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion );
+        if( currentAnswer == null )
+            return;
+
+        QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Remove( currentAnswer );
+        NavigationUtils.CurrentQuestion.NumberOfAnswers--;
+        NavigationUtils.CurrentCategory.NumberOfQuestionsAnsweredByPlayer--;
+        NavigationUtils.CurrentQuestion.AnsweredByPlayer = false;
+        UpdateAnswerPills();
+
+        bool isOnline = await ApiUtils.IsOnline();
+        bool deleted = false;
+        if( isOnline )
+        {
+            try
+            {
+                await ApiUtils.DeleteAnswer( currentAnswer.Id );
+                QuestionUtils.Answers.Remove( currentAnswer.Id );
+                deleted = true;
+            }
+            catch( Exception e )
+            {
+                Console.WriteLine( e );
+            } 
+        }
+
+        if( !deleted )
+        {
+            currentAnswer.NeedSync = true;
+            QuestionUtils.Answers[currentAnswer.Id].FullText = "";
+        }
+
+        CacheUtils.LocalSaveData.answers = QuestionUtils.Answers.Values.ToList().ConvertAll( answer => new AnswerSave()
+        {
+            data = answer.ToDto(), needSync = answer.NeedSync
+        });
+        
         CacheUtils.Save();
     }
 

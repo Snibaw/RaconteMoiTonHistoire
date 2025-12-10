@@ -194,6 +194,7 @@ public static class ApiUtils
 
         if (request.result == UnityWebRequest.Result.Success)
         {
+            Debug.Log($"Answer id : {answer_id} deleted successfully.");
             return true;
         }
     
