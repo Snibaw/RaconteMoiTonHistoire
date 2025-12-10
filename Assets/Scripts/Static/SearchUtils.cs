@@ -41,7 +41,8 @@ public static class SearchUtils
         List<Answer> results = new List<Answer>();
         foreach (var answer in QuestionUtils.Answers.Values)
         {
-            if (answer.FullText.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+            if (answer.FullText.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                answer.Question.ShortTitle.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 results.Add(answer);
                 if (results.Count >= max_results)

@@ -118,11 +118,22 @@ public class SearchScreenController : BasicScreenController
         base.ToggleListeners( toggle );
         CategoryRef.categoryRefClickedEvent.SetListener( OnCategoryRefClicked, toggle );
         QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
+        AnswerRef.answerButtonClickedEvent.SetListener( OnAnswerButtonClicked, toggle );
         searchInputField.onValueChanged.SetListener( UpdateSearch, toggle );
     }
-    
+
+    private void OnAnswerButtonClicked( Answer answer )
+    {
+        NavigationUtils.CurrentQuestion = answer.Question;
+        NavigationUtils.CurrentCategory = answer.Question.Category;
+        NavigationUtils.SetNavigationType( EQuestionNavigationType.NONE );
+        Show( QuestionScreenController.Instance );
+    }
+
     private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
     {
+        NavigationUtils.CurrentQuestion = question;
+        NavigationUtils.CurrentCategory = question.Category;
         NavigationUtils.SetNavigationType( EQuestionNavigationType.NONE );
         Show( QuestionScreenController.Instance );
     }

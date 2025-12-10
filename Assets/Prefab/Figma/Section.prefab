@@ -674,6 +674,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SeeAllCategoriesHeaderTextMedium
       objectReference: {fileID: 0}
+    - target: {fileID: 2817850362524409224, guid: d45f9690bf73b5c4598c710720eb8868, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4183406513741647263, guid: d45f9690bf73b5c4598c710720eb8868, type: 3}
       propertyPath: m_Pivot.x
       value: 0
