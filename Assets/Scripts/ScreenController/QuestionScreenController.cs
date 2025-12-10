@@ -122,6 +122,7 @@ public class QuestionScreenController : BasicScreenController
             }
             QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Add( currentAnswer );
             NavigationUtils.CurrentQuestion.NumberOfAnswers++;
+            NavigationUtils.CurrentCategory.NumberOfQuestionsAnsweredByPlayer++;
             wasAnswerCreated = true;
         }
         

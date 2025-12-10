@@ -21,7 +21,7 @@ public class Category
     {
         Id = category_dto.id;
         Title = category_dto.title;
-        Icon = Utils.Base64ToSprite( category_dto.iconBase64 );
+        Icon = Utils.Base64ToSprite( category_dto.name );
         IconBackgroundColor = Utils.HexToColor( category_dto.iconBackgroundColor );
         PageBackgroundColor = Utils.HexToColor( category_dto.pageBackgroundColor );
         LastUpdated = category_dto.lastUpdated;
@@ -31,7 +31,7 @@ public class Category
     {
         Id = category_save.data.id;
         Title = category_save.data.title;
-        Icon = Utils.Base64ToSprite( category_save.data.iconBase64 );
+        Icon = Utils.Base64ToSprite( category_save.data.name );
         IconBackgroundColor = Utils.HexToColor( category_save.data.iconBackgroundColor );
         PageBackgroundColor = Utils.HexToColor( category_save.data.pageBackgroundColor );
         LastUpdated = category_save.data.lastUpdated;

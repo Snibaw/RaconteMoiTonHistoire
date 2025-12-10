@@ -32,62 +32,57 @@ public static class Utils
     {
         Debug.Log( message );
     }
-    
-    public static Sprite Base64ToSprite(string base64)
+
+    public static Sprite Base64ToSprite( string base64 )
     {
-        if (string.IsNullOrEmpty(base64))
+        if( string.IsNullOrEmpty( base64 ) )
             return null;
 
         try
         {
-            // 🔹 Étape 1 : essayer de décoder une fois
-            string decoded;
-            try
-            {
-                decoded = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(base64));
-            }
-            catch
-            {
-                decoded = null;
-            }
+            string b = base64.Trim();
 
-            // 🔹 Étape 2 : si le texte décodé contient "data:image"
-            if (!string.IsNullOrEmpty(decoded) && decoded.StartsWith("data:image"))
+            // 1) If it contains the data:image prefix, remove everything up to the comma
+            int prefixIndex = b.IndexOf( "data:image", StringComparison.OrdinalIgnoreCase );
+
+            if( prefixIndex >= 0 )
             {
-                int commaIndex = decoded.IndexOf(',');
-                if (commaIndex >= 0)
+                int commaIndex = b.IndexOf( ',', prefixIndex );
+
+                if( commaIndex >= 0 && commaIndex + 1 < b.Length )
+                    b = b.Substring( commaIndex + 1 ).Trim();
+                else
                 {
-                    base64 = decoded.Substring(commaIndex + 1); // on garde juste la vraie image base64
+                    Debug.LogError( "Base64ToSprite: found data:image but no comma separator." );
+                    return null;
                 }
             }
 
-            // 🔹 Étape 3 : décodage final de l’image
-            byte[] imageBytes = Convert.FromBase64String(base64);
+            byte[] imageBytes = Convert.FromBase64String( b );
+            
+            Texture2D texture = new Texture2D( 2, 2 );
 
-            Texture2D texture = new Texture2D(2, 2);
-            if (!texture.LoadImage(imageBytes))
+            if( !texture.LoadImage( imageBytes ) )
             {
-                Debug.LogError("Erreur : les données Base64 ne sont pas une image valide.");
+                Debug.LogError( "Base64ToSprite: LoadImage failed — data may not be a valid image." );
                 return null;
             }
 
             return Sprite.Create(
                 texture,
-                new Rect(0, 0, texture.width, texture.height),
-                new Vector2(0.5f, 0.5f)
+                new Rect( 0, 0, texture.width, texture.height ),
+                new Vector2( 0.5f, 0.5f )
             );
         }
-        catch (Exception e)
+        catch( Exception e )
         {
-            Debug.LogError("Erreur conversion Base64 → Sprite : " + e.Message);
+            Debug.LogError( "Base64ToSprite: unexpected error -> " + e.Message );
             return null;
         }
     }
-
-
-
-
     
+
+
     public static Color HexToColor(string hex)
     {
         if (!hex.StartsWith("#"))

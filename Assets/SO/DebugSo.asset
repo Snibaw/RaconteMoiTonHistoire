@@ -15,3 +15,5 @@ MonoBehaviour:
   dataFetchType: 0
   forceNewFetchType: 0
   forceOffline: 0
+  userIdToDelete: 2
+  answerIdToDelete: 5

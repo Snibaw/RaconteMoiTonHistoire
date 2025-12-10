@@ -17,7 +17,7 @@ public class QuestionRef : QuestionButton
     {
         if( currentQuestion != null )
         {
-            RefreshQuestionUI();
+            UpdateUI();
         }
     }
 
@@ -26,10 +26,10 @@ public class QuestionRef : QuestionButton
         currentQuestion = question;
         questionText.text = question.ShortTitle;
         if(show_both_title) question2Text.text = question.FullTitle;
-        RefreshQuestionUI();
+        UpdateUI();
     }
     
-    private void RefreshQuestionUI()
+    private void UpdateUI()
     {
         numberOfAnswersText.text = QuestionUtils.GetNumberOfAnswersInFamily(currentQuestion).ToString();
         RefreshBackgroundImageAlpha( currentQuestion.AnsweredByPlayer );

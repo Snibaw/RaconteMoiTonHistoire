@@ -34,7 +34,7 @@ public static class CSVUtils
         {
             id = int.Parse( row[ "id" ] ),
             title = row[ "title" ],
-            iconBase64 = row[ "iconBase64" ],
+            name = row[ "name" ],
             iconBackgroundColor = row[ "iconBackgroundColor" ],
             pageBackgroundColor = row[ "pageBackgroundColor" ],
             lastUpdated = row[ "lastUpdated" ]

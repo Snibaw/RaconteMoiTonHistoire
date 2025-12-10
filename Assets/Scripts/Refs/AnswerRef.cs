@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -18,7 +19,15 @@ public class AnswerRef : MonoBehaviour
     {
         answerButton.onClick.SetListener( OnAnswerButtonClicked, true );
     }
-    
+
+    private void OnEnable()
+    {
+        if( currentAnswer != null )
+        {
+            UpdateUI( );
+        }
+    }
+
     private void OnAnswerButtonClicked()
     {
         answerButtonClickedEvent.Invoke( currentAnswer );
@@ -27,7 +36,12 @@ public class AnswerRef : MonoBehaviour
     public void SetAnswer( Answer answer )
     {
         currentAnswer = answer;
-        answerText.text = answer.FullText;
-        questionText.text = answer.Question.ShortTitle;
+        UpdateUI( );
+    }
+
+    private void UpdateUI(  )
+    {
+        answerText.text = currentAnswer.FullText;
+        questionText.text = currentAnswer.Question.ShortTitle;
     }
 }

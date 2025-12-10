@@ -21,6 +21,14 @@ public class CategoryRef : MonoBehaviour
         categoryButton.onClick.SetListener( OnCategoryRefClicked, true );
     }
 
+    private void OnEnable()
+    {
+        if( currentCategory != null )
+        {
+            UpdateUI( );
+        }
+    }
+
     private void OnCategoryRefClicked()
     {
         categoryRefClickedEvent.Invoke( currentCategory );
@@ -30,8 +38,13 @@ public class CategoryRef : MonoBehaviour
     {
         currentCategory = category;
         categoryText.text = category.Title;
-        percentageText.text = $"{QuestionUtils.GetPercentageOfAnswers( category )}%";
+        UpdateUI( );
         icon.sprite = category.Icon;
         iconBackgroundImage.color = category.IconBackgroundColor;
+    }
+
+    private void UpdateUI( )
+    {
+        percentageText.text = $"{QuestionUtils.GetPercentageOfAnswers( currentCategory )}%";
     }
 }
