@@ -26,6 +26,12 @@ public class AnswerSave : ClassSave
 }
 
 [Serializable]
+public class FamilySave : ClassSave
+{
+    public FamilyDto data;
+}
+
+[Serializable]
 public class LocalSaveData
 {
     public List<CategorySave> categories = new();
