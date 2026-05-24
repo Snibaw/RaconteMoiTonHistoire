@@ -33,7 +33,7 @@ public class HomeScreenController : BasicScreenController
         Instance = this;
 
         dateText.text = GetDateString();
-        titleText.text = string.Format( titlePattern, PlayerUtils.PlayerName );
+        titleText.text = string.Format( titlePattern, PlayerUtils.Player.Id );
         subTitleText.text = string.Format( subTitlePattern, PlayerUtils.TotalAnsweredQuestions );
 
         dailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );

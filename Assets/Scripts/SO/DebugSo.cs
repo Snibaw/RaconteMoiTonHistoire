@@ -11,10 +11,12 @@ public class DebugSo : ScriptableObject
     [Header("Debug Actions")]
     [SerializeField] private int userIdToDelete = 0;
     [SerializeField] private int answerIdToDelete = 0;
+    [SerializeField] private int playerId = 0;
 
     public EDataFetchType DataFetchType => dataFetchType;
     public bool ForceNewFetchType => forceNewFetchType;
     public bool ForceOffline => forceOffline;
+    public int PlayerId => playerId;
 
     [ ContextMenu( "RefreshAll" ) ]
     private async void RefreshAll()

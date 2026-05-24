@@ -116,8 +116,8 @@ public class QuestionScreenController : BasicScreenController
             currentAnswer = new Answer()
             {
                 Id = -int.Parse(DateTime.Now.ToString("HHmmssfff")),
-                UserId = PlayerUtils.PlayerId,
-                UserName = PlayerUtils.PlayerName,
+                UserId = PlayerUtils.Player.Id,
+                UserName = PlayerUtils.Player.FirstName + " " + PlayerUtils.Player.LastName,
                 Question = NavigationUtils.CurrentQuestion,
                 QuestionId = NavigationUtils.CurrentQuestion.Id,
             };

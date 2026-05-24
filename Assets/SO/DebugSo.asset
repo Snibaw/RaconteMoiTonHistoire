@@ -17,3 +17,4 @@ MonoBehaviour:
   forceOffline: 0
   userIdToDelete: 2
   answerIdToDelete: 5
+  playerId: 1

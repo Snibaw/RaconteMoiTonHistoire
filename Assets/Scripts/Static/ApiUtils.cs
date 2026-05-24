@@ -201,5 +201,155 @@ public static class ApiUtils
         Debug.LogError("Erreur API DELETE: " + request.error);
         return false;
     }
+    
+    public async static Task<List<FamilyDto>> GetAllFamilies()
+    {
+        const string url = BASE_URL + "circles";
 
+        using UnityWebRequest request = UnityWebRequest.Get(url);
+        request.SetRequestHeader("Accept", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            try
+            {
+                string json = request.downloadHandler.text;
+                FamilyDto[] families = JsonUtils.FromJson<FamilyDto>(json);
+                return new List<FamilyDto>(families);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Erreur parsing JSON (GetAllFamilies) : " + e.Message);
+                return null;
+            }
+        }
+
+        Debug.LogError("Erreur API GetAllFamilies : " + request.error);
+        return null;
+    }
+
+    public async static Task<FamilyDto> GetFamilyDetail(int id)
+    {
+        string url = BASE_URL + $"circles/{id}";
+
+        using UnityWebRequest request = UnityWebRequest.Get(url);
+        request.SetRequestHeader("Accept", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            try
+            {
+                string json = request.downloadHandler.text;
+                FamilyDto family = JsonUtility.FromJson<FamilyDto>(json);
+                
+                family.members ??= new List<Member>();
+
+                return family;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Erreur parsing JSON (GetFamilyDetail) : " + e.Message);
+                return null;
+            }
+        }
+
+        Debug.LogError($"Erreur API GetFamilyDetail ({id}) : " + request.error);
+        return null;
+    }
+
+    public async static Task<User> CreateTestUser()
+    {
+        const string url = BASE_URL + "user/new";
+
+        using UnityWebRequest request = new UnityWebRequest(url, "POST");
+
+        request.downloadHandler = new DownloadHandlerBuffer();
+
+        request.SetRequestHeader("Accept", "application/json");
+        request.SetRequestHeader("Content-Type", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            try
+            {
+                string json = request.downloadHandler.text;
+
+                Debug.Log("CreateTestUser response: " + json);
+
+                UserDto userDto = JsonUtility.FromJson<UserDto>(json);
+
+                return new User(userDto);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Erreur parsing JSON CreateTestUser : " + e.Message);
+                return null;
+            }
+        }
+
+        Debug.LogError("Erreur API CreateTestUser : " + request.error);
+        return null;
+    }
+    
+    public async static Task<User> GetUserInfo(int userId)
+    {
+        const string url = BASE_URL + "user/info";
+
+        UserInfoRequest body = new UserInfoRequest
+        {
+            userId = userId
+        };
+
+        string json = JsonUtility.ToJson(body);
+
+        using UnityWebRequest request = new UnityWebRequest(url, "POST");
+
+        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
+
+        request.uploadHandler = new UploadHandlerRaw(raw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+
+        request.SetRequestHeader("Accept", "application/json");
+        request.SetRequestHeader("Content-Type", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            try
+            {
+                string responseJson = request.downloadHandler.text;
+
+                Debug.Log("GetUserInfo response: " + responseJson);
+
+                UserDto userDto = JsonUtility.FromJson<UserDto>(responseJson);
+
+                return new User(userDto);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Erreur parsing JSON GetUserInfo : " + e.Message);
+                return null;
+            }
+        }
+
+        Debug.LogError("Erreur API GetUserInfo : " + request.error);
+        return null;
+    }
 }

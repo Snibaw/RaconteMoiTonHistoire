@@ -306,7 +306,7 @@ public static class QuestionUtils
         if( question == null ) return null;
         if( !QuestionAnswerMap.ContainsKey( question )) return null;
         
-        return QuestionAnswerMap[ question ].FirstOrDefault( answer => answer.UserId == PlayerUtils.PlayerId );
+        return QuestionAnswerMap[ question ].FirstOrDefault( answer => answer.UserId == PlayerUtils.Player.Id );
     }
 
     public async static Task SyncCachedAnswersWithApi()

@@ -20,7 +20,7 @@ public class Family
     {
         Id = family_dto.id;
         Name = family_dto.name;
-        OwnerId = int.Parse( family_dto.ownerId );
+        OwnerId = family_dto.ownerId;
         Members = family_dto.members;
     }
     
@@ -28,7 +28,7 @@ public class Family
     {
         Id = family_save.data.id;
         Name = family_save.data.name;
-        OwnerId = int.Parse( family_save.data.ownerId );
+        OwnerId = family_save.data.ownerId;
         Members = family_save.data.members;
         IsSynced = family_save.needSync;
     }

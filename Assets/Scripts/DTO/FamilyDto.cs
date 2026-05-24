@@ -7,6 +7,6 @@ public class FamilyDto
 {
     public int id;
     public string name;
-    public string ownerId;
+    public int ownerId;
     public List<Member> members;
 }

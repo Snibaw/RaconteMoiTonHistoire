@@ -1,32 +1,37 @@
+using System.Threading.Tasks;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public static class PlayerUtils
 {
     public static int TotalAnsweredQuestions { get; set; } = 0;
+    public static User Player { get; private set; }
     
-    private static string playerName;
-    private static int playerId = 1;
-
-    public static string PlayerName
+    public async static Task FetchPlayer()
     {
-        get
+#if UNITY_EDITOR
+        int forcedID = ReferenceManager.Instance.ReferenceSo.DebugSo.PlayerId;
+        if( forcedID >= 0)
         {
-            //TODO : Find player from save data$
-            if( string.IsNullOrEmpty( playerName ) )
-            {
-                playerName = System.Environment.UserName;
-            }
-
-            return playerName;
+            Player = await ApiUtils.GetUserInfo( forcedID );
+            return;
         }
-    }
-    
-    public static int PlayerId
-    {
-        get
+#endif
+        UserSave userSave = CacheUtils.LocalSaveData.user;
+        
+        if( userSave?.data == null)
         {
-            //TODO : Find player
-            return playerId;
+            Player = await ApiUtils.CreateTestUser();
         }
+        else
+        {
+            Player = await ApiUtils.GetUserInfo( userSave.data.id );
+        }
+        
+        CacheUtils.LocalSaveData.user = new UserSave() 
+        {
+            data = Player.ToDto(), needSync = false
+        };
+        CacheUtils.Save();
     }
 }

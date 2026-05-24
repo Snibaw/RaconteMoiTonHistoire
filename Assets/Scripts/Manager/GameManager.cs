@@ -15,6 +15,8 @@ public class GameManager : MonoBehaviour
 
     async void Start()
     {
+        await PlayerUtils.FetchPlayer();
+        await FamilyUtils.FetchAll();
         await QuestionUtils.FetchAll();
         ScreensManager.Instance.Init();
     }
