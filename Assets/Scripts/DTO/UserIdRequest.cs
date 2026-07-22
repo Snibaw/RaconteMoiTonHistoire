@@ -1,7 +1,7 @@
 ﻿using System;
 
 [Serializable]
-public class UserInfoRequest
+public class UserIdRequest
 {
     public int userId;
 }

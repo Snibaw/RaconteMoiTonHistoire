@@ -166,12 +166,6 @@ public class QuestionScreenController : BasicScreenController
         {
             QuestionUtils.Answers.TryAdd( currentAnswer.Id, currentAnswer );
         }
-        
-        CacheUtils.LocalSaveData.answers = QuestionUtils.Answers.Values.ToList().ConvertAll( answer => new AnswerSave()
-        {
-            data = answer.ToDto(), needSync = answer.NeedSync
-        });
-        CacheUtils.Save();
     }
 
     private async void DeleteAnswer()
@@ -207,13 +201,6 @@ public class QuestionScreenController : BasicScreenController
             currentAnswer.NeedSync = true;
             QuestionUtils.Answers[currentAnswer.Id].FullText = "";
         }
-
-        CacheUtils.LocalSaveData.answers = QuestionUtils.Answers.Values.ToList().ConvertAll( answer => new AnswerSave()
-        {
-            data = answer.ToDto(), needSync = answer.NeedSync
-        });
-        
-        CacheUtils.Save();
     }
 
     private void OnReturnButtonClicked()

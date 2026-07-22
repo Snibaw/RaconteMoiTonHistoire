@@ -11,13 +11,6 @@ public static class ApiUtils
     
     public async static Task<bool> IsOnline()
     {
-#if UNITY_EDITOR
-        if( ReferenceManager.Instance.ReferenceSo.DebugSo.ForceOffline )
-        {
-            return false;
-        }
-#endif
-        
         try
         {
             using HttpClient client = new HttpClient();
@@ -202,41 +195,74 @@ public static class ApiUtils
         return false;
     }
     
-    public async static Task<List<FamilyDto>> GetAllFamilies()
+    public async static Task<List<FamilyDto>> GetPlayerFamilies(int userId)
     {
-        const string url = BASE_URL + "circles";
+        string url = BASE_URL + "circles/list";
 
-        using UnityWebRequest request = UnityWebRequest.Get(url);
+        UserIdRequest body = new UserIdRequest
+        {
+            userId = userId
+        };
+
+        string json = JsonUtility.ToJson(body);
+
+        using UnityWebRequest request = new UnityWebRequest(url, "POST");
+
+        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
+
+        request.uploadHandler = new UploadHandlerRaw(raw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+
         request.SetRequestHeader("Accept", "application/json");
+        request.SetRequestHeader("Content-Type", "application/json");
 
         UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+
         while (!operation.isDone)
             await Task.Yield();
 
-        if (request.result == UnityWebRequest.Result.Success)
+        if (request.result != UnityWebRequest.Result.Success)
         {
-            try
-            {
-                string json = request.downloadHandler.text;
-                FamilyDto[] families = JsonUtils.FromJson<FamilyDto>(json);
-                return new List<FamilyDto>(families);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Erreur parsing JSON (GetAllFamilies) : " + e.Message);
-                return null;
-            }
+            Debug.LogError($"GetPlayerFamilies error : {request.responseCode} - {request.error}");
+            Debug.LogError(request.downloadHandler.text);
+            return null;
         }
 
-        Debug.LogError("Erreur API GetAllFamilies : " + request.error);
-        return null;
+        try
+        {
+            string responseJson = request.downloadHandler.text;
+
+            Debug.Log($"GetPlayerFamilies response: {responseJson}");
+
+            FamilyDto[] families = JsonUtils.FromJson<FamilyDto>(responseJson);
+
+            return new List<FamilyDto>(families);
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"GetPlayerFamilies parse error : {e}");
+            return null;
+        }
     }
 
-    public async static Task<FamilyDto> GetFamilyDetail(int id)
+    public async static Task<FamilyDto> GetFamilyDetail(int id, int userId)
     {
         string url = BASE_URL + $"circles/{id}";
 
-        using UnityWebRequest request = UnityWebRequest.Get(url);
+        UserIdRequest body = new()
+        {
+            userId = userId
+        };
+
+        string jsonBody = JsonUtility.ToJson(body);
+
+        using UnityWebRequest request = new UnityWebRequest(url, "POST");
+
+        byte[] bodyRaw = System.Text.Encoding.UTF8.GetBytes(jsonBody);
+        request.uploadHandler = new UploadHandlerRaw(bodyRaw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+
+        request.SetRequestHeader("Content-Type", "application/json");
         request.SetRequestHeader("Accept", "application/json");
 
         UnityWebRequestAsyncOperation operation = request.SendWebRequest();
@@ -249,7 +275,7 @@ public static class ApiUtils
             {
                 string json = request.downloadHandler.text;
                 FamilyDto family = JsonUtility.FromJson<FamilyDto>(json);
-                
+
                 family.members ??= new List<Member>();
 
                 return family;
@@ -261,7 +287,7 @@ public static class ApiUtils
             }
         }
 
-        Debug.LogError($"Erreur API GetFamilyDetail ({id}) : " + request.error);
+        Debug.LogError($"Erreur API GetFamilyDetail ({id}) : {request.error}");
         return null;
     }
 
@@ -308,7 +334,7 @@ public static class ApiUtils
     {
         const string url = BASE_URL + "user/info";
 
-        UserInfoRequest body = new UserInfoRequest
+        UserIdRequest body = new UserIdRequest
         {
             userId = userId
         };

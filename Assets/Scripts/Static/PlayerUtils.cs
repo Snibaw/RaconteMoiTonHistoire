@@ -17,21 +17,16 @@ public static class PlayerUtils
             return;
         }
 #endif
-        UserSave userSave = CacheUtils.LocalSaveData.user;
+        int userId = PlayerPrefs.GetInt("userId", -1);
         
-        if( userSave?.data == null)
+        if( userId == -1)
         {
             Player = await ApiUtils.CreateTestUser();
+            PlayerPrefs.SetInt("userId", Player.Id);
         }
         else
         {
-            Player = await ApiUtils.GetUserInfo( userSave.data.id );
+            Player = await ApiUtils.GetUserInfo( userId );
         }
-        
-        CacheUtils.LocalSaveData.user = new UserSave() 
-        {
-            data = Player.ToDto(), needSync = false
-        };
-        CacheUtils.Save();
     }
 }

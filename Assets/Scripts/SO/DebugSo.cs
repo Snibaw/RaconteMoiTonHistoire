@@ -24,13 +24,6 @@ public class DebugSo : ScriptableObject
         await QuestionUtils.FetchAll();
         ScreensManager.Instance.Init( show_first_screen: false );
     }
-    
-    [ContextMenu("Delete Save File")]
-    private void DeleteSaveFile()
-    {
-        CacheUtils.DeleteFile();
-        Debug.Log("Save file deleted.");
-    }
 
     [ ContextMenu( "Delete answers by answerId" ) ]
     private async void DeleteAnswer()

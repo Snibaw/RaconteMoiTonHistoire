@@ -30,7 +30,7 @@ public class FamilyRef : MonoBehaviour
     {
         currentFamily = family;
         familyText.text = family.Name;
-        familyNumberText.text = $"{family.NumberOfMembers} Members";
+        familyNumberText.text = family.NumberOfMembers > 1 ? $"{family.NumberOfMembers} membres" : $"{family.NumberOfMembers} membre";
         familyMemberText.text = family.NameOfMembers;
         //TODO : Add familyFaceImage
     }

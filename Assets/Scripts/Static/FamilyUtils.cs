@@ -8,11 +8,11 @@ public static class FamilyUtils
    
    public static List<Family> Families => families;
 
-   public async static Task FetchAll()
+   public async static Task FetchPlayersFamilies()
    {
       families.Clear();
       
-      List<FamilyDto> familyDtos = await ApiUtils.GetAllFamilies();
+      List<FamilyDto> familyDtos = await ApiUtils.GetPlayerFamilies(PlayerUtils.Player.Id);
       if (familyDtos == null || familyDtos.Count == 0)
       {
          Debug.LogWarning("No families returned by API.");
@@ -21,7 +21,7 @@ public static class FamilyUtils
       
       foreach (FamilyDto familyDto in familyDtos)
       {
-         FamilyDto detailedDto = await ApiUtils.GetFamilyDetail(familyDto.id);
+         FamilyDto detailedDto = await ApiUtils.GetFamilyDetail( familyDto.id, PlayerUtils.Player.Id ); 
          if (detailedDto == null)
          {
             Debug.LogWarning($"Failed to fetch details for family {familyDto.id}");

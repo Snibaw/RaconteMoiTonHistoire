@@ -8,9 +8,9 @@ public class FamilyScreenController : BasicScreenController
 {
     [SerializeField] private Button CreateFamilyButton;
     [Header("Familles")]
-    [ SerializeField ] private CategoryRef familyRefPrefab;
+    [ SerializeField ] private FamilyRef familyRefPrefab;
     [ SerializeField ] private Transform familiesContainer;
-    
+    [ SerializeField ] private TMP_Text numberOfFamilyText;
     
     
     public static FamilyScreenController Instance { get; private set; }
@@ -20,7 +20,13 @@ public class FamilyScreenController : BasicScreenController
         base.Init();
         Instance = this;
         CleanContainers();
-        //CreatePool();
+        CreateFamilies();
+        UpdateNumberOfFamilies();
+    }
+
+    private void UpdateNumberOfFamilies()
+    {
+        numberOfFamilyText.text = FamilyUtils.Families.Count > 1 ? numberOfFamilyText.text = $"{FamilyUtils.Families.Count} familles" : numberOfFamilyText.text = $"{FamilyUtils.Families.Count} famille";
     }
 
     private void CleanContainers()
@@ -37,20 +43,11 @@ public class FamilyScreenController : BasicScreenController
     
     private void CreateFamilies()
     {
-        // for( int i = 0; i < maxSearchResults; i++ )
-        // {
-        //     CategoryRef categoryRef = Instantiate( categoryRefPrefab, categoriesContainer );
-        //     categoryRef.gameObject.SetActive( false );
-        //     pooledCategoryRefs.Add( categoryRef );
-        //     
-        //     QuestionRef questionRef = Instantiate( questionRefPrefab, questionContainer );
-        //     questionRef.gameObject.SetActive( false );
-        //     pooledQuestionRefs.Add( questionRef );
-        //     
-        //     AnswerRef answerRef = Instantiate( answerRefPrefab, answerContainer );
-        //     answerRef.gameObject.SetActive( false );
-        //     pooledAnswerRefs.Add( answerRef );
-        // }
+        foreach( Family family in FamilyUtils.Families )
+        {
+            FamilyRef familyRef = Instantiate( familyRefPrefab, familiesContainer );
+            familyRef.SetFamily( family );
+        }
     }
 
     protected override void ToggleListeners( bool toggle )

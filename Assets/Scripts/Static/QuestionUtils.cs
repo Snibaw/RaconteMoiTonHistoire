@@ -38,14 +38,6 @@ public static class QuestionUtils
 
     public async static Task FetchAll()
     {
-        CacheUtils.CurrentFetchType =  await CacheUtils.GetFetchType();
-
-        if( !CacheUtils.IsFetchTypeValid( CacheUtils.CurrentFetchType ) )
-        {
-            Debug.LogWarning( $"Current fetch type {CacheUtils.CurrentFetchType} is less reliable than last fetch type {CacheUtils.LastFetchType}. Aborting fetch to prevent data loss." );
-            return;
-        }
-        
         bool success = true;
         success &= await FetchCategories();
         if(success) success &= await FetchQuestions();
@@ -62,8 +54,7 @@ public static class QuestionUtils
         RefreshCategoriesQuestionsLink();
         RefreshQuestionsAnswersLink();
         
-        CacheUtils.LastFetchType = CacheUtils.CurrentFetchType;
-        Debug.Log( $"RefreshAll done | DataFetchType: -{CacheUtils.CurrentFetchType}- | Category count: {Categories.Count} | Question count: {Questions.Count} | Answer count: {Answers.Count}" );
+        Debug.Log( $"RefreshAll done | Category count: {Categories.Count} | Question count: {Questions.Count} | Answer count: {Answers.Count}" );
     }
 
     private static void ClearAllQuestionData()
@@ -78,128 +69,47 @@ public static class QuestionUtils
 
     private async static Task<bool> FetchCategories( )
     {
-        List<Category> categoryListTemp;
-
-        if( CacheUtils.CurrentFetchType == EDataFetchType.CACHE )
+        try
         {
-            categoryListTemp = CacheUtils.LocalSaveData.categories.ConvertAll( save => new Category( save ) );
+            List<CategoryDto> categoriesDto = await ApiUtils.GetAllCategories();
+            categoryList = categoriesDto.ConvertAll( dto => new Category( dto ) );
+            return true;
         }
-        else
+        catch( Exception ex )
         {
-            List<CategoryDto> categoriesDto;
-            if( CacheUtils.CurrentFetchType == EDataFetchType.EXCEL )
-            {
-                categoriesDto = CSVUtils.GetAllCategoriesDto();
-            }
-            else
-            {
-                try
-                {
-                    categoriesDto = await ApiUtils.GetAllCategories();
-                }
-                catch( Exception ex )
-                {
-                    Debug.LogWarning( $"FetchCategories failed: {ex}" );
-                    return false;
-                }
-            }
-            
-            CacheUtils.LocalSaveData.categories = categoriesDto.ConvertAll( dto => new CategorySave
-            {
-                data = dto, needSync = false
-            } );
-
-            CacheUtils.Save();
-            
-            categoryListTemp = categoriesDto.ConvertAll( dto => new Category( dto ) );
+            Debug.LogWarning( $"FetchCategories failed: {ex}" );
+            return false;
         }
-
-        categoryList = categoryListTemp;
-        return true;
     }
 
     private async static Task<bool> FetchQuestions( )
     {
-        List<Question> questionListTemp;
-
-        if( CacheUtils.CurrentFetchType == EDataFetchType.CACHE )
+        try
         {
-            questionListTemp = CacheUtils.LocalSaveData.questions.ConvertAll( save => new Question( save ) );
+            List<QuestionDto> questionsDto = await ApiUtils.GetAllQuestions();
+            questionList = questionsDto.ConvertAll( dto => new Question( dto ) );
+            return true;
         }
-        else
+        catch( Exception ex )
         {
-            List<QuestionDto> questionsDto;
-            if( CacheUtils.CurrentFetchType == EDataFetchType.EXCEL )
-            {
-                questionsDto = CSVUtils.GetAllQuestionsDto();
-            }
-            else
-            {
-                try
-                {
-                    questionsDto = await ApiUtils.GetAllQuestions();
-                }
-                catch( Exception ex )
-                {
-                    Debug.LogWarning( $"FetchQuestions failed: {ex}" );
-                    return false;
-                }
-            }
-            
-            CacheUtils.LocalSaveData.questions = questionsDto.ConvertAll( dto => new QuestionSave
-            {
-                data = dto, needSync = false
-            } );
-
-            CacheUtils.Save();
-            
-            questionListTemp = questionsDto.ConvertAll( dto => new Question( dto ) );
+            Debug.LogWarning( $"FetchQuestions failed: {ex}" );
+            return false;
         }
-        
-        questionList = questionListTemp;
-        return true;
     }
 
     private async static Task<bool> FetchAnswers( )
     {
-        List<Answer> answerListTemp;
-        
-        if( CacheUtils.CurrentFetchType == EDataFetchType.CACHE )
+        try
         {
-            answerListTemp = CacheUtils.LocalSaveData.answers.ConvertAll( save => new Answer( save ) );
+            List<AnswerDto> answersDto = await ApiUtils.GetAllAnswers();
+            answerList = answersDto.ConvertAll( dto => new Answer( dto ) );
+            return true;
         }
-        else
+        catch( Exception ex )
         {
-            List<AnswerDto> answersDto;
-            if( CacheUtils.CurrentFetchType == EDataFetchType.EXCEL )
-            {
-                answersDto = CSVUtils.GetAllAnswersDto();
-            }
-            else
-            {
-                try
-                {
-                    await SyncCachedAnswersWithApi();
-                    answersDto = await ApiUtils.GetAllAnswers();
-                }
-                catch( Exception ex )
-                {
-                    Debug.LogWarning( $"FetchAnswers failed: {ex}" );
-                    return false;
-                }
-            }
-            
-            CacheUtils.LocalSaveData.answers = answersDto.ConvertAll( dto => new AnswerSave
-            {
-                data = dto, needSync = false
-            } );
-
-            CacheUtils.Save();
-            
-            answerListTemp = answersDto.ConvertAll( dto => new Answer( dto ) );
+            Debug.LogWarning( $"FetchAnswers failed: {ex}" );
+            return false;
         }
-        answerList = answerListTemp;
-        return true;
     }
     
     private static void ApplyTempData()
@@ -307,31 +217,5 @@ public static class QuestionUtils
         if( !QuestionAnswerMap.ContainsKey( question )) return null;
         
         return QuestionAnswerMap[ question ].FirstOrDefault( answer => answer.UserId == PlayerUtils.Player.Id );
-    }
-
-    public async static Task SyncCachedAnswersWithApi()
-    {
-        foreach( Answer answer in CacheUtils.LocalSaveData.answers.ConvertAll( save => new Answer( save ) ) )
-        {
-            if( !answer.NeedSync )
-                continue;
-
-            if( string.IsNullOrEmpty( answer.FullText ) )
-            {
-                bool deleteSuccess = await ApiUtils.DeleteAnswer( answer.Id );
-                if(!deleteSuccess)
-                {
-                    Debug.LogWarning( $"Failed to delete cached answer {answer.Id} from API." );
-                }
-            }
-            else
-            {
-                AnswerResponse response = await ApiUtils.PostAnswer( answer );
-                if(response == null || !response.success)
-                {
-                    Debug.LogWarning( $"Failed to sync cached answer {answer.Id} with API." );
-                }
-            }
-        }
     }
 }
