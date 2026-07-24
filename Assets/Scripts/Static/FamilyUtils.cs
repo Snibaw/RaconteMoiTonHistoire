@@ -7,6 +7,7 @@ public static class FamilyUtils
    private static List<Family> families = new List<Family>();
    private static List<FamilyDto> familiesFetched = new List<FamilyDto>();
    public static List<Family> Families => families;
+   public static Family CurrentFamily { get; set; }
    
 
    public async static Task FetchPlayersFamilies()
