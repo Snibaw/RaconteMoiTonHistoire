@@ -25,7 +25,7 @@ public class PopUp : MonoBehaviour
         gameObject.SetActive( false );
     }
     
-    protected virtual void ToggleListeners(bool toggle)
+    public virtual void ToggleListeners(bool toggle)
     {
         foreach( Button button in closeButtons )
         {

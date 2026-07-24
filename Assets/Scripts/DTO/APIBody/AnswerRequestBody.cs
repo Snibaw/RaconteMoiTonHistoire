@@ -1,7 +1,7 @@
 ﻿using System;
 
 [Serializable]
-public class AnswerRequest
+public class AnswerRequestBody
 {
     public int questionId;
     public string allText;

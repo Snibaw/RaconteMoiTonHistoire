@@ -6,7 +6,7 @@ public class RandomQuestionPopUp : PopUp
     [HideInInspector]
     public UnityEvent<Question, EQuestionNavigationType> onRandomQuestionClicked = new UnityEvent<Question, EQuestionNavigationType>();
     
-    protected override void ToggleListeners(bool toggle)
+    public override void ToggleListeners(bool toggle)
     {
         base.ToggleListeners(toggle);
         

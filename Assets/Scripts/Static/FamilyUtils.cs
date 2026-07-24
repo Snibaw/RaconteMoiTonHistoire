@@ -5,32 +5,22 @@ using UnityEngine;
 public static class FamilyUtils
 {
    private static List<Family> families = new List<Family>();
-   
+   private static List<FamilyDto> familiesFetched = new List<FamilyDto>();
    public static List<Family> Families => families;
+   
 
    public async static Task FetchPlayersFamilies()
    {
       families.Clear();
       
-      List<FamilyDto> familyDtos = await ApiUtils.GetPlayerFamilies(PlayerUtils.Player.Id);
+      List<FamilyDto> familyDtos = await ApiUtils.GetPlayerFamilies();
       if (familyDtos == null || familyDtos.Count == 0)
       {
          Debug.LogWarning("No families returned by API.");
          return;
       }
       
-      foreach (FamilyDto familyDto in familyDtos)
-      {
-         FamilyDto detailedDto = await ApiUtils.GetFamilyDetail( familyDto.id, PlayerUtils.Player.Id ); 
-         if (detailedDto == null)
-         {
-            Debug.LogWarning($"Failed to fetch details for family {familyDto.id}");
-            continue;
-         }
-
-         families.Add(new Family(detailedDto));
-      }
-
+      families = familyDtos.ConvertAll(familyDto => new Family(familyDto));
       Debug.Log($"Fetched {families.Count} families with details.");
    }
 }

@@ -119,18 +119,18 @@ public static class ApiUtils
 
     public async static Task<AnswerResponse> PostAnswer(Answer answer)
     {
-        return await PostAnswer(answer.QuestionId, answer.FullText, answer.UserId);
+        return await PostAnswer(answer.QuestionId, answer.FullText);
     }
 
-    public async static Task<AnswerResponse> PostAnswer(int question_id, string all_text, int user_id)
+    public async static Task<AnswerResponse> PostAnswer(int question_id, string all_text)
     {
         const string url = BASE_URL + "answers";
 
-        AnswerRequest body = new AnswerRequest
+        AnswerRequestBody body = new AnswerRequestBody
         {
             questionId = question_id,
             allText = all_text,
-            userId = user_id
+            userId = PlayerUtils.Player.Id
         };
 
         string json = JsonUtility.ToJson(body);
@@ -195,13 +195,13 @@ public static class ApiUtils
         return false;
     }
     
-    public async static Task<List<FamilyDto>> GetPlayerFamilies(int userId)
+    public async static Task<List<FamilyDto>> GetPlayerFamilies()
     {
         string url = BASE_URL + "circles/list";
 
-        UserIdRequest body = new UserIdRequest
+        UserIdRequestBody body = new UserIdRequestBody()
         {
-            userId = userId
+            userId = PlayerUtils.Player.Id
         };
 
         string json = JsonUtility.ToJson(body);
@@ -245,13 +245,13 @@ public static class ApiUtils
         }
     }
 
-    public async static Task<FamilyDto> GetFamilyDetail(int id, int userId)
+    public async static Task<FamilyDto> GetFamilyDetail(int id)
     {
         string url = BASE_URL + $"circles/{id}";
 
-        UserIdRequest body = new()
+        UserIdRequestBody body = new UserIdRequestBody()
         {
-            userId = userId
+            userId = PlayerUtils.Player.Id
         };
 
         string jsonBody = JsonUtility.ToJson(body);
@@ -288,6 +288,56 @@ public static class ApiUtils
         }
 
         Debug.LogError($"Erreur API GetFamilyDetail ({id}) : {request.error}");
+        return null;
+    }
+    
+    public async static Task<FamilyDto> CreateFamily(string name)
+    {
+        const string url = BASE_URL + "circles";
+
+        UserIdAndNameRequestBody body = new UserIdAndNameRequestBody()
+        {
+            name = name,
+            userId = PlayerUtils.Player.Id
+        };
+
+        string json = JsonUtility.ToJson(body);
+
+        using UnityWebRequest request = new UnityWebRequest(url, "POST");
+
+        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
+
+        request.uploadHandler = new UploadHandlerRaw(raw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+
+        request.SetRequestHeader("Accept", "application/json");
+        request.SetRequestHeader("Content-Type", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            try
+            {
+                string responseJson = request.downloadHandler.text;
+
+                Debug.Log("CreateFamily response: " + responseJson);
+
+                FamilyDto family = JsonUtility.FromJson<FamilyDto>(responseJson);
+
+                return family;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Erreur parsing JSON CreateFamily : " + e.Message);
+                return null;
+            }
+        }
+
+        Debug.LogError("Erreur API CreateFamily : " + request.error);
         return null;
     }
 
@@ -334,7 +384,7 @@ public static class ApiUtils
     {
         const string url = BASE_URL + "user/info";
 
-        UserIdRequest body = new UserIdRequest
+        UserIdRequestBody body = new UserIdRequestBody()
         {
             userId = userId
         };

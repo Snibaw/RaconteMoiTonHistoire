@@ -71,7 +71,7 @@ public class HomeScreenController : BasicScreenController
         randomQuestionPopUp.onRandomQuestionClicked.SetListener(OnPopUpQuestionButtonClicked, false);
         randomQuestionPopUp.onCloseButtonClicked.SetListener(OnPopUpCloseButtonClicked, false);
         randomQuestionPopUp.Hide();
-        dropdownRandomQuestionIcon.Rotate( new Vector3( 0, 0, 0 ) );
+        dropdownRandomQuestionIcon.Rotate( new Vector3( 0, 0, 180 ) );
         ToggleListeners(true);
     }
 
