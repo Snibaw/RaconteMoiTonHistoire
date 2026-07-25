@@ -340,7 +340,87 @@ public static class ApiUtils
         Debug.LogError("Erreur API CreateFamily : " + request.error);
         return null;
     }
+    
+    public async static Task<bool> DeleteFamily(int circleId)
+    {
+        string url = $"{BASE_URL}circles/{circleId}";
 
+        using UnityWebRequest request = UnityWebRequest.Delete(url);
+        request.SetRequestHeader("Accept", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            Debug.Log($"Circle with ID {circleId} deleted successfully.");
+            return true;
+        }
+
+        Debug.LogError($"Failed to delete circle with ID {circleId}: {request.error}");
+        return false;
+    }
+
+    public async static Task<bool> InviteMember(int circleId, int userId)
+    {
+        string url = $"{BASE_URL}circles/{circleId}/members";
+
+        UserIdRequestBody body = new UserIdRequestBody()
+        {
+            userId = userId,
+        };
+
+        string json = JsonUtility.ToJson(body);
+
+        using UnityWebRequest request = new UnityWebRequest(url, "POST");
+
+        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
+
+        request.uploadHandler = new UploadHandlerRaw(raw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+
+        request.SetRequestHeader("Accept", "application/json");
+        request.SetRequestHeader("Content-Type", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            Debug.Log($"Member added successfully to circle {circleId}.");
+            return true;
+        }
+
+        Debug.LogError($"Failed to add member to circle {circleId}: {request.error}");
+        return false;
+    }
+    
+    public async static Task<bool> RemoveMember(int circleId, int userId)
+    {
+        string url = $"{BASE_URL}circles/{circleId}/members/{userId}";
+
+        using UnityWebRequest request = UnityWebRequest.Delete(url);
+        request.SetRequestHeader("Accept", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            Debug.Log($"Member with ID {userId} removed successfully from circle {circleId}.");
+            return true;
+        }
+
+        Debug.LogError($"Failed to remove member with ID {userId} from circle {circleId}: {request.error}");
+        return false;
+    }
+    
     public async static Task<User> CreateTestUser()
     {
         const string url = BASE_URL + "user/new";

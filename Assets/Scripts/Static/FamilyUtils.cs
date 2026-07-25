@@ -22,6 +22,8 @@ public static class FamilyUtils
       }
       
       families = familyDtos.ConvertAll(familyDto => new Family(familyDto));
+      
+      if(CurrentFamily != null) CurrentFamily = families.Find(f => f.Id == CurrentFamily.Id);
       Debug.Log($"Fetched {families.Count} families with details.");
    }
 }

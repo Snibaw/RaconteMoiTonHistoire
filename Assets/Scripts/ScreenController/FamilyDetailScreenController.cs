@@ -1,8 +1,6 @@
 using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class FamilyDetailScreenController : BasicScreenController
@@ -11,15 +9,32 @@ public class FamilyDetailScreenController : BasicScreenController
     [ SerializeField ] private TMP_Text familyName;
     [ SerializeField ] private TMP_Text numberOfMembers;
     [ SerializeField ] private Button inviteMemberButton;
-    [Header("Delete button")]
+    [ Header( "Delete button" ) ]
     [ SerializeField ] private Button deleteFamilyButton;
     [ SerializeField ] private TMP_Text deleteFamilyText;
     [ SerializeField ] private string deleteFamilyLabel;
     [ SerializeField ] private string leaveFamilyLabel;
-    [Header("Members")]
+    [ Header( "Members" ) ]
     [ SerializeField ] private MemberRef memberRefPrefab;
     [ SerializeField ] private Transform membersContainer;
-    private List<Member> membersLastShown = new List<Member>();
+    [Header("PopUp")]
+    [ SerializeField ] private TextInputPopUp textInputPopUp;
+    [ SerializeField ] private ConfirmationPopUp confirmationPopUp;
+    [ Header( "Invite Member PopUp" ) ]
+    [ SerializeField ] private string inviteMemberTitleLabel;
+    [ SerializeField ] private string inviteMemberPlaceholderLabel;
+    [ SerializeField ] private string inviteMemberConfirmButtonLabel;
+    [ SerializeField ] private string inviteMemberCancelButtonLabel;
+    [ Header( "Delete Family PopUp" ) ]
+    [ SerializeField ] private string deleteFamilyTitleLabel;
+    [ SerializeField ] private string leaveFamilyTitleLabel;
+    [ SerializeField ] private string deleteFamilyConfirmButtonLabel;
+    [ SerializeField ] private string deleteFamilyCancelButtonLabel;
+    [ Header( "Remove Member PopUp" ) ]
+    [ SerializeField ] private string removeMemberTitleLabel;
+    [ SerializeField ] private string removeMemberConfirmButtonLabel;
+    [ SerializeField ] private string removeMemberCancelButtonLabel;
+    private Family familyLastShown = new Family();
     private bool isOwner;
 
     public static FamilyDetailScreenController Instance { get; private set; }
@@ -29,28 +44,36 @@ public class FamilyDetailScreenController : BasicScreenController
         base.Init();
         Instance = this;
         RefreshPageIfNeeded();
+        textInputPopUp.Hide();
+        confirmationPopUp.Hide();
     }
 
     private void RefreshPageIfNeeded()
     {
         if( FamilyUtils.CurrentFamily == null ) return;
-        if( FamilyUtils.CurrentFamily.Members == null ) return;
-        
+
+        familyName.text = FamilyUtils.CurrentFamily.Name;
+
+        if( FamilyUtils.CurrentFamily.Members == null )
+        {
+            CleanContainers();
+            return;
+        }
+
         isOwner = FamilyUtils.CurrentFamily.OwnerId == PlayerUtils.Player.Id;
         deleteFamilyText.text = isOwner ? deleteFamilyLabel : leaveFamilyLabel;
-        
-        if( membersLastShown == FamilyUtils.CurrentFamily.Members ) return;
 
-        membersLastShown = FamilyUtils.CurrentFamily.Members;
+        if( familyLastShown == FamilyUtils.CurrentFamily ) return;
+
+        familyLastShown = FamilyUtils.CurrentFamily;
         CleanContainers();
         CreateMembersContainers();
         UpdateNumberOfMembers();
-        //createFamilyPopUp.Hide();
     }
 
     private void UpdateNumberOfMembers()
     {
-        numberOfMembers.text = $"{FamilyUtils.CurrentFamily.Members.Count}" + (FamilyUtils.CurrentFamily.Members.Count > 1 ? "membres" : "membre");
+        numberOfMembers.text = $"{FamilyUtils.CurrentFamily.Members.Count} " + ( FamilyUtils.CurrentFamily.Members.Count > 1 ? "membres" : "membre" );
     }
 
     private void CleanContainers()
@@ -64,7 +87,7 @@ public class FamilyDetailScreenController : BasicScreenController
     protected override void OnShow()
     {
         base.OnShow();
-        
+
         RefreshPageIfNeeded();
     }
 
@@ -73,7 +96,7 @@ public class FamilyDetailScreenController : BasicScreenController
         foreach( Member member in FamilyUtils.CurrentFamily.Members )
         {
             MemberRef memberRef = Instantiate( memberRefPrefab, membersContainer );
-            memberRef.SetMember( member, isOwner, PlayerUtils.Player.Id == member.Id);
+            memberRef.SetMember( member, isOwner, PlayerUtils.Player.Id == member.Id );
         }
     }
 
@@ -82,40 +105,139 @@ public class FamilyDetailScreenController : BasicScreenController
         base.ToggleListeners( toggle );
 
         inviteMemberButton.onClick.SetListener( OnInviteMemberButtonClicked, toggle );
+        deleteFamilyButton.onClick.SetListener( OnDeleteFamilyButtonClicked, toggle );
+        MemberRef.removeMemberRefClickedEvent.SetListener( OnRemoveMemberRefClicked, toggle );
+        returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
+    }
+    
+    private void OnReturnButtonClicked()
+    {
+        ShowLastScreen();
+    }
+
+    private void OnRemoveMemberRefClicked( Member member )
+    {
+        ToggleListeners( false );
+        confirmationPopUp.Init( string.Format( removeMemberTitleLabel, member.Firstname + " " + member.Lastname, FamilyUtils.CurrentFamily.Name), removeMemberConfirmButtonLabel, removeMemberCancelButtonLabel );
+        confirmationPopUp.Show();
+        confirmationPopUp.onConfirmButtonClicked.SetListener( ( ) => OnPopUpRemoveMemberButtonClicked( member ), true );
+        confirmationPopUp.onCloseButtonClicked.SetListener( OnPopUpRemoveMemberCloseButtonClicked, true );
+    }
+    
+    private void OnPopUpRemoveMemberCloseButtonClicked()
+    {
+        confirmationPopUp.onConfirmButtonClicked.SetListener( ( ) => OnPopUpRemoveMemberButtonClicked( null ), false );
+        confirmationPopUp.onCloseButtonClicked.SetListener( OnPopUpRemoveMemberCloseButtonClicked, false );
+        confirmationPopUp.Hide();
+        ToggleListeners( true );
+    }
+
+    private async void OnPopUpRemoveMemberButtonClicked(Member member)
+    {
+        confirmationPopUp.ToggleListeners( false );
+        confirmationPopUp.ToggleConfirmButton( false );
+
+        try
+        {
+            await ApiUtils.RemoveMember(FamilyUtils.CurrentFamily.Id, member.Id);
+            await ApiUtils.GetPlayerFamilies();
+            Debug.Log( $"Member '{member.Id}' removed from family '{FamilyUtils.CurrentFamily.Id}'." );
+            OnPopUpRemoveMemberCloseButtonClicked();
+        }
+        catch( Exception ex )
+        {
+            Debug.LogError( $"Failed to remove member '{member.Id}' from family '{FamilyUtils.CurrentFamily.Id}': {ex.Message}" );
+            textInputPopUp.ToggleListeners( true );
+            textInputPopUp.ToggleConfirmButton( true );
+        }
+    }
+    
+    private void OnDeleteFamilyButtonClicked()
+    {
+        ToggleListeners( false );
+        string titleText = isOwner ? deleteFamilyTitleLabel : leaveFamilyTitleLabel;
+        confirmationPopUp.Init( string.Format(titleText, FamilyUtils.CurrentFamily.Name), deleteFamilyConfirmButtonLabel, deleteFamilyCancelButtonLabel );
+        confirmationPopUp.Show();
+        confirmationPopUp.onConfirmButtonClicked.SetListener( OnPopUpDeleteFamilyButtonClicked, true );
+        confirmationPopUp.onCloseButtonClicked.SetListener( OnPopUpDeleteFamilyCloseButtonClicked, true );
+    }
+
+    private void OnPopUpDeleteFamilyCloseButtonClicked()
+    {
+        confirmationPopUp.onConfirmButtonClicked.SetListener( OnPopUpDeleteFamilyButtonClicked, false );
+        confirmationPopUp.onCloseButtonClicked.SetListener( OnPopUpDeleteFamilyCloseButtonClicked, false );
+        confirmationPopUp.Hide();
+        ToggleListeners( true );
+    }
+
+    private async void OnPopUpDeleteFamilyButtonClicked()
+    {
+        confirmationPopUp.ToggleListeners( false );
+        confirmationPopUp.ToggleConfirmButton( false );
+
+        try
+        {
+           // TODO : ajouter le fait de quitter une famille
+           if( isOwner )
+           {
+               await ApiUtils.DeleteFamily(FamilyUtils.CurrentFamily.Id);
+           }
+           Debug.Log( $"Family '{FamilyUtils.CurrentFamily.Id}' deleted." );
+           OnPopUpDeleteFamilyCloseButtonClicked();
+           FamilyUtils.CurrentFamily = null;
+           Show( FamilyScreenController.Instance );
+        }
+        catch( Exception ex )
+        {
+            Debug.LogError( $"Failed to delete family: {ex.Message}" );
+            textInputPopUp.ToggleListeners( true );
+            textInputPopUp.ToggleConfirmButton( true );
+        }
     }
 
     private void OnInviteMemberButtonClicked()
     {
         ToggleListeners( false );
-        // createFamilyPopUp.Show();
-        // createFamilyPopUp.onCreateFamilyButtonClicked.SetListener( OnPopUpCreateFamilyButtonClicked, true );
-        // createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, true );
+        textInputPopUp.Init( string.Format(inviteMemberTitleLabel, FamilyUtils.CurrentFamily.Name), inviteMemberPlaceholderLabel, inviteMemberConfirmButtonLabel, inviteMemberCancelButtonLabel );
+        textInputPopUp.Show();
+        textInputPopUp.onConfirmButtonClicked.SetListener( OnPopUpInviteMemberButtonClicked, true );
+        textInputPopUp.onCloseButtonClicked.SetListener( OnPopUpInviteMemberCloseButtonClicked, true );
     }
 
-    private void OnPopUpCloseButtonClicked()
+    private void OnPopUpInviteMemberCloseButtonClicked()
     {
-        // createFamilyPopUp.onCreateFamilyButtonClicked.SetListener( OnPopUpCreateFamilyButtonClicked, false );
-        // createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, false );
-        // createFamilyPopUp.Hide();
+        textInputPopUp.onConfirmButtonClicked.SetListener( OnPopUpInviteMemberButtonClicked, false );
+        textInputPopUp.onCloseButtonClicked.SetListener( OnPopUpInviteMemberCloseButtonClicked, false );
+        textInputPopUp.Hide();
         ToggleListeners( true );
-        RefreshPageIfNeeded();
     }
 
-    private async void OnPopUpCreateFamilyButtonClicked( string familyName )
+    private async void OnPopUpInviteMemberButtonClicked( string memberId )
     {
-        //createFamilyPopUp.ToggleListeners( false );
+        textInputPopUp.ToggleListeners( false );
+        textInputPopUp.ToggleConfirmButton( false );
 
         try
         {
-            await ApiUtils.CreateFamily( familyName );
+            int userId = int.Parse( memberId );
+            bool invited = await ApiUtils.InviteMember( FamilyUtils.CurrentFamily.Id, userId );
+
+            if( !invited )
+            {
+                textInputPopUp.ToggleListeners( true );
+                textInputPopUp.ToggleConfirmButton( true );
+                return;
+            }
+
             await FamilyUtils.FetchPlayersFamilies();
-            OnPopUpCloseButtonClicked();
-            Debug.Log( $"Family '{familyName}' created successfully." );
+            OnPopUpInviteMemberCloseButtonClicked();
+            Debug.Log( $"Member '{memberId}' added successfully." );
         }
         catch( Exception ex )
         {
-            Debug.LogError( $"Failed to create family: {ex.Message}" );
-            //createFamilyPopUp.ToggleListeners( true );
+            Debug.LogError( $"Error inviting member '{memberId}': {ex.Message}" );
+            textInputPopUp.ToggleListeners( true );
+            textInputPopUp.ToggleConfirmButton( true );
         }
     }
 }

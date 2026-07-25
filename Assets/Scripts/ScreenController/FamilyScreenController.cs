@@ -42,7 +42,7 @@ public class FamilyScreenController : BasicScreenController
 
     private void UpdateNumberOfFamilies()
     {
-        numberOfFamilyText.text = $"{FamilyUtils.Families.Count}" + (FamilyUtils.Families.Count > 1 ? "familles" : "famille");
+        numberOfFamilyText.text = $"{FamilyUtils.Families.Count} " + (FamilyUtils.Families.Count > 1 ? "familles" : "famille");
     }
 
     private void CleanContainers()
@@ -58,7 +58,6 @@ public class FamilyScreenController : BasicScreenController
         base.OnShow();
 
         RefreshPageIfNeeded();
-        createFamilyPopUp.Init( titleLabel, placeholderLabel, confirmButtonLabel, cancelButtonLabel );
     }
 
     private void CreateFamiliesContainers()
@@ -87,6 +86,7 @@ public class FamilyScreenController : BasicScreenController
     private void OnCreateFamilyButtonClicked()
     {
         ToggleListeners( false );
+        createFamilyPopUp.Init( titleLabel, placeholderLabel, confirmButtonLabel, cancelButtonLabel );
         createFamilyPopUp.Show();
         createFamilyPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, true );
         createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, true );
