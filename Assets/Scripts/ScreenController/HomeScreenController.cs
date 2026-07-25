@@ -77,7 +77,7 @@ public class HomeScreenController : BasicScreenController
 
     private void OnProfileButtonClicked()
     {
-        Debug.Log( "Profile button clicked !" );
+        Show( ProfileScreenController.Instance );
     }
 
     private string GetDateString()

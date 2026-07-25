@@ -42,4 +42,9 @@ public class User
             password = Password
         };
     }
+
+    public string GetPlayerFullName()
+    {
+        return $"{FirstName} {LastName}";
+    }
 }
