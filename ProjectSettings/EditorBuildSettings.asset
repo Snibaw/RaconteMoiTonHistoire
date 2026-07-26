@@ -9,6 +9,7 @@ EditorBuildSettings:
     path: Assets/Scenes/MainScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   m_configObjects:
+    com.unity.adaptivePerformance.basic.provider_settings: {fileID: 11400000, guid: 1e75982c78f9d5f48a7c6cae75a0b830, type: 2}
     com.unity.adaptiveperformance.google.android.provider_settings: {fileID: 11400000, guid: c0a81a08a23a9944184a22e8c0f88c89, type: 2}
     com.unity.adaptiveperformance.loader_settings: {fileID: 11400000, guid: 8bdf7223f3d364e4d82edca55556c8b3, type: 2}
     com.unity.adaptiveperformance.simulator.provider_settings: {fileID: 11400000, guid: b354323b407bdef42b252bf39d996f9c, type: 2}

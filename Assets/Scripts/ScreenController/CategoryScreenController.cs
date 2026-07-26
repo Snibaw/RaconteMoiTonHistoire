@@ -9,6 +9,7 @@ using UnityEngineInternal;
 public class CategoryScreenController : BasicScreenController
 {
     [ SerializeField ] private Button returnButton;
+    [ SerializeField ] private Image returnButtonIcon;
     [ SerializeField ] private Image categoryBackground;
     [ SerializeField ] private TMP_Text categoryTitle;
     [Header("Stats")]
@@ -32,6 +33,7 @@ public class CategoryScreenController : BasicScreenController
     {
         base.OnShow();
         
+        returnButtonIcon.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
         categoryBackground.color = NavigationUtils.CurrentCategory.PageBackgroundColor;
         categoryTitle.text = NavigationUtils.CurrentCategory.Title;
         categoryAnsweredStats.text = $"{NavigationUtils.CurrentCategory.NumberOfQuestions} questions";

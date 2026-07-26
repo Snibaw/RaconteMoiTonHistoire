@@ -6,12 +6,12 @@ using UnityEngine.UI;
 public class QuestionRef : QuestionButton
 {
     [Header("Question Ref")]
+    [ SerializeField ] private TMP_Text titleText;
     [ SerializeField ] private TMP_Text questionText;
-    [ SerializeField ] private TMP_Text question2Text;
-    [ SerializeField ] private TMP_Text numberOfAnswersText;
-    [ SerializeField ] private GameObject answeredPill;
-    [ SerializeField ] private GameObject unansweredPill;
-    [ SerializeField ] private Image backgroundImage;
+    [ SerializeField ] private FamilyMemberDisplay familyMemberDisplay;
+    [ SerializeField ] private GameObject answeredImage;
+    [ SerializeField ] private Image backgroundBorderImage;
+    [ SerializeField ] private Image unansweredImage;
 
     private void OnEnable()
     {
@@ -21,31 +21,26 @@ public class QuestionRef : QuestionButton
         }
     }
 
-    public void SetQuestion( Question question, bool show_both_title = false )
+    public void SetQuestion( Question question )
     {
         currentQuestion = question;
-        questionText.text = question.ShortTitle;
-        if(show_both_title) question2Text.text = question.FullTitle;
+        titleText.text = question.ShortTitle; 
+        questionText.text = question.FullTitle;
+        unansweredImage.color = question.Category.IconBackgroundColor;
+        backgroundBorderImage.color = question.Category.IconBackgroundColor;
         UpdateUI();
     }
     
     private void UpdateUI()
     {
-        numberOfAnswersText.text = QuestionUtils.GetNumberOfAnswersInFamily(currentQuestion).ToString();
-        RefreshBackgroundImageAlpha( currentQuestion.AnsweredByPlayer );
+        //TODO : Ajouter le bon nombre d'answers QuestionUtils.GetNumberOfAnswersInFamily(currentQuestion).ToString();
+        familyMemberDisplay.Init( UnityEngine.Random.Range( 0, 5 ));
         RefreshPillShowed( currentQuestion.AnsweredByPlayer );
     }
-
-    private void RefreshBackgroundImageAlpha( bool is_answered )
-    {
-        Color color = backgroundImage.color;
-        color.a = is_answered ? ReferenceManager.Instance.ReferenceSo.ParamsSo.AnsweredAlpha : ReferenceManager.Instance.ReferenceSo.ParamsSo.UnansweredAlpha;
-        backgroundImage.color = color;
-    }
+    
 
     private void RefreshPillShowed(bool is_answered)
     {
-        answeredPill.SetActive(is_answered);
-        unansweredPill.SetActive(!is_answered);
+        answeredImage.SetActive(is_answered);
     }
 }

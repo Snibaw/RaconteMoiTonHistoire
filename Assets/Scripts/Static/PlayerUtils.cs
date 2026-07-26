@@ -23,6 +23,7 @@ public static class PlayerUtils
         {
             Player = await ApiUtils.CreateTestUser();
             PlayerPrefs.SetInt("userId", Player.Id);
+            PlayerPrefs.Save();
         }
         else
         {

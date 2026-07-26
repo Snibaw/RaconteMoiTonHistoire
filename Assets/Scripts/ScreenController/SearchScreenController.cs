@@ -75,7 +75,7 @@ public class SearchScreenController : BasicScreenController
             
             if( i < foundQuestions.Count )
             {
-                pooledQuestionRefs[ i ].SetQuestion( foundQuestions[ i ], true );
+                pooledQuestionRefs[ i ].SetQuestion( foundQuestions[ i ] );
                 pooledQuestionRefs[ i ].gameObject.SetActive( true );
             }
             else
