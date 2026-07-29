@@ -7,10 +7,13 @@ using UnityEngine.UI;
 public class CategoryRef : MonoBehaviour
 {
     [ SerializeField ] private Button categoryButton;
+    [ SerializeField ] private TMP_Text categoryNumberText;
     [ SerializeField ] private TMP_Text categoryText;
-    [ SerializeField ] private TMP_Text percentageText;
-    [ SerializeField ] private Image icon;
-    [ SerializeField ] private Image iconBackgroundImage;
+    [ SerializeField ] private TMP_Text categorySubText;
+    [ SerializeField ] private Image percentageAnswersImage;
+    [ SerializeField ] private TMP_Text percentageAnswersText;
+    [ SerializeField ] private TMP_Text percentageAnswersSubText;
+    [ SerializeField ] private Image categoryBackgroundBorder;
 
     public static readonly UnityEvent<Category> categoryRefClickedEvent = new UnityEvent<Category>();
 
@@ -34,17 +37,21 @@ public class CategoryRef : MonoBehaviour
         categoryRefClickedEvent.Invoke( currentCategory );
     }
 
-    public void SetCategory( Category category )
+    public void SetCategory( Category category, int indexOfCategory)
     {
+        categoryNumberText.text = "CHAPITRE " + Utils.GetRomanNumber(indexOfCategory + 1);
         currentCategory = category;
         categoryText.text = category.Title;
+        categoryBackgroundBorder.color = category.IconBackgroundColor;
+        //TODO : Add categorySubText
         UpdateUI( );
-        icon.sprite = category.Icon;
-        iconBackgroundImage.color = category.IconBackgroundColor;
     }
 
     private void UpdateUI( )
     {
-        percentageText.text = $"{QuestionUtils.GetPercentageOfAnswers( currentCategory )}%";
+        int percentage = ( int )Math.Floor(QuestionUtils.GetPercentageOfAnswersInCategory( currentCategory ));
+        percentageAnswersImage.fillAmount = percentage / 100f;
+        percentageAnswersText.text = percentage + "%";
+        percentageAnswersSubText.text = currentCategory.NumberOfQuestionsAnsweredByPlayer + "/" + currentCategory.NumberOfQuestions;
     }
 }

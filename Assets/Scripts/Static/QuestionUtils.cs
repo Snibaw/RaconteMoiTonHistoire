@@ -198,7 +198,7 @@ public static class QuestionUtils
         return lastQuestion;
     }
 
-    public static float GetPercentageOfAnswers( Category category )
+    public static float GetPercentageOfAnswersInCategory( Category category )
     {
         if( category.NumberOfQuestions == 0 ) return 0;
 
@@ -210,6 +210,16 @@ public static class QuestionUtils
         if( question == null ) return 0;
         return question.NumberOfAnswers - ( question.AnsweredByPlayer ? 1 : 0 );
     }
+
+    public static int GetTotalFamilyAnswers()
+    {
+        return Answers.Count;
+    }
+    
+    public static int GetTotalPlayerAnswers()
+    {
+        return Answers.Values.Count( answer => answer.UserId == PlayerUtils.Player.Id );
+    }
     
     public static Answer GetPlayerAnswer( Question question )
     {
@@ -217,5 +227,19 @@ public static class QuestionUtils
         if( !QuestionAnswerMap.ContainsKey( question )) return null;
         
         return QuestionAnswerMap[ question ].FirstOrDefault( answer => answer.UserId == PlayerUtils.Player.Id );
+    }
+
+    public static decimal GetTotalPlayerAnswersPercentage()
+    {
+        int totalQuestions = Questions.Count;
+        if( totalQuestions == 0 ) return 0;
+
+        int totalPlayerAnswers = GetTotalPlayerAnswers();
+        return ( decimal )totalPlayerAnswers / totalQuestions * 100m;
+    }
+
+    public static int GetTotalQuestionsCount()
+    {
+        return Questions.Count;
     }
 }

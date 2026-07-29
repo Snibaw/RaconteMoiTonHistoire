@@ -8,22 +8,18 @@ using UnityEngine.UI;
 public class HomeScreenController : BasicScreenController
 {
     [ Header( "TopInfos" ) ]
-    [ SerializeField ] private Button profileButton;
-    [ SerializeField ] private TMP_Text dateText;
-    [ SerializeField ] private string datePattern = "{0}. {1} {2}.";
-    [ SerializeField ] private TMP_Text titleText;
-    [ SerializeField ] private string titlePattern = "Bonjour {0} !";
-    [ SerializeField ] private TMP_Text subTitleText;
-    [ SerializeField ] private string subTitlePattern = "Tu as répondu à {0} questions !";
+    [ SerializeField ] private TMP_Text welcomeText;
+    [SerializeField] private TMP_Text totalFamilyAnswersText;
+    [ SerializeField ] private TMP_Text totalPlayerAnswersText;
+    [SerializeField] private TMP_Text totalPlayerAnswersPercentageText;
+    [SerializeField] private Image totalPlayerAnswersSlider;
+    [ SerializeField ] private string welcomeTextPattern = "BIENVENUE, {0}";
+    [ SerializeField ] private string subTitlePattern = "Vous avez écrit {0} des {1} pages.";
     [ Header( "Questions" ) ]
     [ SerializeField ] private QuestionRef dailyQuestionRef;
-    [ SerializeField ] private Button randomQuestionButton;
-    [SerializeField] private RectTransform dropdownRandomQuestionIcon;
     [ Header( "Categories" ) ]
     [ SerializeField ] private CategoryRef categoryRefPrefab;
     [ SerializeField ] private Transform categoriesContainer;
-    [ Header( "Other" ) ]
-    [ SerializeField ] private RandomQuestionPopUp randomQuestionPopUp;
 
     public static HomeScreenController Instance { get; private set; }
 
@@ -31,10 +27,9 @@ public class HomeScreenController : BasicScreenController
     {
         base.Init();
         Instance = this;
-
-        dateText.text = GetDateString();
-        titleText.text = string.Format( titlePattern, PlayerUtils.Player.FirstName );
-        subTitleText.text = string.Format( subTitlePattern, PlayerUtils.TotalAnsweredQuestions );
+        
+        welcomeText.text = string.Format( welcomeTextPattern, PlayerUtils.Player.GetPlayerFullName() );
+        totalFamilyAnswersText.text = QuestionUtils.Answers.Count.ToString(); //TODO
 
         dailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );
 
@@ -45,7 +40,14 @@ public class HomeScreenController : BasicScreenController
     {
         base.OnShow();
         
-        randomQuestionPopUp.Hide();
+        totalFamilyAnswersText.text = QuestionUtils.GetTotalFamilyAnswers().ToString();
+        
+        int totalPlayerAnswersCount = QuestionUtils.GetTotalPlayerAnswers();
+        totalPlayerAnswersText.text = string.Format( subTitlePattern, totalPlayerAnswersCount, QuestionUtils.GetTotalQuestionsCount() );
+        
+        int percentage = ( int )Math.Floor(QuestionUtils.GetTotalPlayerAnswersPercentage());
+        totalPlayerAnswersPercentageText.text = percentage + "%";
+        totalPlayerAnswersSlider.fillAmount = percentage / 100f;
     }
 
     protected override void ToggleListeners( bool toggle )
@@ -53,50 +55,6 @@ public class HomeScreenController : BasicScreenController
         base.ToggleListeners( toggle );
         CategoryRef.categoryRefClickedEvent.SetListener( OnCategoryRefClicked, toggle );
         QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
-        profileButton.onClick.SetListener( OnProfileButtonClicked, toggle );
-        randomQuestionButton.onClick.SetListener( OnRandomQuestionButtonClicked, toggle );
-    }
-
-    private void OnRandomQuestionButtonClicked()
-    {
-        ToggleListeners(false);
-        dropdownRandomQuestionIcon.Rotate( new Vector3( 0, 0, 180 ) );
-        randomQuestionPopUp.Show();
-        randomQuestionPopUp.onRandomQuestionClicked.SetListener(OnPopUpQuestionButtonClicked, true);
-        randomQuestionPopUp.onCloseButtonClicked.SetListener(OnPopUpCloseButtonClicked, true);
-    }
-    
-    private void OnPopUpCloseButtonClicked()
-    {
-        randomQuestionPopUp.onRandomQuestionClicked.SetListener(OnPopUpQuestionButtonClicked, false);
-        randomQuestionPopUp.onCloseButtonClicked.SetListener(OnPopUpCloseButtonClicked, false);
-        randomQuestionPopUp.Hide();
-        dropdownRandomQuestionIcon.Rotate( new Vector3( 0, 0, 180 ) );
-        ToggleListeners(true);
-    }
-
-    private void OnProfileButtonClicked()
-    {
-        Show( ProfileScreenController.Instance );
-    }
-
-    private string GetDateString()
-    {
-        string dayOfWeek = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetDayName( System.DateTime.Now.DayOfWeek );
-        string formattedDayOfWeek = char.ToUpper( dayOfWeek[ 0 ] ) + dayOfWeek.Substring( 1, Math.Min( 2, dayOfWeek.Length - 1 ) ).ToLower();
-
-        string month = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName( System.DateTime.Now.Month );
-        string formattedMonth = char.ToUpper( month[ 0 ] ) + month.Substring( 1, Math.Min( 2, month.Length - 1 ) ).ToLower();
-
-        string day = System.DateTime.Now.Day.ToString();
-
-        return string.Format( datePattern, formattedDayOfWeek, day, formattedMonth );
-    }
-
-    private void OnPopUpQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
-    {
-        randomQuestionPopUp.Hide();
-        OnQuestionButtonClicked( question, navigation_type );
     }
     
     private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
@@ -124,10 +82,12 @@ public class HomeScreenController : BasicScreenController
             Destroy( child.gameObject );
         }
 
+        int indexOfCategory = 0;
         foreach( Category category in QuestionUtils.Categories.Values )
         {
             CategoryRef categoryRef = Instantiate( categoryRefPrefab, categoriesContainer );
-            categoryRef.SetCategory( category );
+            categoryRef.SetCategory( category, indexOfCategory );
+            indexOfCategory++;
         }
     }
 }

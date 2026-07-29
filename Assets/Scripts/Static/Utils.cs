@@ -4,6 +4,9 @@ using UnityEngine.Events;
 
 public static class Utils
 {
+    private static readonly string[] dozens = { "", "X", "XX", "XXX", "XL", "L", "LX", "LXX", "LXXX", "XC" };
+    private static readonly string[] units = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX" };
+    
     public static void SetListener( this UnityEvent unity_event, UnityAction action, bool toggle )
     {
         unity_event.RemoveListener( action );
@@ -97,5 +100,11 @@ public static class Utils
     public static DateTime ParseDateTime(string date_time_string)
     {
         return DateTime.TryParse(date_time_string, out DateTime result) ? result : DateTime.MinValue;
+    }
+    
+    public static string GetRomanNumber(int number)
+    {
+        return dozens[(number % 100) / 10] +
+            units[number % 10];
     }
 }

@@ -7,12 +7,6 @@ using UnityEngine.UI;
 public class MenuElement : MonoBehaviour
 {
     [ SerializeField ] private Button menuButton;
-    [ SerializeField ] private Image menuImage;
-    [ SerializeField ] private TMP_Text menuText;
-    [SerializeField] private Color selectedTextColor;
-    [ SerializeField ] private Color selectedImageColor;
-    [SerializeField] private Color unselectedTextColor;
-    [ SerializeField ] private Color unselectedImageColor;
     
     public EScreenType screenType;
 
@@ -39,12 +33,7 @@ public class MenuElement : MonoBehaviour
 
     private void OnScreenChanged( EScreenType screen_type )
     {
-        SetSelected( screen_type == screenType );
+        //TODO : Add visual feedback when the screen is active
     }
-
-    private void SetSelected( bool selected )
-    {
-        menuText.color = selected ? selectedTextColor : unselectedTextColor;
-        menuImage.color = selected ? selectedImageColor : unselectedImageColor;
-    }
+    
 }

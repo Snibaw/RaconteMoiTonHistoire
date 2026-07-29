@@ -12,10 +12,12 @@ public class CategoryScreenController : BasicScreenController
     [ SerializeField ] private Image returnButtonIcon;
     [ SerializeField ] private Image categoryBackground;
     [ SerializeField ] private TMP_Text categoryTitle;
+    [ SerializeField ] private Image randomQuestionBg;
     [Header("Stats")]
     [ SerializeField ] private TMP_Text categoryAnsweredStats;
+    [ SerializeField ] private TMP_Text categoryQuestionsStats;
     [SerializeField] private TMP_Text categoryPercentageStats;
-    [SerializeField] private Slider categoryProgressBar;
+    [SerializeField] private Image categoryProgressBar;
     [ Header( "Question Panel" ) ]
     [ SerializeField ] private QuestionRef questionRefPrefab;
     [ SerializeField ] private Transform questionsContainer;
@@ -36,10 +38,15 @@ public class CategoryScreenController : BasicScreenController
         returnButtonIcon.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
         categoryBackground.color = NavigationUtils.CurrentCategory.PageBackgroundColor;
         categoryTitle.text = NavigationUtils.CurrentCategory.Title;
-        categoryAnsweredStats.text = $"{NavigationUtils.CurrentCategory.NumberOfQuestions} questions";
-        float percentageOfAnswers = QuestionUtils.GetPercentageOfAnswers( NavigationUtils.CurrentCategory );
+        
+        categoryAnsweredStats.text = NavigationUtils.CurrentCategory.NumberOfQuestionsAnsweredByPlayer.ToString();
+        categoryQuestionsStats.text = $"/ {NavigationUtils.CurrentCategory.NumberOfQuestions} questions";
+        float percentageOfAnswers = QuestionUtils.GetPercentageOfAnswersInCategory( NavigationUtils.CurrentCategory );
         categoryPercentageStats.text = percentageOfAnswers + "%";
-        categoryProgressBar.value = percentageOfAnswers;
+        categoryPercentageStats.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
+        categoryProgressBar.fillAmount = percentageOfAnswers/100;
+        categoryProgressBar.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
+        randomQuestionBg.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
         
         //categoryNavBar.Init( NavigationUtils.GetPreviousCategory(), NavigationUtils.GetNextCategory() );
         
