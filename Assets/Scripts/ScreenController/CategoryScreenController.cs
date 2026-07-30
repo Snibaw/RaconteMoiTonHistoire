@@ -8,21 +8,22 @@ using UnityEngineInternal;
 
 public class CategoryScreenController : BasicScreenController
 {
+    [Header("Header")]
     [ SerializeField ] private Button returnButton;
-    [ SerializeField ] private Image returnButtonIcon;
-    [ SerializeField ] private Image categoryBackground;
     [ SerializeField ] private TMP_Text categoryTitle;
-    [ SerializeField ] private Image randomQuestionBg;
-    [Header("Stats")]
-    [ SerializeField ] private TMP_Text categoryAnsweredStats;
-    [ SerializeField ] private TMP_Text categoryQuestionsStats;
-    [SerializeField] private TMP_Text categoryPercentageStats;
-    [SerializeField] private Image categoryProgressBar;
+    [Header("Chapter")]
+    [ SerializeField ] private TMP_Text categoryNumberText;
+    [ SerializeField ] private TMP_Text categoryText;
+    [ SerializeField ] private TMP_Text categorySubText;
+    [ SerializeField ] private Image percentageAnswersImage;
+    [ SerializeField ] private TMP_Text percentageAnswersText;
+    [ SerializeField ] private TMP_Text percentageAnswersSubText;
     [ Header( "Question Panel" ) ]
     [ SerializeField ] private QuestionRef questionRefPrefab;
-    [ SerializeField ] private Transform questionsContainer;
-    // [Header("NavBar")]
-    // [SerializeField] private CategoryNavBar categoryNavBar;
+    [ SerializeField ] private RectTransform questionsContainer;
+    [Header("Footer")]
+    [SerializeField] private TMP_Text pageNumberText;
+    
     public static CategoryScreenController Instance { get; private set; }
 
     public override void Init()
@@ -35,22 +36,27 @@ public class CategoryScreenController : BasicScreenController
     {
         base.OnShow();
         
-        returnButtonIcon.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
-        categoryBackground.color = NavigationUtils.CurrentCategory.PageBackgroundColor;
-        categoryTitle.text = NavigationUtils.CurrentCategory.Title;
-        
-        categoryAnsweredStats.text = NavigationUtils.CurrentCategory.NumberOfQuestionsAnsweredByPlayer.ToString();
-        categoryQuestionsStats.text = $"/ {NavigationUtils.CurrentCategory.NumberOfQuestions} questions";
-        float percentageOfAnswers = QuestionUtils.GetPercentageOfAnswersInCategory( NavigationUtils.CurrentCategory );
-        categoryPercentageStats.text = percentageOfAnswers + "%";
-        categoryPercentageStats.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
-        categoryProgressBar.fillAmount = percentageOfAnswers/100;
-        categoryProgressBar.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
-        randomQuestionBg.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
-        
-        //categoryNavBar.Init( NavigationUtils.GetPreviousCategory(), NavigationUtils.GetNextCategory() );
-        
+        UpdateUI();
+
         InitQuestionRefs();
+    }
+
+    private void UpdateUI()
+    {
+        categoryTitle.text = NavigationUtils.CurrentCategory.Title;
+        categoryText.text = NavigationUtils.CurrentCategory.Title;
+
+        int categoryNumber = QuestionUtils.GetIndexOfCategory( NavigationUtils.CurrentCategory ) + 1;
+        pageNumberText.text = $"—{categoryNumber}—";
+        categoryNumberText.text = "CHAPITRE " + Utils.GetRomanNumber( categoryNumber );
+        //TODO : Add categorySubText
+
+        int percentage = ( int )Math.Floor( QuestionUtils.GetPercentageOfAnswersInCategory( NavigationUtils.CurrentCategory ) );
+        percentageAnswersImage.fillAmount = percentage / 100f;
+        percentageAnswersText.text = percentage + "%";
+        percentageAnswersSubText.text = NavigationUtils.CurrentCategory.NumberOfQuestionsAnsweredByPlayer + "/" + NavigationUtils.CurrentCategory.NumberOfQuestions;
+        percentageAnswersText.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
+        percentageAnswersImage.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
     }
 
     private void InitQuestionRefs()
@@ -66,11 +72,15 @@ public class CategoryScreenController : BasicScreenController
             return;
         }
         
+        int indexOfQuestion = 0;
         foreach( Question question in QuestionUtils.CategoryQuestionMap[ NavigationUtils.CurrentCategory ] )
         {
             QuestionRef questionRef = Instantiate( questionRefPrefab, questionsContainer );
-            questionRef.SetQuestion( question );
+            questionRef.SetQuestion( question, indexOfQuestion );
+            indexOfQuestion++;
         }
+        
+        LayoutRebuilder.ForceRebuildLayoutImmediate(questionsContainer);
     }
 
     protected override void ToggleListeners( bool toggle )
@@ -78,13 +88,6 @@ public class CategoryScreenController : BasicScreenController
         base.ToggleListeners( toggle );
         returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
         QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
-        //categoryNavBar.goToCategory.SetListener( OnCategoryNavBarButtonClicked, toggle );
-    }
-
-    private void OnCategoryNavBarButtonClicked( Category category )
-    {
-        NavigationUtils.CurrentCategory = category;
-        Show( this );
     }
 
     private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )

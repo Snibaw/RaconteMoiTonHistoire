@@ -43,6 +43,8 @@ public class CategoryRef : MonoBehaviour
         currentCategory = category;
         categoryText.text = category.Title;
         categoryBackgroundBorder.color = category.IconBackgroundColor;
+        percentageAnswersText.color = category.IconBackgroundColor;
+        percentageAnswersImage.color = category.IconBackgroundColor;
         //TODO : Add categorySubText
         UpdateUI( );
     }

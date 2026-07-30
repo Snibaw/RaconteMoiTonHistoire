@@ -242,4 +242,10 @@ public static class QuestionUtils
     {
         return Questions.Count;
     }
+
+    public static int GetIndexOfCategory( Category currentCategory )
+    {
+        if( currentCategory == null ) return 0;
+        return categoryList.IndexOf( currentCategory );
+    }
 }

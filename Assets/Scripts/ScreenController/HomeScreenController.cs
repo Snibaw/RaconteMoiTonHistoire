@@ -16,10 +16,10 @@ public class HomeScreenController : BasicScreenController
     [ SerializeField ] private string welcomeTextPattern = "BIENVENUE, {0}";
     [ SerializeField ] private string subTitlePattern = "Vous avez écrit {0} des {1} pages.";
     [ Header( "Questions" ) ]
-    [ SerializeField ] private QuestionRef dailyQuestionRef;
+    [ SerializeField ] private DailyQuestionRef dailyQuestionRef;
     [ Header( "Categories" ) ]
     [ SerializeField ] private CategoryRef categoryRefPrefab;
-    [ SerializeField ] private Transform categoriesContainer;
+    [ SerializeField ] private RectTransform categoriesContainer;
 
     public static HomeScreenController Instance { get; private set; }
 
@@ -89,5 +89,7 @@ public class HomeScreenController : BasicScreenController
             categoryRef.SetCategory( category, indexOfCategory );
             indexOfCategory++;
         }
+        
+        LayoutRebuilder.ForceRebuildLayoutImmediate(categoriesContainer);
     }
 }
