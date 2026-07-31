@@ -59,7 +59,6 @@ public static class QuestionUtils
 
     private static void ClearAllQuestionData()
     {
-        PlayerUtils.TotalAnsweredQuestions = 0;
         categories.Clear();
         questions.Clear();
         answers.Clear();
@@ -169,18 +168,6 @@ public static class QuestionUtils
             }
 
             questionAnswerMap[ answer.Question ].Add( answer );
-
-            answer.Question.NumberOfAnswers++;
-
-            if( !answer.Question.AnsweredByPlayer )
-            {
-                //TODO : Change when multiplayer
-                //It's the player's answer
-                answer.Question.AnsweredByPlayer = true;
-                answer.Question.Category.NumberOfQuestionsAnsweredByPlayer++;
-
-                PlayerUtils.TotalAnsweredQuestions++;
-            }
         }
     }
 
@@ -202,13 +189,7 @@ public static class QuestionUtils
     {
         if( category.NumberOfQuestions == 0 ) return 0;
 
-        return Mathf.Round( ( float )category.NumberOfQuestionsAnsweredByPlayer / category.NumberOfQuestions * 100f );
-    }
-
-    public static int GetNumberOfAnswersInFamily( Question question )
-    {
-        if( question == null ) return 0;
-        return question.NumberOfAnswers - ( question.AnsweredByPlayer ? 1 : 0 );
+        return Mathf.Round( ( float )category.GetNumberOfQuestionsAnsweredByPlayer() / category.NumberOfQuestions * 100f );
     }
 
     public static int GetTotalFamilyAnswers()
@@ -218,7 +199,12 @@ public static class QuestionUtils
     
     public static int GetTotalPlayerAnswers()
     {
-        return Answers.Values.Count( answer => answer.UserId == PlayerUtils.Player.Id );
+        return Answers.Values.Count( answer => answer.UserId == UserUtils.Player.Id );
+    }
+    
+    public static int GetPlayerAnswers()
+    {
+        return Answers.Values.Count( answer => answer.UserId == UserUtils.Player.Id );
     }
     
     public static Answer GetPlayerAnswer( Question question )
@@ -226,7 +212,7 @@ public static class QuestionUtils
         if( question == null ) return null;
         if( !QuestionAnswerMap.ContainsKey( question )) return null;
         
-        return QuestionAnswerMap[ question ].FirstOrDefault( answer => answer.UserId == PlayerUtils.Player.Id );
+        return QuestionAnswerMap[ question ].FirstOrDefault( answer => answer.UserId == UserUtils.Player.Id );
     }
 
     public static decimal GetTotalPlayerAnswersPercentage()
@@ -247,5 +233,17 @@ public static class QuestionUtils
     {
         if( currentCategory == null ) return 0;
         return categoryList.IndexOf( currentCategory );
+    }
+    
+    public static int GetIndexOfQuestion( Question currentQuestion )
+    {
+        if( currentQuestion == null ) return 0;
+        return CategoryQuestionMap[ currentQuestion.Category ].IndexOf( currentQuestion );
+    }
+    
+    public static int GetIndexOfAnswer( Answer currentAnswer )
+    {
+        if( currentAnswer == null ) return 0;
+        return QuestionAnswerMap[ currentAnswer.Question ].IndexOf( currentAnswer );
     }
 }

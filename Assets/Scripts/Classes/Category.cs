@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 public class Category
@@ -12,7 +13,7 @@ public class Category
     
     // Not DTO
     public int NumberOfQuestions { get; set; } = 0;
-    public int NumberOfQuestionsAnsweredByPlayer { get; set; } = 0;
+    
     public bool IsSynced { get; set; } = true;
     
     public Category() {}
@@ -37,4 +38,12 @@ public class Category
         LastUpdated = category_save.data.lastUpdated;
         IsSynced = category_save.needSync;
     }
+
+    public int GetNumberOfQuestionsAnsweredByPlayer()
+    {
+        if( !QuestionUtils.CategoryQuestionMap.ContainsKey( this )) return 0;
+        
+        return QuestionUtils.CategoryQuestionMap[this].Count( question => question.IsAnsweredByPlayer() );
+    }
+
 }

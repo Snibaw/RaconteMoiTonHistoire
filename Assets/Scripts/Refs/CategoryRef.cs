@@ -37,9 +37,9 @@ public class CategoryRef : MonoBehaviour
         categoryRefClickedEvent.Invoke( currentCategory );
     }
 
-    public void SetCategory( Category category, int indexOfCategory)
+    public void SetCategory( Category category)
     {
-        categoryNumberText.text = "CHAPITRE " + Utils.GetRomanNumber(indexOfCategory + 1);
+        categoryNumberText.text = "CHAPITRE " + Utils.GetRomanNumber(QuestionUtils.GetIndexOfCategory(category) + 1);
         currentCategory = category;
         categoryText.text = category.Title;
         categoryBackgroundBorder.color = category.IconBackgroundColor;
@@ -54,6 +54,6 @@ public class CategoryRef : MonoBehaviour
         int percentage = ( int )Math.Floor(QuestionUtils.GetPercentageOfAnswersInCategory( currentCategory ));
         percentageAnswersImage.fillAmount = percentage / 100f;
         percentageAnswersText.text = percentage + "%";
-        percentageAnswersSubText.text = currentCategory.NumberOfQuestionsAnsweredByPlayer + "/" + currentCategory.NumberOfQuestions;
+        percentageAnswersSubText.text = currentCategory.GetNumberOfQuestionsAnsweredByPlayer() + "/" + currentCategory.NumberOfQuestions;
     }
 }

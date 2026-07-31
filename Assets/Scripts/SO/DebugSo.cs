@@ -5,18 +5,14 @@ using UnityEngine;
 [ CreateAssetMenu( fileName = "DebugSo", menuName = "Scriptable Objects/DebugSo" ) ]
 public class DebugSo : ScriptableObject
 {
-    [ SerializeField ] private EDataFetchType dataFetchType = EDataFetchType.API;
-    [ SerializeField ] private bool forceNewFetchType = true;
-    [ SerializeField ] private bool forceOffline = true;
+    [ SerializeField ] private List<Sprite> possibleAvatarSprites;
     [Header("Debug Actions")]
     [SerializeField] private int userIdToDelete = 0;
     [SerializeField] private int answerIdToDelete = 0;
     [SerializeField] private int playerId = 0;
-
-    public EDataFetchType DataFetchType => dataFetchType;
-    public bool ForceNewFetchType => forceNewFetchType;
-    public bool ForceOffline => forceOffline;
+    
     public int PlayerId => playerId;
+    public List<Sprite> PossibleAvatarSprites => possibleAvatarSprites;
 
     [ ContextMenu( "RefreshAll" ) ]
     private async void RefreshAll()

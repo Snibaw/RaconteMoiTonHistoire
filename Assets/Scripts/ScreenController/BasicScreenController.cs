@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.UI;
 
 public abstract class BasicScreenController : MonoBehaviour
 {
+    [ SerializeField ] protected ScrollRect scrollRect;
+        
     private static Stack<BasicScreenController> navigationStack = new Stack<BasicScreenController>();
     
     private static BasicScreenController currentScreen;
@@ -109,6 +112,7 @@ public abstract class BasicScreenController : MonoBehaviour
 
     protected virtual void OnShow()
     {
+        scrollRect.verticalNormalizedPosition = 1f;
         gameObject.SetActive( true );
         ToggleListeners( true );
     }

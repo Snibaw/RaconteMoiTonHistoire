@@ -22,11 +22,12 @@ public class QuestionRef : QuestionButton
         }
     }
 
-    public void SetQuestion( Question question, int indexOfQuestion )
+    public void SetQuestion( Question question )
     {
         currentQuestion = question;
         questionText.text = question.FullTitle;
-        pageNumberText.text = $"p.{indexOfQuestion + 1}";
+        
+        pageNumberText.text = $"p.{QuestionUtils.GetIndexOfQuestion(question) + 1}";
 
         if( NavigationUtils.CurrentCategory != null ) // Not independent question
         {

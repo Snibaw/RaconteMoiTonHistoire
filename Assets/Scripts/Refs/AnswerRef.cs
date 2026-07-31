@@ -9,12 +9,16 @@ public class AnswerRef : MonoBehaviour
     public static readonly UnityEvent<Answer> answerButtonClickedEvent = new UnityEvent<Answer>();
 
     protected Answer currentAnswer;
-    
-    [Header("Answer Ref")]
-    [ SerializeField ] private Button answerButton;
+
+    [ Header( "Answer Ref" ) ]
+    [ SerializeField ] private Image avatarImage;
+    [ SerializeField ] private TMP_Text avatarText;
+    [ SerializeField ] private TMP_Text nameText;
+    [ SerializeField ] private TMP_Text dateText;
     [ SerializeField ] private TMP_Text answerText;
-    [ SerializeField ] private TMP_Text questionText;
-    
+    [ SerializeField ] private TMP_Text pageNumberText;
+    [ SerializeField ] private Button answerButton;
+
     private void Start()
     {
         answerButton.onClick.SetListener( OnAnswerButtonClicked, true );
@@ -24,7 +28,7 @@ public class AnswerRef : MonoBehaviour
     {
         if( currentAnswer != null )
         {
-            UpdateUI( );
+            UpdateUI();
         }
     }
 
@@ -32,16 +36,21 @@ public class AnswerRef : MonoBehaviour
     {
         answerButtonClickedEvent.Invoke( currentAnswer );
     }
-    
+
     public void SetAnswer( Answer answer )
     {
         currentAnswer = answer;
-        UpdateUI( );
+        UpdateUI();
     }
 
-    private void UpdateUI(  )
+    private void UpdateUI()
     {
+        User randomUser = UserUtils.GetRandomUserInfo();
+        avatarText.text = randomUser.FirstName.Length > 0 ? randomUser.FirstName[ 0 ].ToString().ToUpper() : "X";
+        avatarImage.sprite = randomUser.Avatar;
+        dateText.text = Utils.FormatDateToReadableString(currentAnswer.LastUpdated);
+        nameText.text = randomUser.GetPlayerFullName();
         answerText.text = currentAnswer.FullText;
-        questionText.text = currentAnswer.Question.ShortTitle;
+        pageNumberText.text = $"p.{QuestionUtils.GetIndexOfAnswer(currentAnswer) + 1}";
     }
 }

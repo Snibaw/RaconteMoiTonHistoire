@@ -65,7 +65,7 @@ public class SearchScreenController : BasicScreenController
         {
             if( i < foundCategories.Count )
             {
-                pooledCategoryRefs[ i ].SetCategory( foundCategories[ i ], 0);
+                pooledCategoryRefs[ i ].SetCategory( foundCategories[ i ]);
                 pooledCategoryRefs[ i ].gameObject.SetActive( true );
             }
             else
@@ -75,7 +75,7 @@ public class SearchScreenController : BasicScreenController
             
             if( i < foundQuestions.Count )
             {
-                pooledQuestionRefs[ i ].SetQuestion( foundQuestions[ i ], 0 );
+                pooledQuestionRefs[ i ].SetQuestion( foundQuestions[ i ]);
                 pooledQuestionRefs[ i ].gameObject.SetActive( true );
             }
             else

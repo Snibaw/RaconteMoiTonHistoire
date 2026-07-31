@@ -28,8 +28,8 @@ public class HomeScreenController : BasicScreenController
         base.Init();
         Instance = this;
         
-        welcomeText.text = string.Format( welcomeTextPattern, PlayerUtils.Player.GetPlayerFullName() );
-        totalFamilyAnswersText.text = QuestionUtils.Answers.Count.ToString(); //TODO
+        welcomeText.text = string.Format( welcomeTextPattern, UserUtils.Player.GetPlayerFullName() );
+        totalFamilyAnswersText.text = QuestionUtils.Answers.Count.ToString();
 
         dailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );
 
@@ -81,13 +81,11 @@ public class HomeScreenController : BasicScreenController
         {
             Destroy( child.gameObject );
         }
-
-        int indexOfCategory = 0;
+        
         foreach( Category category in QuestionUtils.Categories.Values )
         {
             CategoryRef categoryRef = Instantiate( categoryRefPrefab, categoriesContainer );
-            categoryRef.SetCategory( category, indexOfCategory );
-            indexOfCategory++;
+            categoryRef.SetCategory( category );
         }
         
         LayoutRebuilder.ForceRebuildLayoutImmediate(categoriesContainer);

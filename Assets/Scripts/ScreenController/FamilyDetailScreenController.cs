@@ -60,7 +60,7 @@ public class FamilyDetailScreenController : BasicScreenController
             return;
         }
 
-        isOwner = FamilyUtils.CurrentFamily.OwnerId == PlayerUtils.Player.Id;
+        isOwner = FamilyUtils.CurrentFamily.OwnerId == UserUtils.Player.Id;
         deleteFamilyText.text = isOwner ? deleteFamilyLabel : leaveFamilyLabel;
 
         if( familyLastShown == FamilyUtils.CurrentFamily ) return;
@@ -96,7 +96,7 @@ public class FamilyDetailScreenController : BasicScreenController
         foreach( Member member in FamilyUtils.CurrentFamily.Members )
         {
             MemberRef memberRef = Instantiate( memberRefPrefab, membersContainer );
-            memberRef.SetMember( member, isOwner, PlayerUtils.Player.Id == member.Id );
+            memberRef.SetMember( member, isOwner, UserUtils.Player.Id == member.Id );
         }
     }
 

@@ -130,7 +130,7 @@ public static class ApiUtils
         {
             questionId = question_id,
             allText = all_text,
-            userId = PlayerUtils.Player.Id
+            userId = UserUtils.Player.Id
         };
 
         string json = JsonUtility.ToJson(body);
@@ -201,7 +201,7 @@ public static class ApiUtils
 
         UserIdRequestBody body = new UserIdRequestBody()
         {
-            userId = PlayerUtils.Player.Id
+            userId = UserUtils.Player.Id
         };
 
         string json = JsonUtility.ToJson(body);
@@ -251,7 +251,7 @@ public static class ApiUtils
 
         UserIdRequestBody body = new UserIdRequestBody()
         {
-            userId = PlayerUtils.Player.Id
+            userId = UserUtils.Player.Id
         };
 
         string jsonBody = JsonUtility.ToJson(body);
@@ -298,7 +298,7 @@ public static class ApiUtils
         UserIdAndNameRequestBody body = new UserIdAndNameRequestBody()
         {
             name = name,
-            userId = PlayerUtils.Player.Id
+            userId = UserUtils.Player.Id
         };
 
         string json = JsonUtility.ToJson(body);

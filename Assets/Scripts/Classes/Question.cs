@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 public class Question
 {
@@ -7,10 +8,7 @@ public class Question
     public string FullTitle { get; set; } = "No detailed question available.";
     public int CategoryId { get; set; } = -1;
     public string LastUpdated { get; set; } = DateTime.MinValue.ToString("yyyy-MM-dd'T'HH:mm:sszzz");
-    
-    //NOT DTO
-    public int NumberOfAnswers { get; set; } = 0;
-    public bool AnsweredByPlayer { get; set; } = false;
+
     public Category Category { get; set; } = null;
 
     public bool NeedSync { get; set; } = false;
@@ -35,5 +33,19 @@ public class Question
         LastUpdated = question_save.data.lastUpdated;
         NeedSync = question_save.needSync;
         
+    }
+    
+    public int GetNumberOfAnswers()
+    {
+        if( !QuestionUtils.QuestionAnswerMap.ContainsKey( this )) return 0;
+        
+        return QuestionUtils.QuestionAnswerMap[ this ].Count;
+    }
+
+    public bool IsAnsweredByPlayer()
+    {
+        if( !QuestionUtils.QuestionAnswerMap.ContainsKey( this )) return false;
+        
+        return QuestionUtils.QuestionAnswerMap[ this ].Any( answer => answer.UserId == UserUtils.Player.Id );
     }
 }

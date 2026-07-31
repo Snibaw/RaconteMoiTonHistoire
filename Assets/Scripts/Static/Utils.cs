@@ -107,4 +107,14 @@ public static class Utils
         return dozens[(number % 100) / 10] +
             units[number % 10];
     }
+    
+    public static string FormatDateToReadableString(string dateTimeString)
+    {
+        if (DateTime.TryParse(dateTimeString, out DateTime dateTime))
+        {
+            return dateTime.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"));
+        }
+
+        return "Date invalide";
+    }
 }

@@ -38,9 +38,9 @@ public class ProfileScreenController : BasicScreenController
 
     private void RefreshPage()
     {
-        userNameText.text = PlayerUtils.Player.GetPlayerFullName();
-        userMailText.text = PlayerUtils.Player.Email;
-        userIdText.text = "Id : " + PlayerUtils.Player.Id;
+        userNameText.text = UserUtils.Player.GetPlayerFullName();
+        userMailText.text = UserUtils.Player.Email;
+        userIdText.text = "Id : " + UserUtils.Player.Id;
         //TODO show Icon
         RefreshNotificationDisplay();
     }

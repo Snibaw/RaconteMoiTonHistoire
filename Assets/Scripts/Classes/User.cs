@@ -9,6 +9,7 @@ public class User
     public string FirstName { get; set; } = "Unknown FirstName";
     public string LastName { get; set; } = "Unknown LastName";
     public string Password { get; set; } = "Unknown Password";
+    public Sprite Avatar { get; set; } = null;
     public bool IsSynced { get; set; } = true;
     
     public User() {}

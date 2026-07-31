@@ -11,22 +11,22 @@ using Random = System.Random;
 public class QuestionScreenController : BasicScreenController
 {
     [ SerializeField ] private Button returnButton;
-    [ SerializeField ] private Image questionBackground;
     [ SerializeField ] private TMP_Text categoryText;
-    [ SerializeField ] private TMP_Text questionNumberText;
-    [ SerializeField ] private Button randomQuestionButton;
-    [Header("Question")]
+    [ SerializeField ] private TMP_Text categoryNumberText;
     [ SerializeField ] private TMP_Text questionText;
+    [ SerializeField ] private TMP_Text questionPageNumberText;
+    [ SerializeField ] private Image avatarImage;
+    [ SerializeField ] private TMP_Text avatarText;
+    [ SerializeField ] private TMP_Text nameText;
+    [ SerializeField ] private TMP_Text dateText;
     [ SerializeField ] private TMP_InputField answerInputField;
-    [ SerializeField ] private TMP_Text numberOfAnswersText;
-    [ SerializeField ] private GameObject answeredPill;
-    [ SerializeField ] private GameObject unansweredPill;
-    // [ Header("Navigation")]
-    // [ SerializeField ] private Button previousQuestionButton;
-    // [ SerializeField ] private Button nextQuestionButton;
-    //[ SerializeField ] private GameObject slideNavigationText;
+    [ SerializeField ] private GameObject separatorAnswer;
+    [ SerializeField ] private TMP_Text footPageNumberText;
+    [SerializeField] private RectTransform answersContainer;
+    [ SerializeField ] private AnswerRef answerRef;
 
     public static QuestionScreenController Instance { get; private set; }
+    private Answer playerAnswer;
 
     public override void Init()
     {
@@ -38,107 +38,115 @@ public class QuestionScreenController : BasicScreenController
     {
         base.OnShow();
 
-        randomQuestionButton.gameObject.SetActive(NavigationUtils.CurrentNavigationType == EQuestionNavigationType.CATEGORY);
+        UpdateUI();
+
+        InitAnswerRefs();
+    }
+
+    private void UpdateUI()
+    {
+        categoryText.text = NavigationUtils.CurrentCategory.Title;
+        int questionNumber = QuestionUtils.GetIndexOfQuestion( NavigationUtils.CurrentQuestion ) + 1;
+        questionPageNumberText.text = $"p.{questionNumber}";
+        footPageNumberText.text = $"—{questionNumber}—";
+        
+        int categoryNumber = QuestionUtils.GetIndexOfCategory( NavigationUtils.CurrentCategory ) + 1;
+        categoryNumberText.text = "CHAPITRE " + Utils.GetRomanNumber( categoryNumber );
         
         questionText.text = NavigationUtils.CurrentQuestion.FullTitle;
-        categoryText.text = NavigationUtils.CurrentCategory.Title;
-        questionBackground.color = NavigationUtils.CurrentCategory.PageBackgroundColor;
-        questionNumberText.text = $"Question {NavigationUtils.GetCurrentQuestionIndexInCurrentNavigation()} / {NavigationUtils.GetTotalQuestionsInCurrentNavigation()}";
-        numberOfAnswersText.text = QuestionUtils.GetNumberOfAnswersInFamily( NavigationUtils.CurrentQuestion ).ToString();
-        UpdateAnswerPills();
 
-        //previousQuestionButton.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible );
-        //nextQuestionButton.gameObject.SetActive( NavigationUtils.IsNextQuestionPossible );
-        //slideNavigationText.gameObject.SetActive( NavigationUtils.IsPreviousQuestionPossible || NavigationUtils.IsNextQuestionPossible );
-
-        if( !QuestionUtils.QuestionAnswerMap.ContainsKey( NavigationUtils.CurrentQuestion ) ||
-            QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Count == 0 )
+        avatarText.text = "U";
+        nameText.text = "Utilisateur (Vous)";
+        
+        playerAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion );
+        if(playerAnswer == null)
         {
             answerInputField.text = "";
+            dateText.text = Utils.FormatDateToReadableString(DateTime.Now.ToString( "yyyy-MM-dd'T'HH:mm:sszzz" ));
         }
         else
         {
-            answerInputField.text = QuestionUtils.GetPlayerAnswer(NavigationUtils.CurrentQuestion)?.FullText ?? "";
+            answerInputField.text = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion )?.FullText ?? "";
+            dateText.text = Utils.FormatDateToReadableString( playerAnswer.LastUpdated );
         }
     }
-
-    private void UpdateAnswerPills()
+    
+    private void InitAnswerRefs()
     {
-        answeredPill.SetActive( NavigationUtils.CurrentQuestion.AnsweredByPlayer );
-        unansweredPill.SetActive( !NavigationUtils.CurrentQuestion.AnsweredByPlayer );
+        bool isAnsweredByFamily = false;
+        foreach( Transform child in answersContainer )
+        {
+            Destroy( child.gameObject );
+        }
+
+        if( !QuestionUtils.QuestionAnswerMap.ContainsKey( NavigationUtils.CurrentQuestion ) || QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Count == 0 )
+        {
+            return;
+        }
+        
+        foreach( Answer answer in QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ] )
+        {
+            if( playerAnswer != null && answer.UserId == playerAnswer.UserId ) continue;
+            AnswerRef answerRefInstance = Instantiate( answerRef, answersContainer );
+            answerRefInstance.SetAnswer( answer );
+            isAnsweredByFamily = true;
+        }
+        
+        separatorAnswer.gameObject.SetActive( isAnsweredByFamily );
+        
+        LayoutRebuilder.ForceRebuildLayoutImmediate(answersContainer);
     }
 
     protected override void ToggleListeners( bool toggle )
     {
         base.ToggleListeners( toggle );
         returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
-        //previousQuestionButton.onClick.SetListener( OnPreviousQuestionButtonClicked, toggle );
-        //nextQuestionButton.onClick.SetListener( OnNextQuestionButtonClicked, toggle );
-        QuestionButton.questionButtonClickedEvent.SetListener( OnRandomQuestionButtonClicked, toggle );
         answerInputField.onEndEdit.SetListener( OnEndEdit, toggle );
     }
 
     private void OnEndEdit( string answer_text )
     {
-        SubmitAnswer(answer_text);
+        SubmitAnswer( answer_text );
     }
 
-    private void OnRandomQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
+    private async void SubmitAnswer( string text )
     {
-        NavigationUtils.SetNavigationType( navigation_type);
-        Show( this );
-    }
-
-    private void OnPreviousQuestionButtonClicked()
-    {
-        NavigationUtils.SetPreviousQuestion();
-        Show( this );
-    }
-
-    private void OnNextQuestionButtonClicked()
-    {
-        NavigationUtils.SetNextQuestion();
-        Show( this );
-    }
-
-    private async void SubmitAnswer(string text)
-    {
+        if( playerAnswer != null && playerAnswer.FullText == text ) return;
+        
         if( text.Length == 0 )
         {
-            DeleteAnswer( );
+            DeleteAnswer();
             return;
         }
-        
+
         bool wasAnswerCreated = false;
         Answer currentAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion );
-        if(currentAnswer == null)
+
+        if( currentAnswer == null )
         {
             currentAnswer = new Answer()
             {
-                Id = -int.Parse(DateTime.Now.ToString("HHmmssfff")),
-                UserId = PlayerUtils.Player.Id,
-                UserName = PlayerUtils.Player.GetPlayerFullName(),
+                Id = -int.Parse( DateTime.Now.ToString( "HHmmssfff" ) ),
+                UserId = UserUtils.Player.Id,
+                UserName = UserUtils.Player.GetPlayerFullName(),
                 Question = NavigationUtils.CurrentQuestion,
                 QuestionId = NavigationUtils.CurrentQuestion.Id,
             };
-            
-            if(!QuestionUtils.QuestionAnswerMap.ContainsKey( NavigationUtils.CurrentQuestion ))
+
+            if( !QuestionUtils.QuestionAnswerMap.ContainsKey( NavigationUtils.CurrentQuestion ) )
             {
                 QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ] = new List<Answer>();
             }
+
             QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Add( currentAnswer );
-            NavigationUtils.CurrentQuestion.NumberOfAnswers++;
-            NavigationUtils.CurrentCategory.NumberOfQuestionsAnsweredByPlayer++;
             wasAnswerCreated = true;
         }
-        
+
         currentAnswer.FullText = text;
-        currentAnswer.LastUpdated = DateTime.Now.ToString("yyyy-MM-dd'T'HH:mm:sszzz");
-        
-        NavigationUtils.CurrentQuestion.AnsweredByPlayer = text.Length > 0;
-        UpdateAnswerPills();
+        currentAnswer.LastUpdated = DateTime.Now.ToString( "yyyy-MM-dd'T'HH:mm:sszzz" );
 
         bool isOnline = await ApiUtils.IsOnline();
+
         if( isOnline )
         {
             try
@@ -147,7 +155,7 @@ public class QuestionScreenController : BasicScreenController
 
                 if( response != null )
                 {
-                    Debug.Log( $"Answer {currentAnswer.Id} synced with server, assigned ID {response.id}, success: {response.success}, app-idd : {response.appId}, updated: {response.updated}" ); 
+                    Debug.Log( $"Answer {currentAnswer.Id} synced with server, assigned ID {response.id}, success: {response.success}, app-idd : {response.appId}, updated: {response.updated}" );
                     currentAnswer.Id = response.id;
                 }
             }
@@ -155,7 +163,7 @@ public class QuestionScreenController : BasicScreenController
             {
                 currentAnswer.NeedSync = true;
                 Console.WriteLine( e );
-            } 
+            }
         }
         else
         {
@@ -171,17 +179,15 @@ public class QuestionScreenController : BasicScreenController
     private async void DeleteAnswer()
     {
         Answer currentAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion );
+
         if( currentAnswer == null )
             return;
 
         QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Remove( currentAnswer );
-        NavigationUtils.CurrentQuestion.NumberOfAnswers--;
-        NavigationUtils.CurrentCategory.NumberOfQuestionsAnsweredByPlayer--;
-        NavigationUtils.CurrentQuestion.AnsweredByPlayer = false;
-        UpdateAnswerPills();
 
         bool isOnline = await ApiUtils.IsOnline();
         bool deleted = false;
+
         if( isOnline )
         {
             try
@@ -193,13 +199,13 @@ public class QuestionScreenController : BasicScreenController
             catch( Exception e )
             {
                 Console.WriteLine( e );
-            } 
+            }
         }
 
         if( !deleted )
         {
             currentAnswer.NeedSync = true;
-            QuestionUtils.Answers[currentAnswer.Id].FullText = "";
+            QuestionUtils.Answers[ currentAnswer.Id ].FullText = "";
         }
     }
 

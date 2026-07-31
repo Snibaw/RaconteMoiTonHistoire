@@ -54,7 +54,7 @@ public class CategoryScreenController : BasicScreenController
         int percentage = ( int )Math.Floor( QuestionUtils.GetPercentageOfAnswersInCategory( NavigationUtils.CurrentCategory ) );
         percentageAnswersImage.fillAmount = percentage / 100f;
         percentageAnswersText.text = percentage + "%";
-        percentageAnswersSubText.text = NavigationUtils.CurrentCategory.NumberOfQuestionsAnsweredByPlayer + "/" + NavigationUtils.CurrentCategory.NumberOfQuestions;
+        percentageAnswersSubText.text = NavigationUtils.CurrentCategory.GetNumberOfQuestionsAnsweredByPlayer() + "/" + NavigationUtils.CurrentCategory.NumberOfQuestions;
         percentageAnswersText.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
         percentageAnswersImage.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
     }
@@ -72,12 +72,10 @@ public class CategoryScreenController : BasicScreenController
             return;
         }
         
-        int indexOfQuestion = 0;
         foreach( Question question in QuestionUtils.CategoryQuestionMap[ NavigationUtils.CurrentCategory ] )
         {
             QuestionRef questionRef = Instantiate( questionRefPrefab, questionsContainer );
-            questionRef.SetQuestion( question, indexOfQuestion );
-            indexOfQuestion++;
+            questionRef.SetQuestion( question );
         }
         
         LayoutRebuilder.ForceRebuildLayoutImmediate(questionsContainer);
