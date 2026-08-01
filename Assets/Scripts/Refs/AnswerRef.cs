@@ -51,6 +51,6 @@ public class AnswerRef : MonoBehaviour
         dateText.text = Utils.FormatDateToReadableString(currentAnswer.LastUpdated);
         nameText.text = randomUser.GetPlayerFullName();
         answerText.text = currentAnswer.FullText;
-        pageNumberText.text = $"p.{QuestionUtils.GetIndexOfAnswer(currentAnswer) + 1}";
+        pageNumberText.text = $"§.{QuestionUtils.GetIndexOfAnswer(currentAnswer) + 1}";
     }
 }

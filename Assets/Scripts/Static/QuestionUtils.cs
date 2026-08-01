@@ -246,4 +246,34 @@ public static class QuestionUtils
         if( currentAnswer == null ) return 0;
         return QuestionAnswerMap[ currentAnswer.Question ].IndexOf( currentAnswer );
     }
+
+    public static Answer GetFirstAnswerInFamily( Question currentQuestion )
+    {
+        if( currentQuestion == null ) return null;
+        if( !QuestionAnswerMap.ContainsKey( currentQuestion )) return null;
+
+        return QuestionAnswerMap[ currentQuestion ].FirstOrDefault();
+    }
+
+    public static List<Answer> GetLatestAnswers( int maxSearchResults )
+    {
+        List<Answer> latestAnswers = Answers.Values.OrderByDescending( answer => answer.LastUpdated ).Take( maxSearchResults ).ToList();
+        return latestAnswers;
+    }
+    
+    public static List<Answer> SearchAnswers(string query, int max_results)
+    {
+        List<Answer> results = new List<Answer>();
+        foreach (Answer answer in QuestionUtils.Answers.Values)
+        {
+            if (answer.FullText.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                answer.Question.FullTitle.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                results.Add(answer);
+                if (results.Count >= max_results)
+                    break;
+            }
+        }
+        return results;
+    }
 }
