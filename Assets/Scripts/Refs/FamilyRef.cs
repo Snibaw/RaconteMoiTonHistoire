@@ -7,10 +7,10 @@ using UnityEngine.UI;
 public class FamilyRef : MonoBehaviour
 {
     [ SerializeField ] private Button familyButton;
-    [ SerializeField ] private TMP_Text familyText;
-    [ SerializeField ] private TMP_Text familyNumberText;
-    [ SerializeField ] private TMP_Text familyMemberText;
-    [ SerializeField ] private Image familyIcons;
+    [ SerializeField ] private TMP_Text familyNameText;
+    [ SerializeField ] private TMP_Text familyMembersListText;
+    [ SerializeField ] private TMP_Text familyNumberOfPagesText;
+    [ SerializeField ] private Image backgroundBorderImage;
 
     public static readonly UnityEvent<Family> familyRefClickedEvent = new UnityEvent<Family>();
 
@@ -29,9 +29,20 @@ public class FamilyRef : MonoBehaviour
     public void SetFamily( Family family )
     {
         currentFamily = family;
-        familyText.text = family.Name;
-        familyNumberText.text = family.NumberOfMembers > 1 ? $"{family.NumberOfMembers} membres" : $"{family.NumberOfMembers} membre";
-        familyMemberText.text = family.NameOfMembers;
-        //TODO : Add familyFaceImage
+        familyNameText.text = family.Name;
+        
+        int familyIndex = FamilyUtils.GetFamilyIndex( family );
+        backgroundBorderImage.color = QuestionUtils.CategoryList[ familyIndex % QuestionUtils.CategoryList.Count ].IconBackgroundColor;
+        //TODO : Add familyFaceImage + members + pages écrites
+        
+        if(family.Members == null || family.Members.Count == 0)
+        {
+            familyMembersListText.text = "Aucun membre";
+        }
+        else
+        {
+            familyMembersListText.text =  string.Join(", ", family.Members.ConvertAll(member => member.Firstname));
+            familyNumberOfPagesText.text = $"{family.NumberOfAnswersInFamily()} pages écrites";
+        }
     }
 }

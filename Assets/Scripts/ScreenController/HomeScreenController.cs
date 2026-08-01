@@ -17,6 +17,7 @@ public class HomeScreenController : BasicScreenController
     [ SerializeField ] private string subTitlePattern = "Vous avez écrit {0} des {1} pages.";
     [ Header( "Questions" ) ]
     [ SerializeField ] private DailyQuestionRef dailyQuestionRef;
+    [ SerializeField ] private DailyQuestionRef answeredDailyQuestionRef;
     [ Header( "Categories" ) ]
     [ SerializeField ] private CategoryRef categoryRefPrefab;
     [ SerializeField ] private RectTransform categoriesContainer;
@@ -32,7 +33,8 @@ public class HomeScreenController : BasicScreenController
         totalFamilyAnswersText.text = QuestionUtils.Answers.Count.ToString();
 
         dailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );
-
+        answeredDailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );
+        
         InitCategoryRefs();
     }
 
@@ -48,6 +50,11 @@ public class HomeScreenController : BasicScreenController
         int percentage = ( int )Math.Floor(QuestionUtils.GetTotalPlayerAnswersPercentage());
         totalPlayerAnswersPercentageText.text = percentage + "%";
         totalPlayerAnswersSlider.fillAmount = percentage / 100f;
+        
+        //Hide parent gameobject
+        bool isDailyAnswered = QuestionUtils.DailyQuestion.IsAnsweredByPlayer();
+        answeredDailyQuestionRef.transform.parent.gameObject.SetActive( isDailyAnswered );
+        dailyQuestionRef.transform.parent.gameObject.SetActive( !isDailyAnswered );
     }
 
     protected override void ToggleListeners( bool toggle )
@@ -65,7 +72,7 @@ public class HomeScreenController : BasicScreenController
             NavigationUtils.CurrentCategory = question.Category;
         }
         
-        NavigationUtils.SetNavigationType( navigation_type, question == null );
+        NavigationUtils.SetNavigationType( navigation_type );
         Show( QuestionScreenController.Instance );
     }
 

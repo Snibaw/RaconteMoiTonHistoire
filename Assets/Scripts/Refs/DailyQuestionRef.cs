@@ -18,6 +18,7 @@ public class DailyQuestionRef : QuestionButton
 
     public void SetQuestion( Question question )
     {
+        currentQuestion = question;
         questionText.text = question.FullTitle;
 
         UpdateUI();

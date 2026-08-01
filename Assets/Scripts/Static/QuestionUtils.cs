@@ -17,6 +17,10 @@ public static class QuestionUtils
     private static List<Question> questionList = new List<Question>();
     private static List<Answer> answerList = new List<Answer>();
 
+    public static List<Category> CategoryList => categoryList;
+    public static List<Question> QuestionList => questionList;
+    public static List<Answer> AnswerList => answerList;
+
     public static Dictionary<int, Category> Categories => categories;
     public static Dictionary<int, Question> Questions => questions;
     public static Dictionary<int, Answer> Answers => answers;

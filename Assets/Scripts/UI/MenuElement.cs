@@ -28,7 +28,6 @@ public class MenuElement : MonoBehaviour
 
     private void OnMenuElementClicked()
     {
-        Debug.Log($"MenuElement clicked : {screenType}");
         BasicScreenController.ShowScreenOfType( screenType );
     }
 

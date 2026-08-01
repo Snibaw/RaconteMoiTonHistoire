@@ -8,16 +8,15 @@ using UnityEngine.UI;
 public class FamilyScreenController : BasicScreenController
 {
     [ SerializeField ] private Button createFamilyButton;
-    [ SerializeField ] private TMP_Text numberOfFamilyText;
-    [ SerializeField ] private TextInputPopUp createFamilyPopUp;
+    //[ SerializeField ] private TextInputPopUp createFamilyPopUp;
     [ Header( "Familles" ) ]
     [ SerializeField ] private FamilyRef familyRefPrefab;
-    [ SerializeField ] private Transform familiesContainer;
-    [ Header( "PopUp" ) ]
-    [ SerializeField ] private string titleLabel;
-    [ SerializeField ] private string placeholderLabel;
-    [ SerializeField ] private string confirmButtonLabel;
-    [ SerializeField ] private string cancelButtonLabel;
+    [ SerializeField ] private RectTransform familiesContainer;
+    //[ Header( "PopUp" ) ]
+    //[ SerializeField ] private string titleLabel;
+    //[ SerializeField ] private string placeholderLabel;
+    //[ SerializeField ] private string confirmButtonLabel;
+    //[ SerializeField ] private string cancelButtonLabel;
     private List<Family> familiesLastShown = new List<Family>();
 
     public static FamilyScreenController Instance { get; private set; }
@@ -36,13 +35,9 @@ public class FamilyScreenController : BasicScreenController
         familiesLastShown = FamilyUtils.Families;
         CleanContainers();
         CreateFamiliesContainers();
-        UpdateNumberOfFamilies();
-        createFamilyPopUp.Hide();
-    }
-
-    private void UpdateNumberOfFamilies()
-    {
-        numberOfFamilyText.text = $"{FamilyUtils.Families.Count} " + (FamilyUtils.Families.Count > 1 ? "familles" : "famille");
+        //createFamilyPopUp.Hide();
+        
+        LayoutRebuilder.ForceRebuildLayoutImmediate(familiesContainer);
     }
 
     private void CleanContainers()
@@ -86,38 +81,38 @@ public class FamilyScreenController : BasicScreenController
     private void OnCreateFamilyButtonClicked()
     {
         ToggleListeners( false );
-        createFamilyPopUp.Init( titleLabel, placeholderLabel, confirmButtonLabel, cancelButtonLabel );
-        createFamilyPopUp.Show();
-        createFamilyPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, true );
-        createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, true );
+        // createFamilyPopUp.Init( titleLabel, placeholderLabel, confirmButtonLabel, cancelButtonLabel );
+        // createFamilyPopUp.Show();
+        // createFamilyPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, true );
+        // createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, true );
     }
 
     private void OnPopUpCloseButtonClicked()
     {
-        createFamilyPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, false );
-        createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, false );
-        createFamilyPopUp.Hide();
+        // createFamilyPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, false );
+        // createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, false );
+        // createFamilyPopUp.Hide();
         ToggleListeners( true );
         RefreshPageIfNeeded();
     }
 
     private async void OnPopUpConfirmButtonClicked( string familyName )
     {
-        createFamilyPopUp.ToggleListeners( false );
-        createFamilyPopUp.ToggleConfirmButton( false );
-
-        try
-        {
-            await ApiUtils.CreateFamily( familyName );
-            await FamilyUtils.FetchPlayersFamilies();
-            OnPopUpCloseButtonClicked();
-            Debug.Log( $"Family '{familyName}' created successfully." );
-        }
-        catch( Exception ex )
-        {
-            Debug.LogError( $"Failed to create family: {ex.Message}" );
-            createFamilyPopUp.ToggleListeners( true );
-            createFamilyPopUp.ToggleConfirmButton( true );
-        }
+        // createFamilyPopUp.ToggleListeners( false );
+        // createFamilyPopUp.ToggleConfirmButton( false );
+        //
+        // try
+        // {
+        //     await ApiUtils.CreateFamily( familyName );
+        //     await FamilyUtils.FetchPlayersFamilies();
+        //     OnPopUpCloseButtonClicked();
+        //     Debug.Log( $"Family '{familyName}' created successfully." );
+        // }
+        // catch( Exception ex )
+        // {
+        //     Debug.LogError( $"Failed to create family: {ex.Message}" );
+        //     createFamilyPopUp.ToggleListeners( true );
+        //     createFamilyPopUp.ToggleConfirmButton( true );
+        // }
     }
 }

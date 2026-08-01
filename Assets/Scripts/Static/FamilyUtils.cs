@@ -26,4 +26,9 @@ public static class FamilyUtils
       if(CurrentFamily != null) CurrentFamily = families.Find(f => f.Id == CurrentFamily.Id);
       Debug.Log($"Fetched {families.Count} families with details.");
    }
+   
+   public static int GetFamilyIndex(Family family)
+   {
+      return families.FindIndex(f => f.Id == family.Id);
+   }
 }

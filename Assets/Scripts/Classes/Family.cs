@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class Family
@@ -31,5 +32,11 @@ public class Family
         OwnerId = family_save.data.ownerId;
         Members = family_save.data.members;
         IsSynced = family_save.needSync;
+    }
+
+    public int NumberOfAnswersInFamily()
+    {
+        List<int> membersIds = Members.Select(member => member.Id).ToList();
+        return QuestionUtils.Answers.Values.Count(answer => membersIds.Contains(answer.UserId));
     }
 }
