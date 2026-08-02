@@ -8,7 +8,7 @@ using UnityEngine.UI;
 public class FamilyScreenController : BasicScreenController
 {
     [ SerializeField ] private Button createFamilyButton;
-    //[ SerializeField ] private TextInputPopUp createFamilyPopUp;
+    [ SerializeField ] private TextInputPopUp createFamilyPopUp;
     [ Header( "Familles" ) ]
     [ SerializeField ] private FamilyRef familyRefPrefab;
     [ SerializeField ] private RectTransform familiesContainer;
@@ -30,14 +30,12 @@ public class FamilyScreenController : BasicScreenController
 
     private void RefreshPageIfNeeded()
     {
+        createFamilyPopUp.Hide();
         if( familiesLastShown == FamilyUtils.Families ) return;
 
         familiesLastShown = FamilyUtils.Families;
         CleanContainers();
         CreateFamiliesContainers();
-        //createFamilyPopUp.Hide();
-        
-        LayoutRebuilder.ForceRebuildLayoutImmediate(familiesContainer);
     }
 
     private void CleanContainers()
@@ -53,6 +51,7 @@ public class FamilyScreenController : BasicScreenController
         base.OnShow();
 
         RefreshPageIfNeeded();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(familiesContainer);
     }
 
     private void CreateFamiliesContainers()
@@ -62,6 +61,8 @@ public class FamilyScreenController : BasicScreenController
             FamilyRef familyRef = Instantiate( familyRefPrefab, familiesContainer );
             familyRef.SetFamily( family );
         }
+        
+        LayoutRebuilder.ForceRebuildLayoutImmediate(familiesContainer);
     }
 
     protected override void ToggleListeners( bool toggle )
@@ -81,38 +82,37 @@ public class FamilyScreenController : BasicScreenController
     private void OnCreateFamilyButtonClicked()
     {
         ToggleListeners( false );
-        // createFamilyPopUp.Init( titleLabel, placeholderLabel, confirmButtonLabel, cancelButtonLabel );
-        // createFamilyPopUp.Show();
-        // createFamilyPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, true );
-        // createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, true );
+        createFamilyPopUp.Show();
+        createFamilyPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, true );
+        createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, true );
     }
 
     private void OnPopUpCloseButtonClicked()
     {
-        // createFamilyPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, false );
-        // createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, false );
-        // createFamilyPopUp.Hide();
+        createFamilyPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, false );
+        createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, false );
+        createFamilyPopUp.Hide();
         ToggleListeners( true );
         RefreshPageIfNeeded();
     }
 
     private async void OnPopUpConfirmButtonClicked( string familyName )
     {
-        // createFamilyPopUp.ToggleListeners( false );
-        // createFamilyPopUp.ToggleConfirmButton( false );
-        //
-        // try
-        // {
-        //     await ApiUtils.CreateFamily( familyName );
-        //     await FamilyUtils.FetchPlayersFamilies();
-        //     OnPopUpCloseButtonClicked();
-        //     Debug.Log( $"Family '{familyName}' created successfully." );
-        // }
-        // catch( Exception ex )
-        // {
-        //     Debug.LogError( $"Failed to create family: {ex.Message}" );
-        //     createFamilyPopUp.ToggleListeners( true );
-        //     createFamilyPopUp.ToggleConfirmButton( true );
-        // }
+        createFamilyPopUp.ToggleListeners( false );
+        createFamilyPopUp.ToggleConfirmButton( false );
+        
+        try
+        {
+            await ApiUtils.CreateFamily( familyName );
+            await FamilyUtils.FetchPlayersFamilies();
+            OnPopUpCloseButtonClicked();
+            Debug.Log( $"Family '{familyName}' created successfully." );
+        }
+        catch( Exception ex )
+        {
+            Debug.LogError( $"Failed to create family: {ex.Message}" );
+            createFamilyPopUp.ToggleListeners( true );
+            createFamilyPopUp.ToggleConfirmButton( true );
+        }
     }
 }
