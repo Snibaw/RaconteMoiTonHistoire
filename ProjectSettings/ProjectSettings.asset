@@ -164,8 +164,8 @@ PlayerSettings:
   targetPixelDensity: 30
   resolutionScalingMode: 0
   resetResolutionOnWindowResize: 0
-  androidSupportedAspectRatio: 1
-  androidMaxAspectRatio: 2.4
+  androidSupportedAspectRatio: 2
+  androidMaxAspectRatio: 2
   androidMinAspectRatio: 1
   applicationIdentifier:
     Android: com.Snibaw.RaconteMoiTonHistoire
