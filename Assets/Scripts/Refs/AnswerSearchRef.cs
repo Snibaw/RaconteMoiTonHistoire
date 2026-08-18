@@ -21,14 +21,13 @@ public class AnswerSearchRef : QuestionButton
     
     private void OnEnable()
     {
-        if( currentAnswer != null )
-        {
-            UpdateUI();
-        }
+        UpdateUI();
     }
 
     private void UpdateUI()
     {
+        if( currentAnswer == null ) return;
+        
         answerText.text = currentAnswer.FullText;
         
         dateText.text = Utils.FormatDateToReadableString(currentAnswer.LastUpdated);
@@ -56,6 +55,7 @@ public class AnswerSearchRef : QuestionButton
             SetRandomUserDetails();
         }
         
+        UpdateUI();
     }
 
     private void SetRandomUserDetails()
