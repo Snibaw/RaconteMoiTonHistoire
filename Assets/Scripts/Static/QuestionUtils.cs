@@ -265,6 +265,18 @@ public static class QuestionUtils
         return latestAnswers;
     }
     
+    public static List<Answer> GetLatestAnswersInFamily( Family family, int maxSearchResults )
+    {
+        if( family?.Members == null || family.Members.Count == 0 ) return new List<Answer>();
+        
+        List<int> memberIds = family.Members.Select(member => member.Id).ToList();
+        List<Answer> latestAnswers = Answers.Values.Where( answer => memberIds.Contains( answer.UserId ) )
+            .OrderByDescending( answer => answer.LastUpdated )
+            .Take( maxSearchResults )
+            .ToList();
+        return latestAnswers;
+    }
+    
     public static List<Answer> SearchAnswers(string query, int max_results)
     {
         List<Answer> results = new List<Answer>();
@@ -279,5 +291,13 @@ public static class QuestionUtils
             }
         }
         return results;
+    }
+    
+    public static int GetTotalNumberOfAnswersInFamily( Family family )
+    {
+        if( family?.Members == null || family.Members.Count == 0 ) return 0;
+        
+        List<int> memberIds = family.Members.Select(member => member.Id).ToList();
+        return Answers.Values.Count( answer => memberIds.Contains( answer.UserId ) );
     }
 }
