@@ -1,30 +1,22 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class ProfileScreenController : BasicScreenController
 {
-    [ SerializeField ] private Image userIcon;
-    [ SerializeField ] private TMP_Text userNameText;
-    [ SerializeField ] private TMP_Text userMailText;
-    [ SerializeField ] private TMP_Text userIdText;
-    [ Header( "Notification" ) ]
-    [ SerializeField ] private Button notificationButton;
-    [ SerializeField ] private Image notificationImage;
-    [ SerializeField ] private Sprite notificationOnSprite;
-    [ SerializeField ] private Sprite notificationOffSprite;
-    [ SerializeField ] private GameObject notificationOnPill;
-    [ SerializeField ] private GameObject notificationOffPill;
-    [Header("Other buttons")]
-    [ SerializeField ] private Button supportButton;
-    [ SerializeField ] private Button conditionButton;
-    [ SerializeField ] private Button disconnectButton;
-    [ Header( "PopUp" ) ]
-    [ SerializeField ] private ConfirmationPopUp confirmationPopUp;
-    [ SerializeField ] private string titleLabel;
-    [ SerializeField ] private string confirmButtonLabel;
-    [ SerializeField ] private string cancelButtonLabel;
+    [ SerializeField ] private Image avatarImage;
+    [ SerializeField ] private TMP_Text avatarText;
+    [ SerializeField ] private TMP_Text nameText;
+    [ SerializeField ] private TMP_Text idText;
+    [ Header( "Stats" ) ]
+    [ SerializeField ] private TMP_Text numberOfPagesWritten;
+    [ SerializeField ] private TMP_Text numberOfFamilies;
+    [ SerializeField ] private TMP_Text numberOfDaysSinceCreation;
+    [ Header( "Souvenirs" ) ]
+    [ SerializeField ] private AnswerSearchRef answerRefPrefab;
+    [ SerializeField ] private Transform souvenirsContainer;
 
     public static ProfileScreenController Instance { get; private set; }
 
@@ -32,90 +24,133 @@ public class ProfileScreenController : BasicScreenController
     {
         base.Init();
         Instance = this;
+    }
+    
+    protected override void OnShow()
+    {
+        base.OnShow();
 
         RefreshPage();
     }
 
     private void RefreshPage()
     {
-        userNameText.text = UserUtils.Player.GetPlayerFullName();
-        userMailText.text = UserUtils.Player.Email;
-        userIdText.text = "Id : " + UserUtils.Player.Id;
-        //TODO show Icon
-        RefreshNotificationDisplay();
+        avatarText.text = "U";
+        nameText.text = "Utilisateur (Vous)";
+        idText.text = $"Id : {UserUtils.Player.Id}";
+        
+        numberOfPagesWritten.text = QuestionUtils.GetTotalPlayerAnswers().ToString();
+        numberOfFamilies.text = FamilyUtils.Families.Count.ToString();
+        numberOfDaysSinceCreation.text = "999";
+        
+        CleanContainers();
+        CreateSouvenirsContainers();
+        
+        // userNameText.text = UserUtils.Player.GetPlayerFullName();
+        // userMailText.text = UserUtils.Player.Email;
+        // userIdText.text = "Id : " + UserUtils.Player.Id;
+        // //TODO show Icon
+        // RefreshNotificationDisplay();
     }
-
-    private void RefreshNotificationDisplay()
-    {
-        bool notificationsEnabled = NotificationUtils.AreNotificationsEnabled();
-        notificationImage.sprite = notificationsEnabled ? notificationOnSprite : notificationOffSprite;
-        notificationOnPill.SetActive( notificationsEnabled );
-        notificationOffPill.SetActive( !notificationsEnabled );
-    }
-
+    
     protected override void ToggleListeners( bool toggle )
     {
         base.ToggleListeners( toggle );
-
-        notificationButton.onClick.SetListener( OnNotificationButtonClicked, toggle );
-        disconnectButton.onClick.SetListener( OnDisconnectButtonClicked, toggle );
-        supportButton.onClick.SetListener( OnSupportButtonClicked, toggle );
-        conditionButton.onClick.SetListener( OnConditionButtonClicked, toggle );
+        QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
+        // notificationButton.onClick.SetListener( OnNotificationButtonClicked, toggle );
+        // disconnectButton.onClick.SetListener( OnDisconnectButtonClicked, toggle );
+        // supportButton.onClick.SetListener( OnSupportButtonClicked, toggle );
+        // conditionButton.onClick.SetListener( OnConditionButtonClicked, toggle );
     }
 
-    private void OnNotificationButtonClicked()
+    private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
     {
-        NotificationUtils.ToggleNotifications();
-        RefreshNotificationDisplay();
+        NavigationUtils.CurrentQuestion = question;
+        NavigationUtils.CurrentCategory = question.Category;
+        NavigationUtils.SetNavigationType( navigation_type );
+        Show( QuestionScreenController.Instance );
     }
-
-    private void OnConditionButtonClicked()
+    
+    private void CleanContainers()
     {
-        //TODO : Add real link
-        Application.OpenURL( "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ" );
-    }
-
-    private void OnSupportButtonClicked()
-    {
-        string email = "snibaw@gmail.com";
-        string subject = Uri.EscapeDataString( "[SUPPORT RMTH] : Sujet de la demande" );
-        string mailto = $"mailto:{email}?subject={subject}";
-        Application.OpenURL( mailto );
-    }
-
-    private void OnDisconnectButtonClicked()
-    {
-        ToggleListeners( false );
-        confirmationPopUp.Init( titleLabel, confirmButtonLabel, cancelButtonLabel );
-        confirmationPopUp.Show();
-        confirmationPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, true );
-        confirmationPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, true );
-    }
-
-    private void OnPopUpCloseButtonClicked()
-    {
-        confirmationPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, false );
-        confirmationPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, false );
-        confirmationPopUp.Hide();
-        ToggleListeners( true );
-    }
-
-    private async void OnPopUpConfirmButtonClicked()
-    {
-        confirmationPopUp.ToggleListeners( false );
-        confirmationPopUp.ToggleConfirmButton( false );
-
-        try
+        foreach( Transform child in souvenirsContainer )
         {
-            // TODO : deconnecter l'utilisateur
-            OnPopUpCloseButtonClicked();
-            Debug.Log( "User disconnected !" );
-        }
-        catch( Exception ex )
-        {
-            Debug.LogError( "Error while disconnecting user : " + ex.Message );
-            confirmationPopUp.ToggleListeners( true );
-            confirmationPopUp.ToggleConfirmButton( true );
+            Destroy(child.gameObject);
         }
     }
+
+    private void CreateSouvenirsContainers()
+    {
+        List<Answer> answers = QuestionUtils.GetLatestAnswersWithUserId( UserUtils.Player.Id, 20 );
+        
+        foreach( Answer answer in answers )
+        {
+            AnswerSearchRef answerRef = Instantiate( answerRefPrefab, souvenirsContainer );
+            answerRef.SetAnswer( answer );
+        }
+    }
+
+    // private void RefreshNotificationDisplay()
+    // {
+    //     bool notificationsEnabled = NotificationUtils.AreNotificationsEnabled();
+    //     notificationImage.sprite = notificationsEnabled ? notificationOnSprite : notificationOffSprite;
+    //     notificationOnPill.SetActive( notificationsEnabled );
+    //     notificationOffPill.SetActive( !notificationsEnabled );
+    // }
+
+    // private void OnNotificationButtonClicked()
+    // {
+    //     NotificationUtils.ToggleNotifications();
+    //     RefreshNotificationDisplay();
+    // }
+    //
+    // private void OnConditionButtonClicked()
+    // {
+    //     //TODO : Add real link
+    //     Application.OpenURL( "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ" );
+    // }
+    //
+    // private void OnSupportButtonClicked()
+    // {
+    //     string email = "snibaw@gmail.com";
+    //     string subject = Uri.EscapeDataString( "[SUPPORT RMTH] : Sujet de la demande" );
+    //     string mailto = $"mailto:{email}?subject={subject}";
+    //     Application.OpenURL( mailto );
+    // }
+    //
+    // private void OnDisconnectButtonClicked()
+    // {
+    //     ToggleListeners( false );
+    //     confirmationPopUp.Init( titleLabel, confirmButtonLabel, cancelButtonLabel );
+    //     confirmationPopUp.Show();
+    //     confirmationPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, true );
+    //     confirmationPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, true );
+    // }
+    //
+    // private void OnPopUpCloseButtonClicked()
+    // {
+    //     confirmationPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, false );
+    //     confirmationPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, false );
+    //     confirmationPopUp.Hide();
+    //     ToggleListeners( true );
+    // }
+    //
+    // private async void OnPopUpConfirmButtonClicked()
+    // {
+    //     confirmationPopUp.ToggleListeners( false );
+    //     confirmationPopUp.ToggleConfirmButton( false );
+    //
+    //     try
+    //     {
+    //         // TODO : deconnecter l'utilisateur
+    //         OnPopUpCloseButtonClicked();
+    //         Debug.Log( "User disconnected !" );
+    //     }
+    //     catch( Exception ex )
+    //     {
+    //         Debug.LogError( "Error while disconnecting user : " + ex.Message );
+    //         confirmationPopUp.ToggleListeners( true );
+    //         confirmationPopUp.ToggleConfirmButton( true );
+    //     }
+    // }
 }

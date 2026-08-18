@@ -125,6 +125,15 @@ public class FamilyDetailScreenController : BasicScreenController
         returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
         souvenirMenuButton.onClick.SetListener( OnSouvenirMenuButtonClicked, toggle );
         memberMenuButton.onClick.SetListener( OnMemberMenuButtonClicked, toggle );
+        QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
+    }
+    
+    private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
+    {
+        NavigationUtils.CurrentQuestion = question;
+        NavigationUtils.CurrentCategory = question.Category;
+        NavigationUtils.SetNavigationType( navigation_type );
+        Show( QuestionScreenController.Instance );
     }
 
     private void OnMemberMenuButtonClicked()

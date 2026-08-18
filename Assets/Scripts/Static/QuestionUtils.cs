@@ -265,6 +265,15 @@ public static class QuestionUtils
         return latestAnswers;
     }
     
+    public static List<Answer> GetLatestAnswersWithUserId( int userId, int maxSearchResults )
+    {
+        List<Answer> latestAnswers = Answers.Values.Where( answer => answer.UserId == userId )
+            .OrderByDescending( answer => answer.LastUpdated )
+            .Take( maxSearchResults )
+            .ToList();
+        return latestAnswers;
+    }
+    
     public static List<Answer> GetLatestAnswersInFamily( Family family, int maxSearchResults )
     {
         if( family?.Members == null || family.Members.Count == 0 ) return new List<Answer>();
