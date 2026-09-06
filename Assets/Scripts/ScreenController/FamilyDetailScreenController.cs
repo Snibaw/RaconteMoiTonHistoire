@@ -23,11 +23,11 @@ public class FamilyDetailScreenController : BasicScreenController
     [ Header( "Souvenirs" ) ]
     [SerializeField] private GameObject[] activeWhenSouvenirMenuActive;
     [ SerializeField ] private AnswerSearchRef answerRefPrefab;
-    [ SerializeField ] private Transform souvenirsContainer;
+    [ SerializeField ] private RectTransform souvenirsContainer;
     [ Header( "Members" ) ]
     [SerializeField] private GameObject[] activeWhenMemberMenuActive;
     [ SerializeField ] private MemberRef memberRefPrefab;
-    [ SerializeField ] private Transform membersContainer;
+    [ SerializeField ] private RectTransform membersContainer;
     
     private Family familyLastShown = new Family();
     private bool isOwner;
@@ -104,6 +104,8 @@ public class FamilyDetailScreenController : BasicScreenController
             AnswerSearchRef answerRef = Instantiate( answerRefPrefab, souvenirsContainer );
             answerRef.SetAnswer( answer );
         }
+        
+        LayoutRebuilder.ForceRebuildLayoutImmediate( souvenirsContainer);
     }
     
     private void CreateMembersContainers()
@@ -111,8 +113,10 @@ public class FamilyDetailScreenController : BasicScreenController
         foreach( Member member in FamilyUtils.CurrentFamily.Members )
         {
             MemberRef memberRef = Instantiate( memberRefPrefab, membersContainer );
-            memberRef.SetMember( member, isOwner, UserUtils.Player.Id == member.Id );
+            memberRef.SetMember( member, isOwner, UserUtils.Player.Id == member.id );
         }
+        
+        LayoutRebuilder.ForceRebuildLayoutImmediate( membersContainer);
     }
 
     protected override void ToggleListeners( bool toggle )

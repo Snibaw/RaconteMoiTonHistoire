@@ -41,7 +41,7 @@ public class FamilyRef : MonoBehaviour
         }
         else
         {
-            familyMembersListText.text =  string.Join(", ", family.Members.ConvertAll(member => member.Firstname));
+            familyMembersListText.text =  string.Join(", ", family.Members.ConvertAll(member => member.firstname));
             familyNumberOfPagesText.text = $"{family.NumberOfAnswersInFamily()} pages écrites";
         }
     }

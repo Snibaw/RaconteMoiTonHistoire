@@ -96,14 +96,14 @@ public class FamilyScreenController : BasicScreenController
         RefreshPageIfNeeded();
     }
 
-    private async void OnPopUpConfirmButtonClicked( string familyName )
+    private async void OnPopUpConfirmButtonClicked( List<string> familyName )
     {
         createFamilyPopUp.ToggleListeners( false );
         createFamilyPopUp.ToggleConfirmButton( false );
         
         try
         {
-            await ApiUtils.CreateFamily( familyName );
+            await ApiUtils.CreateFamily( familyName[0] );
             await FamilyUtils.FetchPlayersFamilies();
             OnPopUpCloseButtonClicked();
             Debug.Log( $"Family '{familyName}' created successfully." );

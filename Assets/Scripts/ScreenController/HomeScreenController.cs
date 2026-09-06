@@ -29,7 +29,7 @@ public class HomeScreenController : BasicScreenController
         base.Init();
         Instance = this;
         
-        welcomeText.text = string.Format( welcomeTextPattern, UserUtils.Player.GetPlayerFullName() );
+        welcomeText.text = string.Format( welcomeTextPattern, UserUtils.Player.GetFullName() );
         totalFamilyAnswersText.text = QuestionUtils.Answers.Count.ToString();
 
         dailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );

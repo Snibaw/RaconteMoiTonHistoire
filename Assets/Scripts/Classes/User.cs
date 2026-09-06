@@ -44,7 +44,7 @@ public class User
         };
     }
 
-    public string GetPlayerFullName()
+    public string GetFullName()
     {
         return $"{FirstName} {LastName}";
     }

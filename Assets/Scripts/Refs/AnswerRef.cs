@@ -45,11 +45,10 @@ public class AnswerRef : MonoBehaviour
 
     private void UpdateUI()
     {
-        User randomUser = UserUtils.GetRandomUserInfo();
-        avatarText.text = randomUser.FirstName.Length > 0 ? randomUser.FirstName[ 0 ].ToString().ToUpper() : "X";
-        avatarImage.sprite = randomUser.Avatar;
+        User user = UserUtils.GetUserLocalInfo( currentAnswer.UserId );
+        UserUtils.SetUserText(user.GetFullName(), nameText, avatarText);
+        avatarImage.sprite = user.Avatar;
         dateText.text = Utils.FormatDateToReadableString(currentAnswer.LastUpdated);
-        nameText.text = randomUser.GetPlayerFullName();
         answerText.text = currentAnswer.FullText;
         pageNumberText.text = $"§.{QuestionUtils.GetIndexOfAnswer(currentAnswer) + 1}";
     }

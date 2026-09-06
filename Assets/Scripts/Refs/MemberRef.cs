@@ -29,11 +29,11 @@ public class MemberRef : MonoBehaviour
     public void SetMember( Member member, bool isPlayerOwner, bool isPlayerCurrentMember )
     {
         currentMember = member;
-        User randomUser = UserUtils.GetRandomUserInfo();
-        avatarText.text = randomUser.FirstName.Length > 0 ? randomUser.FirstName[0].ToString().ToUpper() : "X";
-        avatarImage.sprite = randomUser.Avatar;
-        nameText.text = randomUser.GetPlayerFullName();
-        // memberName.text = member.Firstname + " " + member.Lastname;
+        
+        User user = UserUtils.GetUserLocalInfo( member.id );
+        UserUtils.SetUserText(user.GetFullName(), nameText, avatarText);
+        avatarImage.sprite = user.Avatar;
+        
         roleText.text = isPlayerOwner ? "Chef de famille" : "Membre";
         if(isPlayerCurrentMember) nameText.text += " (Vous)";
     }

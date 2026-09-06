@@ -81,15 +81,30 @@ public static class ApiUtils
         Debug.LogError("Erreur API : " + request.error);
         return null;
     }
-
+    
     public async static Task<List<AnswerDto>> GetAllAnswers()
     {
         const string url = BASE_URL + "answers";
 
-        using UnityWebRequest request = UnityWebRequest.Get(url);
+        UserIdRequestBody body = new UserIdRequestBody()
+        {
+            userId = UserUtils.Player.Id
+        };
+
+        string json = JsonUtility.ToJson(body);
+
+        using UnityWebRequest request = new UnityWebRequest(url, "POST");
+
+        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
+
+        request.uploadHandler = new UploadHandlerRaw(raw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+
         request.SetRequestHeader("Accept", "application/json");
+        request.SetRequestHeader("Content-Type", "application/json");
 
         UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+
         while (!operation.isDone)
             await Task.Yield();
 
@@ -97,14 +112,11 @@ public static class ApiUtils
         {
             try
             {
-                string json = request.downloadHandler.text;
-                AnswerDto[] answers = JsonUtils.FromJson<AnswerDto>(json);
-
-                foreach( AnswerDto answer in answers )
-                {
-                    Debug.Log( $"Answer ID: {answer.id}, Question ID: {answer.questionId}, User ID: {answer.userId}, Text: {answer.allText}" );
-                }
+                string responseJson = request.downloadHandler.text;
+                AnswerDto[] answers = JsonUtils.FromJson<AnswerDto>(responseJson);
                 
+                Debug.Log($"Fetch {answers.Length} answers from families"  );
+
                 return new List<AnswerDto>(answers);
             }
             catch (Exception e)
@@ -113,6 +125,7 @@ public static class ApiUtils
                 return null;
             }
         }
+
         Debug.LogError("Erreur API : " + request.error);
         return null;
     }
@@ -506,6 +519,54 @@ public static class ApiUtils
         }
 
         Debug.LogError("Erreur API GetUserInfo : " + request.error);
+        return null;
+    }
+    
+    public async static Task<UserDto> RenamePlayer(string firstname, string lastname)
+    {
+        const string url = BASE_URL + "user/update";
+
+        UserIdAndFullNameRequestBody body = new UserIdAndFullNameRequestBody
+        {
+            userId = UserUtils.Player.Id,
+            firstname = firstname,
+            lastname = lastname
+        };
+
+        string json = JsonUtility.ToJson(body);
+
+        using UnityWebRequest request = new UnityWebRequest(url, "POST");
+        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
+
+        request.uploadHandler = new UploadHandlerRaw(raw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+
+        request.SetRequestHeader("Accept", "application/json");
+        request.SetRequestHeader("Content-Type", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            try
+            {
+                string responseJson = request.downloadHandler.text;
+                UserDto updatedUser = JsonUtility.FromJson<UserDto>(responseJson);
+
+                Debug.Log($"Nom mis à jour avec succès : {updatedUser.firstname} {updatedUser.lastname}");
+                return updatedUser;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Erreur parsing JSON : " + e.Message);
+                return null;
+            }
+        }
+
+        Debug.LogError("Erreur API : " + request.error);
         return null;
     }
 }

@@ -5,8 +5,9 @@ using UnityEngine;
 public static class FamilyUtils
 {
    private static List<Family> families = new List<Family>();
-   private static List<FamilyDto> familiesFetched = new List<FamilyDto>();
+
    public static List<Family> Families => families;
+   
    public static Family CurrentFamily { get; set; }
    
 
@@ -25,6 +26,8 @@ public static class FamilyUtils
       
       if(CurrentFamily != null) CurrentFamily = families.Find(f => f.Id == CurrentFamily.Id);
       Debug.Log($"Fetched {families.Count} families with details.");
+
+      UserUtils.RefreshUserKnow();
    }
    
    public static int GetFamilyIndex(Family family)

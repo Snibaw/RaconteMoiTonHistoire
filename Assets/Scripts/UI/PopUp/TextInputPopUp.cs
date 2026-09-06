@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -6,28 +8,32 @@ using UnityEngine.UI;
 public class TextInputPopUp : PopUp
 {
     [ HideInInspector ]
-    public UnityEvent<string> onConfirmButtonClicked = new UnityEvent<string>();
+    public UnityEvent<List<string>> onConfirmButtonClicked = new UnityEvent<List<string>>();
 
     [ SerializeField ] private Button confirmButton;
-    [ SerializeField ] private TMP_InputField inputField;
-    [ SerializeField ] private TMP_Text titleText;
-    [ SerializeField ] private TMP_Text placeholderText;
-    [ SerializeField ] private TMP_Text confirmButtonText;
-    [ SerializeField ] private TMP_Text cancelButtonText;
-
-    public void Init( string title, string placeholder, string confirmButtonLabel, string cancelButtonLabel )
-    {
-        titleText.text = title;
-        placeholderText.text = placeholder;
-        confirmButtonText.text = confirmButtonLabel;
-        cancelButtonText.text = cancelButtonLabel;
-    }
+    [ SerializeField ] private TMP_InputField[] inputFields;
 
     public override void ToggleListeners( bool toggle )
     {
         base.ToggleListeners( toggle );
 
         confirmButton.onClick.SetListener( OnConfirmButtonClicked, toggle );
+        
+        if( toggle )
+        {
+            foreach( TMP_InputField inputField in inputFields )
+            {
+                inputField.onValueChanged.AddListener( ToggleConfirmButtonIfAllInput );
+            }
+        }
+        else
+        {
+            foreach( TMP_InputField inputField in inputFields )
+            {
+                inputField.onValueChanged.RemoveListener( ToggleConfirmButtonIfAllInput );
+            }
+        }
+
     }
 
     public void ToggleConfirmButton( bool toggle )
@@ -39,12 +45,20 @@ public class TextInputPopUp : PopUp
     {
         base.Show();
 
-        inputField.text = "";
+        foreach( TMP_InputField inputField in inputFields )
+        {
+            inputField.text = "";
+        }
         ToggleConfirmButton( true );
     }
 
     private void OnConfirmButtonClicked()
     {
-        onConfirmButtonClicked.Invoke( inputField.text );
+        onConfirmButtonClicked.Invoke( new List<string>( inputFields.Select( inputField => inputField.text ) ) );
+    }
+    
+    private void ToggleConfirmButtonIfAllInput(string value)
+    {
+        ToggleConfirmButton( !inputFields.Any( inputField => string.IsNullOrEmpty( inputField.text ) ) );
     }
 }

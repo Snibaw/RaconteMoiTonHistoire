@@ -42,33 +42,14 @@ public class AnswerSearchRef : QuestionButton
         backgroundBorderImage.color = answer.Question.Category.IconBackgroundColor;
         answeredImage.color = answer.Question.Category.IconBackgroundColor;
 
-        bool answeredByPlayer = answer.UserId == UserUtils.Player.Id;
+        bool answeredByPlayer = currentQuestion.IsAnsweredByPlayer();
         answeredImage.gameObject.SetActive(answeredByPlayer);
         unansweredImage.gameObject.SetActive(!answeredByPlayer);
 
-        if (answeredByPlayer)
-        {
-            SetDefaultUserDetails();
-        }
-        else
-        {
-            SetRandomUserDetails();
-        }
+        User user = UserUtils.GetUserLocalInfo( answer.UserId );
+        UserUtils.SetUserText(user.GetFullName(), nameText, avatarText);
+        avatarImage.sprite = user.Avatar;
         
         UpdateUI();
-    }
-
-    private void SetRandomUserDetails()
-    {
-        User randomUser = UserUtils.GetRandomUserInfo();
-        avatarText.text = randomUser.FirstName.Length > 0 ? randomUser.FirstName[0].ToString().ToUpper() : "X";
-        avatarImage.sprite = randomUser.Avatar;
-        nameText.text = randomUser.GetPlayerFullName();
-    }
-
-    private void SetDefaultUserDetails()
-    {
-        avatarText.text = "U";
-        nameText.text = "Utilisateur (Vous)";
     }
 }

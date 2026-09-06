@@ -278,7 +278,7 @@ public static class QuestionUtils
     {
         if( family?.Members == null || family.Members.Count == 0 ) return new List<Answer>();
         
-        List<int> memberIds = family.Members.Select(member => member.Id).ToList();
+        List<int> memberIds = family.Members.Select(member => member.id).ToList();
         List<Answer> latestAnswers = Answers.Values.Where( answer => memberIds.Contains( answer.UserId ) )
             .OrderByDescending( answer => answer.LastUpdated )
             .Take( maxSearchResults )
@@ -306,7 +306,7 @@ public static class QuestionUtils
     {
         if( family?.Members == null || family.Members.Count == 0 ) return 0;
         
-        List<int> memberIds = family.Members.Select(member => member.Id).ToList();
+        List<int> memberIds = family.Members.Select(member => member.id).ToList();
         return Answers.Values.Count( answer => memberIds.Contains( answer.UserId ) );
     }
 }

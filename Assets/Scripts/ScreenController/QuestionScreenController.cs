@@ -55,8 +55,7 @@ public class QuestionScreenController : BasicScreenController
         
         questionText.text = NavigationUtils.CurrentQuestion.FullTitle;
 
-        avatarText.text = "U";
-        nameText.text = "Utilisateur (Vous)";
+        UserUtils.SetPlayerText( nameText, avatarText );
         
         playerAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion );
         if(playerAnswer == null)
@@ -128,7 +127,7 @@ public class QuestionScreenController : BasicScreenController
             {
                 Id = -int.Parse( DateTime.Now.ToString( "HHmmssfff" ) ),
                 UserId = UserUtils.Player.Id,
-                UserName = UserUtils.Player.GetPlayerFullName(),
+                UserName = UserUtils.Player.GetFullName(),
                 Question = NavigationUtils.CurrentQuestion,
                 QuestionId = NavigationUtils.CurrentQuestion.Id,
             };

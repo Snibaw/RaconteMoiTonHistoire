@@ -36,7 +36,7 @@ public class Family
 
     public int NumberOfAnswersInFamily()
     {
-        List<int> membersIds = Members.Select(member => member.Id).ToList();
+        List<int> membersIds = Members.Select(member => member.id).ToList();
         return QuestionUtils.Answers.Values.Count(answer => membersIds.Contains(answer.UserId));
     }
 }

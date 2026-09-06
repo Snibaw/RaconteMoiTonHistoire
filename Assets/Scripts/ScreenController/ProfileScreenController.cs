@@ -8,6 +8,7 @@ public class ProfileScreenController : BasicScreenController
 {
     [ SerializeField ] private Image avatarImage;
     [ SerializeField ] private TMP_Text avatarText;
+    [ SerializeField ] private RectTransform nameParent;
     [ SerializeField ] private TMP_Text nameText;
     [ SerializeField ] private TMP_Text idText;
     [ Header( "Stats" ) ]
@@ -16,9 +17,13 @@ public class ProfileScreenController : BasicScreenController
     [ SerializeField ] private TMP_Text numberOfDaysSinceCreation;
     [ Header( "Souvenirs" ) ]
     [ SerializeField ] private AnswerSearchRef answerRefPrefab;
-    [ SerializeField ] private Transform souvenirsContainer;
+    [ SerializeField ] private RectTransform souvenirsContainer;
+    [ Header( "Rename PopUp" ) ]
+    [ SerializeField ] private Button renameButton;
+    [ SerializeField ] private TextInputPopUp renamePopUp;
 
     public static ProfileScreenController Instance { get; private set; }
+    private string nameLastShown;
 
     public override void Init()
     {
@@ -30,13 +35,15 @@ public class ProfileScreenController : BasicScreenController
     {
         base.OnShow();
 
-        RefreshPage();
+        RefreshPageIfNeeded();
     }
 
-    private void RefreshPage()
+    private void RefreshPageIfNeeded()
     {
-        avatarText.text = "U";
-        nameText.text = "Utilisateur (Vous)";
+        renamePopUp.Hide();
+
+        UserUtils.SetPlayerText( nameText, avatarText );
+        
         idText.text = $"Id : {UserUtils.Player.Id}";
         
         numberOfPagesWritten.text = QuestionUtils.GetTotalPlayerAnswers().ToString();
@@ -46,9 +53,8 @@ public class ProfileScreenController : BasicScreenController
         CleanContainers();
         CreateSouvenirsContainers();
         
-        // userNameText.text = UserUtils.Player.GetPlayerFullName();
-        // userMailText.text = UserUtils.Player.Email;
-        // userIdText.text = "Id : " + UserUtils.Player.Id;
+        LayoutRebuilder.ForceRebuildLayoutImmediate( nameParent);
+        
         // //TODO show Icon
         // RefreshNotificationDisplay();
     }
@@ -57,6 +63,7 @@ public class ProfileScreenController : BasicScreenController
     {
         base.ToggleListeners( toggle );
         QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
+        renameButton.onClick.SetListener( OnRenameButtonClicked, toggle );
         // notificationButton.onClick.SetListener( OnNotificationButtonClicked, toggle );
         // disconnectButton.onClick.SetListener( OnDisconnectButtonClicked, toggle );
         // supportButton.onClick.SetListener( OnSupportButtonClicked, toggle );
@@ -87,6 +94,45 @@ public class ProfileScreenController : BasicScreenController
         {
             AnswerSearchRef answerRef = Instantiate( answerRefPrefab, souvenirsContainer );
             answerRef.SetAnswer( answer );
+        }
+        
+        LayoutRebuilder.ForceRebuildLayoutImmediate(souvenirsContainer);
+    }
+    
+    private void OnRenameButtonClicked()
+    {
+        ToggleListeners( false );
+        renamePopUp.Show();
+        renamePopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, true );
+        renamePopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, true );
+    }
+    
+    private void OnPopUpCloseButtonClicked()
+    {
+        renamePopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, false );
+        renamePopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, false );
+        renamePopUp.Hide();
+        ToggleListeners( true );
+        RefreshPageIfNeeded();
+    }
+    
+    private async void OnPopUpConfirmButtonClicked( List<string> newName )
+    {
+        renamePopUp.ToggleListeners( false );
+        renamePopUp.ToggleConfirmButton(false);
+        
+        try
+        {
+            UserDto newPlayer = await ApiUtils.RenamePlayer( newName[0], newName[1] );
+            await UserUtils.FetchPlayer();
+            OnPopUpCloseButtonClicked();
+            Debug.Log( $"Player renamed to {newPlayer.firstname} {newPlayer.lastname}" );
+        }
+        catch( Exception ex )
+        {
+            Debug.LogError( $"Failed to rename player: {ex.Message}" );
+            renamePopUp.ToggleListeners( true );
+            renamePopUp.ToggleConfirmButton( true );
         }
     }
 
