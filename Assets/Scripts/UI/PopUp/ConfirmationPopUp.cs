@@ -13,11 +13,11 @@ public class ConfirmationPopUp : PopUp
     [ SerializeField ] private TMP_Text confirmButtonText;
     [ SerializeField ] private TMP_Text cancelButtonText;
 
-    public void Init( string title, string confirmButtonLabel, string cancelButtonLabel )
+    public void Init( string title = null, string confirmButtonLabel = null, string cancelButtonLabel = null)
     {
-        titleText.text = title;
-        confirmButtonText.text = confirmButtonLabel;
-        cancelButtonText.text = cancelButtonLabel;
+        if(title != null) titleText.text = title;
+        if(confirmButtonLabel != null) confirmButtonText.text = confirmButtonLabel;
+        if(cancelButtonLabel != null) cancelButtonText.text = cancelButtonLabel;
     }
 
     public override void ToggleListeners( bool toggle )

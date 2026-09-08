@@ -26,7 +26,7 @@ public class MemberRef : MonoBehaviour
         removeMemberRefClickedEvent.Invoke( currentMember );
     }
 
-    public void SetMember( Member member, bool isPlayerOwner, bool isPlayerCurrentMember )
+    public void SetMember( Member member, bool isUserOwner, bool isUserCurrentPlayer )
     {
         currentMember = member;
         
@@ -34,7 +34,8 @@ public class MemberRef : MonoBehaviour
         UserUtils.SetUserText(user.GetFullName(), nameText, avatarText);
         avatarImage.sprite = user.Avatar;
         
-        roleText.text = isPlayerOwner ? "Chef de famille" : "Membre";
-        if(isPlayerCurrentMember) nameText.text += " (Vous)";
+        roleText.text = isUserOwner ? "Chef de famille" : "Membre";
+        if(isUserCurrentPlayer) nameText.text += " (Vous)";
+        //removeMemberButton.gameObject.SetActive(!isUserCurrentPlayer &&& isUserOwner);
     }
 }

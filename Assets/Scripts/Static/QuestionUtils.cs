@@ -181,12 +181,17 @@ public static class QuestionUtils
         
         // For now get the last question in the list
         if( questions.Count == 0 ) return null;
-        Question lastQuestion = null;
+        Question dailyQuestion = null;
+        //Find a question not answered by player
         foreach( Question question in questions.Values )
         {
-            lastQuestion = question;
+            if( !question.IsAnsweredByPlayer() )
+            {
+                dailyQuestion = question;
+                break;
+            }
         }
-        return lastQuestion;
+        return dailyQuestion;
     }
 
     public static float GetPercentageOfAnswersInCategory( Category category )
