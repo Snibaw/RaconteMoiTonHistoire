@@ -11,7 +11,7 @@ public static class FamilyUtils
    public static Family CurrentFamily { get; set; }
    
 
-   public async static Task FetchPlayersFamilies()
+   public async static Task FetchPlayerFamilies()
    {
       families.Clear();
       
@@ -28,6 +28,11 @@ public static class FamilyUtils
       Debug.Log($"Fetched {families.Count} families with details.");
 
       UserUtils.RefreshUserKnow();
+   }
+
+   public async static Task FetchPlayerInvitations()
+   {
+      List<InvitationDto> invitationDtos = await ApiUtils.GetPlayerInvitations();
    }
    
    public static int GetFamilyIndex(Family family)

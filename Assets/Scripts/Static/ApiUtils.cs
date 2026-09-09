@@ -93,7 +93,7 @@ public static class ApiUtils
 
         string json = JsonUtility.ToJson(body);
 
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
+        using UnityWebRequest request = UnityWebRequest.Get(url);
 
         byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
 
@@ -596,4 +596,127 @@ public static class ApiUtils
         Debug.LogError("Erreur API : " + request.error);
         return null;
     }
+    
+    public async static Task<List<InvitationDto>> GetPlayerInvitations()
+    {
+        string url = $"{BASE_URL}circles/invitations";
+
+        UserIdRequestBody body = new UserIdRequestBody()
+        {
+            userId = UserUtils.Player.Id
+        };
+
+        string json = JsonUtility.ToJson(body);
+
+        using UnityWebRequest request = new UnityWebRequest(url, "POST");
+        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
+
+        request.uploadHandler = new UploadHandlerRaw(raw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+
+        request.SetRequestHeader("Accept", "application/json");
+        request.SetRequestHeader("Content-Type", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            try
+            {
+                string responseJson = request.downloadHandler.text;
+                InvitationDto[] invitations = JsonUtility.FromJson<InvitationDto[]>(responseJson);
+                return new List<InvitationDto>(invitations);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"Erreur parsing JSON GetInvitations : {e.Message}");
+                return null;
+            }
+        }
+
+        Debug.LogError($"Erreur API GetInvitations : {request.error}");
+        return null;
+    }
+    
+    public async static Task<bool> AcceptInvitation(int invitationId, int userId)
+    {
+        string url = $"{BASE_URL}circles/invitations/{invitationId}/accept";
+
+        UserIdRequestBody body = new UserIdRequestBody()
+        {
+            userId = userId
+        };
+
+        string json = JsonUtility.ToJson(body);
+
+        using UnityWebRequest request = new UnityWebRequest(url, "POST");
+        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
+
+        request.uploadHandler = new UploadHandlerRaw(raw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+
+        request.SetRequestHeader("Accept", "application/json");
+        request.SetRequestHeader("Content-Type", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            Debug.Log($"Invitation {invitationId} acceptée avec succès.");
+            return true;
+        }
+
+        Debug.LogError($"Erreur API AcceptInvitation : {request.error}");
+        return false;
+    }
+    
+    public async static Task<bool> DeclineInvitation(int invitationId, int userId)
+    {
+        string url = $"{BASE_URL}circles/invitations/{invitationId}/decline";
+
+        UserIdRequestBody body = new UserIdRequestBody()
+        {
+            userId = userId
+        };
+
+        string json = JsonUtility.ToJson(body);
+
+        using UnityWebRequest request = new UnityWebRequest(url, "POST");
+        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
+
+        request.uploadHandler = new UploadHandlerRaw(raw);
+        request.downloadHandler = new DownloadHandlerBuffer();
+
+        request.SetRequestHeader("Accept", "application/json");
+        request.SetRequestHeader("Content-Type", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+
+        while (!operation.isDone)
+            await Task.Yield();
+
+        if (request.result == UnityWebRequest.Result.Success)
+        {
+            Debug.Log($"Invitation {invitationId} refusée avec succès.");
+            return true;
+        }
+
+        Debug.LogError($"Erreur API DeclineInvitation : {request.error}");
+        return false;
+    }
+}
+
+public class InvitationDto
+{
+    public int invitationId;
+    public int circleId;
+    public string circleName;
+    public int inviterUserId;
+    public string inviterUserName;
 }

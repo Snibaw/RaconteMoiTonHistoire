@@ -296,7 +296,7 @@ public class FamilyDetailScreenController : BasicScreenController
                 return;
             }
     
-            await FamilyUtils.FetchPlayersFamilies();
+            await FamilyUtils.FetchPlayerFamilies();
             OnPopUpInviteInFamilyCloseButtonClicked();
             Debug.Log( $"Member '{memberId[0]}' invited successfully." );
         }

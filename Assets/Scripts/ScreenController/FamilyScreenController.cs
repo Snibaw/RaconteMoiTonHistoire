@@ -31,6 +31,7 @@ public class FamilyScreenController : BasicScreenController
     private void RefreshPageIfNeeded()
     {
         createFamilyPopUp.Hide();
+        
         if( familiesLastShown == FamilyUtils.Families ) return;
 
         familiesLastShown = FamilyUtils.Families;
@@ -104,7 +105,7 @@ public class FamilyScreenController : BasicScreenController
         try
         {
             await ApiUtils.CreateFamily( familyName[0] );
-            await FamilyUtils.FetchPlayersFamilies();
+            await FamilyUtils.FetchPlayerFamilies();
             OnPopUpCloseButtonClicked();
             Debug.Log( $"Family '{familyName}' created successfully." );
         }
