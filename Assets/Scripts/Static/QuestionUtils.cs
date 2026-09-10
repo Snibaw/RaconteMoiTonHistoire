@@ -61,6 +61,31 @@ public static class QuestionUtils
         Debug.Log( $"RefreshAll done | Category count: {Categories.Count} | Question count: {Questions.Count} | Answer count: {Answers.Count}" );
     }
 
+    public async static Task RefreshAllAnswers()
+    {
+        if(!await FetchAnswers())
+        {
+            Debug.LogWarning( "FetchAllAnswers encountered errors during data fetching." );
+            return;
+        }
+        
+        answers.Clear();
+        questionAnswerMap.Clear();
+        
+        foreach( Answer answer in answerList )
+        {
+            if( !questions.TryGetValue( answer.QuestionId, out Question question ) )
+            {
+                Debug.LogWarning( $"Answer {answer.Id} has no valid question (QuestionId: {answer.QuestionId}). Skipping." );
+                continue;
+            }
+            answer.Question = question;
+            answers[ answer.Id ] = answer;
+        }
+
+        RefreshQuestionsAnswersLink();
+    }
+
     private static void ClearAllQuestionData()
     {
         categories.Clear();

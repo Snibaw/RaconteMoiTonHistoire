@@ -27,11 +27,13 @@ public class QuestionScreenController : BasicScreenController
 
     public static QuestionScreenController Instance { get; private set; }
     private Answer playerAnswer;
+    private ObjectPool<AnswerRef> answerRefPool;
 
     public override void Init()
     {
         base.Init();
         Instance = this;
+        answerRefPool = new ObjectPool<AnswerRef>(answerRef, answersContainer);
     }
 
     protected override void OnShow()
@@ -40,7 +42,7 @@ public class QuestionScreenController : BasicScreenController
 
         UpdateUI();
 
-        InitAnswerRefs();
+        UpdateAnswersUI();
     }
 
     private void UpdateUI()
@@ -70,29 +72,29 @@ public class QuestionScreenController : BasicScreenController
         }
     }
     
-    private void InitAnswerRefs()
+    private void UpdateAnswersUI()
     {
         bool isAnsweredByFamily = false;
-        foreach( Transform child in answersContainer )
-        {
-            Destroy( child.gameObject );
-        }
 
-        if( !QuestionUtils.QuestionAnswerMap.ContainsKey( NavigationUtils.CurrentQuestion ) || QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Count == 0 )
+        if (!QuestionUtils.QuestionAnswerMap.ContainsKey(NavigationUtils.CurrentQuestion) || QuestionUtils.QuestionAnswerMap[NavigationUtils.CurrentQuestion].Count == 0)
         {
+            answerRefPool.Get(0);
+            separatorAnswer.gameObject.SetActive(false);
             return;
         }
-        
-        foreach( Answer answer in QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ] )
+
+        List<Answer> answers = QuestionUtils.QuestionAnswerMap[NavigationUtils.CurrentQuestion];
+        List<AnswerRef> answerRefs = answerRefPool.Get(answers.Count);
+
+        for (int i = 0; i < answers.Count; i++)
         {
-            if( playerAnswer != null && answer.UserId == playerAnswer.UserId ) continue;
-            AnswerRef answerRefInstance = Instantiate( answerRef, answersContainer );
-            answerRefInstance.SetAnswer( answer );
+            if (playerAnswer != null && answers[i].UserId == playerAnswer.UserId) continue;
+            answerRefs[i].SetAnswer(answers[i]);
             isAnsweredByFamily = true;
         }
-        
-        separatorAnswer.gameObject.SetActive( isAnsweredByFamily );
-        
+
+        separatorAnswer.gameObject.SetActive(isAnsweredByFamily);
+
         Utils.RebuildLayout(answersContainer);
     }
 

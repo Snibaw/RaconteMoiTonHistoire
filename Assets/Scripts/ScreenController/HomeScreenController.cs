@@ -28,20 +28,23 @@ public class HomeScreenController : BasicScreenController
     {
         base.Init();
         Instance = this;
-        
-        welcomeText.text = string.Format( welcomeTextPattern, UserUtils.Player.GetFullName() );
-        totalFamilyAnswersText.text = QuestionUtils.Answers.Count.ToString();
-
-        dailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );
-        answeredDailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );
-        
         InitCategoryRefs();
     }
 
-    protected override void OnShow()
+    protected async override void OnShow()
     {
         base.OnShow();
-        
+
+        try
+        {
+            await QuestionUtils.RefreshAllAnswers();
+        }
+        catch( Exception e )
+        {
+            Debug.LogError( "Error while refreshing answers: " + e.Message );
+        }
+
+        welcomeText.text = string.Format( welcomeTextPattern, UserUtils.Player.GetFullName() );
         totalFamilyAnswersText.text = QuestionUtils.GetTotalFamilyAnswers().ToString();
         
         int totalPlayerAnswersCount = QuestionUtils.GetTotalPlayerAnswers();
@@ -55,6 +58,15 @@ public class HomeScreenController : BasicScreenController
         bool isDailyAnswered = QuestionUtils.DailyQuestion.IsAnsweredByPlayer();
         answeredDailyQuestionRef.transform.parent.gameObject.SetActive( isDailyAnswered );
         dailyQuestionRef.transform.parent.gameObject.SetActive( !isDailyAnswered );
+
+        if( isDailyAnswered )
+        {
+            dailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );
+        }
+        else
+        {
+            answeredDailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );
+        }
     }
 
     protected override void ToggleListeners( bool toggle )

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -17,9 +18,6 @@ public class FamilyScreenController : BasicScreenController
     private ObjectPool<FamilyInvitationRef> familyInvitationRefPool;
     
     public static FamilyScreenController Instance { get; private set; }
-    
-    private List<Family> lastShownFamilies = new List<Family>();
-    private List<Invitation> lastShownInvitations = new List<Invitation>();
 
     public override void Init()
     {
@@ -42,10 +40,6 @@ public class FamilyScreenController : BasicScreenController
 
         await FamilyUtils.FetchPlayerFamilies();
         await FamilyUtils.FetchIncomingPlayerInvitations();
-        // if(lastShownFamilies == FamilyUtils.Families && lastShownInvitations == FamilyUtils.Invitations)
-        // {
-        //     return;
-        // }
         
         CreateFamilyInvitationsContainers();
         CreateFamiliesContainers();

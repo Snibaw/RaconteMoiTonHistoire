@@ -24,12 +24,15 @@ public class CategoryScreenController : BasicScreenController
     [Header("Footer")]
     [SerializeField] private TMP_Text pageNumberText;
     
+    private ObjectPool<QuestionRef> questionRefPool;
+    
     public static CategoryScreenController Instance { get; private set; }
 
     public override void Init()
     {
         base.Init();
         Instance = this;
+        questionRefPool = new ObjectPool<QuestionRef>(questionRefPrefab, questionsContainer);
     }
 
     protected override void OnShow()
@@ -61,23 +64,14 @@ public class CategoryScreenController : BasicScreenController
 
     private void InitQuestionRefs()
     {
-        foreach( Transform child in questionsContainer )
+        List<Question> questions = QuestionUtils.CategoryQuestionMap[NavigationUtils.CurrentCategory];
+        List<QuestionRef> questionRefs = questionRefPool.Get(questions.Count);
+
+        for (int i = 0; i < questions.Count; i++)
         {
-            Destroy( child.gameObject );
+            questionRefs[i].SetQuestion(questions[i]);
         }
 
-        if( !QuestionUtils.CategoryQuestionMap.ContainsKey( NavigationUtils.CurrentCategory ) || QuestionUtils.CategoryQuestionMap[ NavigationUtils.CurrentCategory ].Count == 0 )
-        {
-            Debug.LogWarning( $"No questions found for category {NavigationUtils.CurrentCategory.Title}" );
-            return;
-        }
-        
-        foreach( Question question in QuestionUtils.CategoryQuestionMap[ NavigationUtils.CurrentCategory ] )
-        {
-            QuestionRef questionRef = Instantiate( questionRefPrefab, questionsContainer );
-            questionRef.SetQuestion( question );
-        }
-        
         Utils.RebuildLayout(questionsContainer);
     }
 
