@@ -95,6 +95,6 @@ public class HomeScreenController : BasicScreenController
             categoryRef.SetCategory( category );
         }
         
-        LayoutRebuilder.ForceRebuildLayoutImmediate(categoriesContainer);
+        Utils.RebuildLayout(categoriesContainer);
     }
 }

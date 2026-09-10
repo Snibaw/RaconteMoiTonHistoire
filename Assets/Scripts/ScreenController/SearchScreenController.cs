@@ -24,7 +24,7 @@ public class SearchScreenController : BasicScreenController
     private void OnEnable()
     {
         UpdateSearch(searchInputField.text);
-        LayoutRebuilder.ForceRebuildLayoutImmediate(searchElementContainer);
+        Utils.RebuildLayout(searchElementContainer);
     }
 
     private void UpdateSearch( string text )
@@ -53,7 +53,7 @@ public class SearchScreenController : BasicScreenController
             }
         }
         
-        LayoutRebuilder.ForceRebuildLayoutImmediate(searchElementContainer);
+        Utils.RebuildLayout(searchElementContainer);
     }
 
     private void CreatePool()

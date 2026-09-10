@@ -11,59 +11,72 @@ public class FamilyScreenController : BasicScreenController
     [ SerializeField ] private TextInputPopUp createFamilyPopUp;
     [ Header( "Familles" ) ]
     [ SerializeField ] private FamilyRef familyRefPrefab;
+    [ SerializeField ] private FamilyInvitationRef familyInvitationRefPrefab;
     [ SerializeField ] private RectTransform familiesContainer;
-    //[ Header( "PopUp" ) ]
-    //[ SerializeField ] private string titleLabel;
-    //[ SerializeField ] private string placeholderLabel;
-    //[ SerializeField ] private string confirmButtonLabel;
-    //[ SerializeField ] private string cancelButtonLabel;
-    private List<Family> familiesLastShown = new List<Family>();
-
+    private ObjectPool<FamilyRef> familyRefPool;
+    private ObjectPool<FamilyInvitationRef> familyInvitationRefPool;
+    
     public static FamilyScreenController Instance { get; private set; }
+    
+    private List<Family> lastShownFamilies = new List<Family>();
+    private List<Invitation> lastShownInvitations = new List<Invitation>();
 
     public override void Init()
     {
         base.Init();
         Instance = this;
-        RefreshPageIfNeeded();
+        familyRefPool = new ObjectPool<FamilyRef>(familyRefPrefab, familiesContainer);
+        familyInvitationRefPool = new ObjectPool<FamilyInvitationRef>(familyInvitationRefPrefab, familiesContainer);
+
+        foreach( Transform familyObject in familiesContainer )
+        {
+            Destroy( familyObject.gameObject );
+        }
+        
+        RefreshPage();
     }
 
-    private void RefreshPageIfNeeded()
+    private async void RefreshPage()
     {
         createFamilyPopUp.Hide();
+
+        await FamilyUtils.FetchPlayerFamilies();
+        await FamilyUtils.FetchIncomingPlayerInvitations();
+        // if(lastShownFamilies == FamilyUtils.Families && lastShownInvitations == FamilyUtils.Invitations)
+        // {
+        //     return;
+        // }
         
-        if( familiesLastShown == FamilyUtils.Families ) return;
-
-        familiesLastShown = FamilyUtils.Families;
-        CleanContainers();
+        CreateFamilyInvitationsContainers();
         CreateFamiliesContainers();
-    }
-
-    private void CleanContainers()
-    {
-        foreach( Transform child in familiesContainer )
-        {
-            Destroy( child.gameObject );
-        }
+        Utils.RebuildLayout(familiesContainer);
     }
 
     protected override void OnShow()
     {
         base.OnShow();
 
-        RefreshPageIfNeeded();
-        LayoutRebuilder.ForceRebuildLayoutImmediate(familiesContainer);
+        RefreshPage();
     }
+    
+    private void CreateFamilyInvitationsContainers()
+    {
+        List<FamilyInvitationRef> invitationRefs = familyInvitationRefPool.Get( FamilyUtils.Invitations.Count );
 
+        for (int i = 0; i < FamilyUtils.Invitations.Count; i++)
+        {
+            invitationRefs[i].SetFamilyInvitation( FamilyUtils.Invitations[i] );
+        }
+    }
+    
     private void CreateFamiliesContainers()
     {
-        foreach( Family family in FamilyUtils.Families )
+        List<FamilyRef> familyRefs = familyRefPool.Get( FamilyUtils.Families.Count );
+
+        for (int i = 0; i < FamilyUtils.Families.Count; i++)
         {
-            FamilyRef familyRef = Instantiate( familyRefPrefab, familiesContainer );
-            familyRef.SetFamily( family );
+            familyRefs[i].SetFamily( FamilyUtils.Families[i] );
         }
-        
-        LayoutRebuilder.ForceRebuildLayoutImmediate(familiesContainer);
     }
 
     protected override void ToggleListeners( bool toggle )
@@ -72,6 +85,8 @@ public class FamilyScreenController : BasicScreenController
 
         createFamilyButton.onClick.SetListener( OnCreateFamilyButtonClicked, toggle );
         FamilyRef.familyRefClickedEvent.SetListener( OnFamilyRefClicked, toggle );
+        FamilyInvitationRef.denyButtonClickedEvent.SetListener( OnFamilyInvitationDenyButtonClicked, toggle );
+        FamilyInvitationRef.acceptButtonClickedEvent.SetListener( OnFamilyInvitationAcceptButtonClicked, toggle );
     }
 
     private void OnFamilyRefClicked( Family family )
@@ -94,9 +109,40 @@ public class FamilyScreenController : BasicScreenController
         createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, false );
         createFamilyPopUp.Hide();
         ToggleListeners( true );
-        RefreshPageIfNeeded();
+        RefreshPage();
     }
 
+    private async void OnFamilyInvitationDenyButtonClicked( Invitation invitation )
+    {
+        try
+        {
+            await ApiUtils.DeclineInvitation( invitation.Id );
+            await FamilyUtils.FetchIncomingPlayerInvitations();
+            RefreshPage();
+            Debug.Log( $"Invitation from '{invitation.CircleName}' denied successfully." );
+        }
+        catch( Exception ex )
+        {
+            Debug.LogError( $"Failed to deny invitation: {ex.Message}" );
+        }
+    }
+    
+    private async void OnFamilyInvitationAcceptButtonClicked( Invitation invitation )
+    {
+        try
+        {
+            await ApiUtils.AcceptInvitation( invitation.Id );
+            await FamilyUtils.FetchPlayerFamilies();
+            await FamilyUtils.FetchIncomingPlayerInvitations();
+            RefreshPage();
+            Debug.Log( $"Invitation from '{invitation.CircleName}' accepted successfully." );
+        }
+        catch( Exception ex )
+        {
+            Debug.LogError( $"Failed to accept invitation: {ex.Message}" );
+        }
+    }
+    
     private async void OnPopUpConfirmButtonClicked( List<string> familyName )
     {
         createFamilyPopUp.ToggleListeners( false );

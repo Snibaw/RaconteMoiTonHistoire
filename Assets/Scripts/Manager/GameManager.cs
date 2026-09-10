@@ -17,7 +17,7 @@ public class GameManager : MonoBehaviour
     {
         await UserUtils.FetchPlayer();
         await FamilyUtils.FetchPlayerFamilies();
-        await FamilyUtils.FetchPlayerInvitations();
+        await FamilyUtils.FetchIncomingPlayerInvitations();
         await QuestionUtils.FetchAll();
         ScreensManager.Instance.Init();
     }

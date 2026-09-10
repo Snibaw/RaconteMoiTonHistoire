@@ -112,7 +112,7 @@ public class FamilyDetailScreenController : BasicScreenController
             answerRef.SetAnswer( answer );
         }
         
-        LayoutRebuilder.ForceRebuildLayoutImmediate( souvenirsContainer);
+        Utils.RebuildLayout(souvenirsContainer);
     }
     
     private void CreateMembersContainers()
@@ -123,7 +123,7 @@ public class FamilyDetailScreenController : BasicScreenController
             memberRef.SetMember( member, isOwner, UserUtils.Player.Id == member.id );
         }
         
-        LayoutRebuilder.ForceRebuildLayoutImmediate( membersContainer);
+        Utils.RebuildLayout(membersContainer);
     }
 
     protected override void ToggleListeners( bool toggle )

@@ -1,6 +1,8 @@
 using System;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.UI;
 
 public static class Utils
 {
@@ -116,5 +118,14 @@ public static class Utils
         }
 
         return "Date invalide";
+    }
+
+    public async static void RebuildLayout( RectTransform container )
+    {
+        for(int i = 0; i < 3; i++)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(container);
+            await Task.Yield();
+        }
     }
 }

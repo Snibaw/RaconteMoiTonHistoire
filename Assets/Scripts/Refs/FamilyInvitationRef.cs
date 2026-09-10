@@ -11,12 +11,11 @@ public class FamilyInvitationRef : MonoBehaviour
     [ SerializeField ] private TMP_Text familyNameText;
     [ SerializeField ] private TMP_Text invitationMessageText;
     [ SerializeField ] private string invitationMessagePattern = "invité(e) par {0}";
-    [ SerializeField ] private Image backgroundBorderImage;
 
-    public static readonly UnityEvent<Family> denyButtonClickedEvent = new UnityEvent<Family>();
-    public static readonly UnityEvent<Family> acceptButtonClickedEvent = new UnityEvent<Family>();
+    public static readonly UnityEvent<Invitation> denyButtonClickedEvent = new UnityEvent<Invitation>();
+    public static readonly UnityEvent<Invitation> acceptButtonClickedEvent = new UnityEvent<Invitation>();
 
-    private Family currentFamily;
+    private Invitation currentInvitation;
 
     private void Start()
     {
@@ -26,21 +25,18 @@ public class FamilyInvitationRef : MonoBehaviour
 
     private void OnDenyButtonClicked()
     {
-        denyButtonClickedEvent.Invoke( currentFamily );
+        denyButtonClickedEvent.Invoke( currentInvitation );
     }
     
     private void OnAcceptButtonClicked()
     {
-        acceptButtonClickedEvent.Invoke( currentFamily );
+        acceptButtonClickedEvent.Invoke( currentInvitation );
     }
 
-    public void SetFamily( Family family )
+    public void SetFamilyInvitation( Invitation invitation )
     {
-        currentFamily = family;
-        familyNameText.text = family.Name;
-
-        int familyIndex = FamilyUtils.GetFamilyIndex( family );
-        backgroundBorderImage.color = QuestionUtils.CategoryList[ familyIndex % QuestionUtils.CategoryList.Count ].IconBackgroundColor;
-        //TODO : Add familyFaceImage + members + pages écrites
+        currentInvitation = invitation;
+        familyNameText.text = invitation.CircleName;
+        invitationMessageText.text = string.Format( invitationMessagePattern, invitation.InviterEmail );
     }
 }

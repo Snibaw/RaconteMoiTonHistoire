@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 [Serializable]
 public class LeaveFamilyResponse
@@ -22,4 +23,11 @@ public class DeleteAnswerResponse
 {
     public bool success;
     public string error;
+}
+
+[Serializable]
+public class InvitationsResponse
+{
+    public List<InvitationDto> incoming;
+    public List<InvitationDto> outgoing;
 }

@@ -8,6 +8,10 @@ public static class FamilyUtils
 
    public static List<Family> Families => families;
    
+   private static List<Invitation> invitations = new List<Invitation>();
+
+   public static List<Invitation> Invitations => invitations;
+   
    public static Family CurrentFamily { get; set; }
    
 
@@ -18,7 +22,7 @@ public static class FamilyUtils
       List<FamilyDto> familyDtos = await ApiUtils.GetPlayerFamilies();
       if (familyDtos == null || familyDtos.Count == 0)
       {
-         Debug.LogWarning("No families returned by API.");
+         Debug.Log("No families returned by API.");
          return;
       }
       
@@ -30,9 +34,20 @@ public static class FamilyUtils
       UserUtils.RefreshUserKnow();
    }
 
-   public async static Task FetchPlayerInvitations()
+   public async static Task FetchIncomingPlayerInvitations()
    {
-      List<InvitationDto> invitationDtos = await ApiUtils.GetPlayerInvitations();
+      invitations.Clear();
+      
+      List<InvitationDto> invitationDtos = await ApiUtils.GetIncomingPlayerInvitations();
+      if (invitationDtos == null || invitationDtos.Count == 0)
+      {
+         Debug.Log("No incoming invitations returned by API.");
+         return;
+      }
+      
+      invitations = invitationDtos.ConvertAll(invitationDto => new Invitation(invitationDto));
+      
+      Debug.Log($"Fetched {invitations.Count} incoming invitations with details.");
    }
    
    public static int GetFamilyIndex(Family family)

@@ -597,7 +597,7 @@ public static class ApiUtils
         return null;
     }
     
-    public async static Task<List<InvitationDto>> GetPlayerInvitations()
+    public async static Task<List<InvitationDto>> GetIncomingPlayerInvitations()
     {
         string url = $"{BASE_URL}circles/invitations";
 
@@ -627,8 +627,8 @@ public static class ApiUtils
             try
             {
                 string responseJson = request.downloadHandler.text;
-                InvitationDto[] invitations = JsonUtility.FromJson<InvitationDto[]>(responseJson);
-                return new List<InvitationDto>(invitations);
+                InvitationsResponse invitations = JsonUtility.FromJson<InvitationsResponse>(responseJson);
+                return invitations.incoming;
             }
             catch (Exception e)
             {
@@ -641,13 +641,13 @@ public static class ApiUtils
         return null;
     }
     
-    public async static Task<bool> AcceptInvitation(int invitationId, int userId)
+    public async static Task<bool> AcceptInvitation(int invitationId)
     {
         string url = $"{BASE_URL}circles/invitations/{invitationId}/accept";
 
         UserIdRequestBody body = new UserIdRequestBody()
         {
-            userId = userId
+            userId = UserUtils.Player.Id
         };
 
         string json = JsonUtility.ToJson(body);
@@ -668,7 +668,7 @@ public static class ApiUtils
 
         if (request.result == UnityWebRequest.Result.Success)
         {
-            Debug.Log($"Invitation {invitationId} acceptée avec succès.");
+            Debug.Log($"Invitation {invitationId} successfully accepted.");
             return true;
         }
 
@@ -676,13 +676,13 @@ public static class ApiUtils
         return false;
     }
     
-    public async static Task<bool> DeclineInvitation(int invitationId, int userId)
+    public async static Task<bool> DeclineInvitation(int invitationId)
     {
         string url = $"{BASE_URL}circles/invitations/{invitationId}/decline";
 
         UserIdRequestBody body = new UserIdRequestBody()
         {
-            userId = userId
+            userId = UserUtils.Player.Id
         };
 
         string json = JsonUtility.ToJson(body);
@@ -703,20 +703,11 @@ public static class ApiUtils
 
         if (request.result == UnityWebRequest.Result.Success)
         {
-            Debug.Log($"Invitation {invitationId} refusée avec succès.");
+            Debug.Log($"Invitation {invitationId} successfully declined.");
             return true;
         }
 
         Debug.LogError($"Erreur API DeclineInvitation : {request.error}");
         return false;
     }
-}
-
-public class InvitationDto
-{
-    public int invitationId;
-    public int circleId;
-    public string circleName;
-    public int inviterUserId;
-    public string inviterUserName;
 }

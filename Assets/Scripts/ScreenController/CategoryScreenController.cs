@@ -78,7 +78,7 @@ public class CategoryScreenController : BasicScreenController
             questionRef.SetQuestion( question );
         }
         
-        LayoutRebuilder.ForceRebuildLayoutImmediate(questionsContainer);
+        Utils.RebuildLayout(questionsContainer);
     }
 
     protected override void ToggleListeners( bool toggle )

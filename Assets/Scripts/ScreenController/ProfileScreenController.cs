@@ -53,7 +53,7 @@ public class ProfileScreenController : BasicScreenController
         CleanContainers();
         CreateSouvenirsContainers();
         
-        LayoutRebuilder.ForceRebuildLayoutImmediate( nameParent);
+        Utils.RebuildLayout(nameParent);
         
         // //TODO show Icon
         // RefreshNotificationDisplay();
@@ -96,7 +96,7 @@ public class ProfileScreenController : BasicScreenController
             answerRef.SetAnswer( answer );
         }
         
-        LayoutRebuilder.ForceRebuildLayoutImmediate(souvenirsContainer);
+        Utils.RebuildLayout(souvenirsContainer);
     }
     
     private void OnRenameButtonClicked()
