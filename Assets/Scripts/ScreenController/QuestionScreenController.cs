@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -34,18 +35,14 @@ public class QuestionScreenController : BasicScreenController
         base.Init();
         Instance = this;
         answerRefPool = new ObjectPool<AnswerRef>(answerRef, answersContainer);
+        
+        foreach( Transform answer in answersContainer )
+        {
+            Destroy( answer.gameObject );
+        }
     }
 
-    protected override void OnShow()
-    {
-        base.OnShow();
-
-        UpdateUI();
-
-        UpdateAnswersUI();
-    }
-
-    private void UpdateUI()
+    protected override void UpdateStaticInfo()
     {
         categoryText.text = NavigationUtils.CurrentCategory.Title;
         int questionNumber = QuestionUtils.GetIndexOfQuestion( NavigationUtils.CurrentQuestion ) + 1;
@@ -56,8 +53,12 @@ public class QuestionScreenController : BasicScreenController
         categoryNumberText.text = "CHAPITRE " + Utils.GetRomanNumber( categoryNumber );
         
         questionText.text = NavigationUtils.CurrentQuestion.FullTitle;
+    }
 
+    protected override void UpdateApiInfo()
+    {
         UserUtils.SetPlayerText( nameText, avatarText );
+        avatarImage.sprite = UserUtils.Player.Avatar;
         
         playerAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion );
         if(playerAnswer == null)
@@ -70,6 +71,13 @@ public class QuestionScreenController : BasicScreenController
             answerInputField.text = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion )?.FullText ?? "";
             dateText.text = Utils.FormatDateToReadableString( playerAnswer.LastUpdated );
         }
+
+        UpdateAnswersUI();
+    }
+
+    protected async override Task DoApiCalls()
+    {
+        await QuestionUtils.RefreshAllAnswers();
     }
     
     private void UpdateAnswersUI()

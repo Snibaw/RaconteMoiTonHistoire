@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -110,11 +111,19 @@ public abstract class BasicScreenController : MonoBehaviour
         }
     }
 
-    protected virtual void OnShow()
+    protected async virtual void OnShow()
     {
         scrollRect.verticalNormalizedPosition = 1f;
+        UpdateStaticInfo();
+        UpdateApiInfo();
+        
         gameObject.SetActive( true );
         ToggleListeners( true );
+        
+        await DoApiCalls();
+        UpdateApiInfo();
+        
+        
     }
 
     protected virtual void OnHide()
@@ -134,4 +143,8 @@ public abstract class BasicScreenController : MonoBehaviour
             firstScreenOfTypeDict.TryAdd( ScreenType, this );
         }
     }
+
+    protected abstract void UpdateStaticInfo();
+    protected abstract void UpdateApiInfo();
+    protected abstract Task DoApiCalls();
 }

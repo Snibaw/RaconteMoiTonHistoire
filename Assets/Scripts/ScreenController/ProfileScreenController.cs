@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,40 +24,71 @@ public class ProfileScreenController : BasicScreenController
     [ SerializeField ] private TextInputPopUp renamePopUp;
 
     public static ProfileScreenController Instance { get; private set; }
-    private string nameLastShown;
+    private ObjectPool<AnswerSearchRef> answerSearchRefPool;
+    private User currentUser;
+    private bool overrideUser = false;
 
     public override void Init()
     {
         base.Init();
         Instance = this;
+        
+        answerSearchRefPool = new ObjectPool<AnswerSearchRef>(answerRefPrefab, souvenirsContainer);
+        
+        foreach( Transform answer in souvenirsContainer )
+        {
+            Destroy( answer.gameObject );
+        }
+        
+        renamePopUp.Hide();
+    }
+
+    protected override void UpdateStaticInfo()
+    {
+        renameButton.gameObject.SetActive( UserUtils.Player.Id == currentUser.Id );
+    }
+
+    protected override void UpdateApiInfo()
+    {
+        UserUtils.SetUserText( currentUser.GetFullName(), nameText, avatarText );
+        avatarImage.sprite = currentUser.Avatar;
+        
+        idText.text = $"Id : {currentUser.Id}";
+        
+        numberOfPagesWritten.text = QuestionUtils.GetTotalUserAnswers(currentUser.Id).ToString();
+        numberOfFamilies.text = UserUtils.Player.Id == currentUser.Id ? FamilyUtils.Families.Count.ToString() : "???"; // TODO : Calculate number of families for other users
+        numberOfDaysSinceCreation.text = "???"; //TODO : Calculate days since creation
+        
+        CreateSouvenirsContainers();
+        
+        Utils.RebuildLayout(nameParent);
+    }
+
+    protected override Task DoApiCalls()
+    {
+        return Task.CompletedTask; // TODO : Add API calls to fetch user data if needed
+    }
+
+    public void OverrideUser( int id )
+    {
+        currentUser = UserUtils.GetUserLocalInfo( id );
+        overrideUser = true;
     }
     
     protected override void OnShow()
     {
+        if(overrideUser) 
+        {
+            overrideUser = false;
+        }
+        else
+        {
+            currentUser = UserUtils.Player;
+        }
+        
         base.OnShow();
-
-        RefreshPageIfNeeded();
-    }
-
-    private void RefreshPageIfNeeded()
-    {
+    
         renamePopUp.Hide();
-
-        UserUtils.SetPlayerText( nameText, avatarText );
-        
-        idText.text = $"Id : {UserUtils.Player.Id}";
-        
-        numberOfPagesWritten.text = QuestionUtils.GetTotalPlayerAnswers().ToString();
-        numberOfFamilies.text = FamilyUtils.Families.Count.ToString();
-        numberOfDaysSinceCreation.text = "999";
-        
-        CleanContainers();
-        CreateSouvenirsContainers();
-        
-        Utils.RebuildLayout(nameParent);
-        
-        // //TODO show Icon
-        // RefreshNotificationDisplay();
     }
     
     protected override void ToggleListeners( bool toggle )
@@ -64,10 +96,6 @@ public class ProfileScreenController : BasicScreenController
         base.ToggleListeners( toggle );
         QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
         renameButton.onClick.SetListener( OnRenameButtonClicked, toggle );
-        // notificationButton.onClick.SetListener( OnNotificationButtonClicked, toggle );
-        // disconnectButton.onClick.SetListener( OnDisconnectButtonClicked, toggle );
-        // supportButton.onClick.SetListener( OnSupportButtonClicked, toggle );
-        // conditionButton.onClick.SetListener( OnConditionButtonClicked, toggle );
     }
 
     private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
@@ -77,25 +105,17 @@ public class ProfileScreenController : BasicScreenController
         NavigationUtils.SetNavigationType( navigation_type );
         Show( QuestionScreenController.Instance );
     }
-    
-    private void CleanContainers()
-    {
-        foreach( Transform child in souvenirsContainer )
-        {
-            Destroy(child.gameObject);
-        }
-    }
 
     private void CreateSouvenirsContainers()
     {
-        List<Answer> answers = QuestionUtils.GetLatestAnswersWithUserId( UserUtils.Player.Id, 20 );
-        
-        foreach( Answer answer in answers )
+        List<Answer> answers = QuestionUtils.GetLatestAnswersWithUserId(currentUser.Id, 20);
+        List<AnswerSearchRef> answerRefs = answerSearchRefPool.Get(answers.Count);
+
+        for (int i = 0; i < answers.Count; i++)
         {
-            AnswerSearchRef answerRef = Instantiate( answerRefPrefab, souvenirsContainer );
-            answerRef.SetAnswer( answer );
+            answerRefs[i].SetAnswer(answers[i]);
         }
-        
+
         Utils.RebuildLayout(souvenirsContainer);
     }
     
@@ -113,7 +133,6 @@ public class ProfileScreenController : BasicScreenController
         renamePopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, false );
         renamePopUp.Hide();
         ToggleListeners( true );
-        RefreshPageIfNeeded();
     }
     
     private async void OnPopUpConfirmButtonClicked( List<string> newName )
@@ -125,6 +144,7 @@ public class ProfileScreenController : BasicScreenController
         {
             UserDto newPlayer = await ApiUtils.RenamePlayer( newName[0], newName[1] );
             await UserUtils.FetchPlayer();
+            UpdateApiInfo();
             OnPopUpCloseButtonClicked();
             Debug.Log( $"Player renamed to {newPlayer.firstname} {newPlayer.lastname}" );
         }
@@ -135,68 +155,4 @@ public class ProfileScreenController : BasicScreenController
             renamePopUp.ToggleConfirmButton( true );
         }
     }
-
-    // private void RefreshNotificationDisplay()
-    // {
-    //     bool notificationsEnabled = NotificationUtils.AreNotificationsEnabled();
-    //     notificationImage.sprite = notificationsEnabled ? notificationOnSprite : notificationOffSprite;
-    //     notificationOnPill.SetActive( notificationsEnabled );
-    //     notificationOffPill.SetActive( !notificationsEnabled );
-    // }
-
-    // private void OnNotificationButtonClicked()
-    // {
-    //     NotificationUtils.ToggleNotifications();
-    //     RefreshNotificationDisplay();
-    // }
-    //
-    // private void OnConditionButtonClicked()
-    // {
-    //     //TODO : Add real link
-    //     Application.OpenURL( "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ" );
-    // }
-    //
-    // private void OnSupportButtonClicked()
-    // {
-    //     string email = "snibaw@gmail.com";
-    //     string subject = Uri.EscapeDataString( "[SUPPORT RMTH] : Sujet de la demande" );
-    //     string mailto = $"mailto:{email}?subject={subject}";
-    //     Application.OpenURL( mailto );
-    // }
-    //
-    // private void OnDisconnectButtonClicked()
-    // {
-    //     ToggleListeners( false );
-    //     confirmationPopUp.Init( titleLabel, confirmButtonLabel, cancelButtonLabel );
-    //     confirmationPopUp.Show();
-    //     confirmationPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, true );
-    //     confirmationPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, true );
-    // }
-    //
-    // private void OnPopUpCloseButtonClicked()
-    // {
-    //     confirmationPopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, false );
-    //     confirmationPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, false );
-    //     confirmationPopUp.Hide();
-    //     ToggleListeners( true );
-    // }
-    //
-    // private async void OnPopUpConfirmButtonClicked()
-    // {
-    //     confirmationPopUp.ToggleListeners( false );
-    //     confirmationPopUp.ToggleConfirmButton( false );
-    //
-    //     try
-    //     {
-    //         // TODO : deconnecter l'utilisateur
-    //         OnPopUpCloseButtonClicked();
-    //         Debug.Log( "User disconnected !" );
-    //     }
-    //     catch( Exception ex )
-    //     {
-    //         Debug.LogError( "Error while disconnecting user : " + ex.Message );
-    //         confirmationPopUp.ToggleListeners( true );
-    //         confirmationPopUp.ToggleConfirmButton( true );
-    //     }
-    // }
 }

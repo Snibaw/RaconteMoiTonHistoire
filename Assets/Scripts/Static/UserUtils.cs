@@ -44,7 +44,7 @@ public static class UserUtils
         }
 
         Debug.LogWarning($"User with ID {id} not found in known users.");
-        return new User() { Id = id, FirstName = "Unknown", LastName = "User", Email = "", Avatar = ReferenceManager.Instance.ReferenceSo.DebugSo.PossibleAvatarSprites[ id % ReferenceManager.Instance.ReferenceSo.DebugSo.PossibleAvatarSprites.Count ] };
+        return new User() { Id = id, FirstName = "Unknown", LastName = "User", Email = "", Avatar = GetUserAvatar(id) };
     }
 
     public static void SetPlayerText( TMP_Text nameText, TMP_Text avatarText ) => SetUserText(Player.GetFullName(), nameText, avatarText);
@@ -76,11 +76,16 @@ public static class UserUtils
                     FirstName = member.firstname,
                     LastName = member.lastname,
                     Email = member.email,
-                    Avatar = ReferenceManager.Instance.ReferenceSo.DebugSo.PossibleAvatarSprites[ member.id % ReferenceManager.Instance.ReferenceSo.DebugSo.PossibleAvatarSprites.Count ]
+                    Avatar = GetUserAvatar(member.id)
                 };
                 
                 userKnownDictionary[user.Id] = user;
             }
         }
+    }
+    
+    public static Sprite GetUserAvatar( int id )
+    {
+        return ReferenceManager.Instance.ReferenceSo.DebugSo.PossibleAvatarSprites[ id % ReferenceManager.Instance.ReferenceSo.DebugSo.PossibleAvatarSprites.Count ];
     }
 }

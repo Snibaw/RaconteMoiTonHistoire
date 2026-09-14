@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -23,6 +24,7 @@ public class FamilyScreenController : BasicScreenController
     {
         base.Init();
         Instance = this;
+        
         familyRefPool = new ObjectPool<FamilyRef>(familyRefPrefab, familiesContainer);
         familyInvitationRefPool = new ObjectPool<FamilyInvitationRef>(familyInvitationRefPrefab, familiesContainer);
 
@@ -31,26 +33,33 @@ public class FamilyScreenController : BasicScreenController
             Destroy( familyObject.gameObject );
         }
         
-        RefreshPage();
+        UpdateStaticInfo();
+        UpdateApiInfo();
+        createFamilyPopUp.Hide();
+    }
+    
+    protected override void OnShow()
+    {
+        base.OnShow();
+        
+        createFamilyPopUp.Hide();
     }
 
-    private async void RefreshPage()
+    protected override void UpdateStaticInfo()
     {
-        createFamilyPopUp.Hide();
+    }
 
-        await FamilyUtils.FetchPlayerFamilies();
-        await FamilyUtils.FetchIncomingPlayerInvitations();
-        
+    protected override void UpdateApiInfo()
+    {
         CreateFamilyInvitationsContainers();
         CreateFamiliesContainers();
         Utils.RebuildLayout(familiesContainer);
     }
 
-    protected override void OnShow()
+    protected async override Task DoApiCalls()
     {
-        base.OnShow();
-
-        RefreshPage();
+        await FamilyUtils.FetchPlayerFamilies();
+        await FamilyUtils.FetchIncomingPlayerInvitations();
     }
     
     private void CreateFamilyInvitationsContainers()
@@ -103,7 +112,6 @@ public class FamilyScreenController : BasicScreenController
         createFamilyPopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, false );
         createFamilyPopUp.Hide();
         ToggleListeners( true );
-        RefreshPage();
     }
 
     private async void OnFamilyInvitationDenyButtonClicked( Invitation invitation )
@@ -111,8 +119,8 @@ public class FamilyScreenController : BasicScreenController
         try
         {
             await ApiUtils.DeclineInvitation( invitation.Id );
-            await FamilyUtils.FetchIncomingPlayerInvitations();
-            RefreshPage();
+            await DoApiCalls();
+            UpdateApiInfo();
             Debug.Log( $"Invitation from '{invitation.CircleName}' denied successfully." );
         }
         catch( Exception ex )
@@ -126,9 +134,8 @@ public class FamilyScreenController : BasicScreenController
         try
         {
             await ApiUtils.AcceptInvitation( invitation.Id );
-            await FamilyUtils.FetchPlayerFamilies();
-            await FamilyUtils.FetchIncomingPlayerInvitations();
-            RefreshPage();
+            await DoApiCalls();
+            UpdateApiInfo();
             Debug.Log( $"Invitation from '{invitation.CircleName}' accepted successfully." );
         }
         catch( Exception ex )
@@ -145,7 +152,8 @@ public class FamilyScreenController : BasicScreenController
         try
         {
             await ApiUtils.CreateFamily( familyName[0] );
-            await FamilyUtils.FetchPlayerFamilies();
+            await DoApiCalls();
+            UpdateApiInfo();
             OnPopUpCloseButtonClicked();
             Debug.Log( $"Family '{familyName}' created successfully." );
         }

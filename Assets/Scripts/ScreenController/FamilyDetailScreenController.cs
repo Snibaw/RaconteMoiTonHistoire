@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -34,8 +35,10 @@ public class FamilyDetailScreenController : BasicScreenController
     [ SerializeField ] private ConfirmationPopUp removeMemberPopUp;
     [ SerializeField ] private TextInputPopUp inviteInFamilyPopUp;
     
-    private Family familyLastShown = new Family();
-    private bool isOwner;
+    private ObjectPool<AnswerSearchRef> answerSearchRefPool;
+    private ObjectPool<MemberRef> memberRefPool;
+    
+    private bool isPlayerTheFamilyOwner;
 
     public static FamilyDetailScreenController Instance { get; private set; }
 
@@ -43,86 +46,80 @@ public class FamilyDetailScreenController : BasicScreenController
     {
         base.Init();
         Instance = this;
-        RefreshPageIfNeeded();
-        ToggleSouvenirMenu( true );
+        
+        answerSearchRefPool = new ObjectPool<AnswerSearchRef>(answerRefPrefab, souvenirsContainer);
+        memberRefPool =  new ObjectPool<MemberRef>(memberRefPrefab, membersContainer);
+        
+        foreach( Transform answer in souvenirsContainer )
+        {
+            Destroy( answer.gameObject );
+        }
+        
+        foreach( Transform member in membersContainer )
+        {
+            Destroy( member.gameObject );
+        }
+        
+        leaveFamilyPopUp.Hide();
+        inviteInFamilyPopUp.Hide();
+        removeMemberPopUp.Hide();
+    }
+    
+    protected override void OnShow()
+    {
+        base.OnShow();
         
         leaveFamilyPopUp.Hide();
         inviteInFamilyPopUp.Hide();
         removeMemberPopUp.Hide();
     }
 
-    private void RefreshPageIfNeeded()
+    protected override void UpdateStaticInfo()
     {
-        if( FamilyUtils.CurrentFamily == null ) return;
-
         familyName.text = FamilyUtils.CurrentFamily.Name;
-        
+        isPlayerTheFamilyOwner = FamilyUtils.CurrentFamily.OwnerId == UserUtils.Player.Id;
+    }
 
-        if( FamilyUtils.CurrentFamily.Members == null )
-        {
-            numberOfMembers.text = "0";
-            numberOfPagesWritten.text = "0";
-            numberOfDaysSinceCreation.text = "0";
-            CleanContainers();
-            return;
-        }
-        
-        isOwner = FamilyUtils.CurrentFamily.OwnerId == UserUtils.Player.Id;
+    protected override void UpdateApiInfo()
+    {
         numberOfMembers.text = FamilyUtils.CurrentFamily.Members?.Count.ToString();
         numberOfPagesWritten.text = QuestionUtils.GetTotalNumberOfAnswersInFamily( FamilyUtils.CurrentFamily ).ToString();
-        numberOfDaysSinceCreation.text = "999";
-
-        if( familyLastShown == FamilyUtils.CurrentFamily ) return;
-
-        familyLastShown = FamilyUtils.CurrentFamily;
-
-        CleanContainers();
+        numberOfDaysSinceCreation.text = "???";
+        
         CreateSouvenirsContainers();
         CreateMembersContainers();
         ToggleSouvenirMenu( true );
     }
 
-    private void CleanContainers()
+    protected async override Task DoApiCalls()
     {
-        foreach( Transform child in souvenirsContainer )
-        {
-            Destroy(child.gameObject);
-        }
-        
-        foreach( Transform child in membersContainer )
-        {
-            Destroy( child.gameObject );
-        }
+        await FamilyUtils.FetchPlayerFamilies();
+        await QuestionUtils.RefreshAllAnswers();
     }
-
-    protected override void OnShow()
-    {
-        base.OnShow();
-
-        RefreshPageIfNeeded();
-    }
-
+    
     private void CreateSouvenirsContainers()
     {
-        List<Answer> answersInFamily = QuestionUtils.GetLatestAnswersInFamily( FamilyUtils.CurrentFamily, 20 );
-        
-        foreach( Answer answer in answersInFamily )
+        List<Answer> answersInFamily = QuestionUtils.GetLatestAnswersInFamily(FamilyUtils.CurrentFamily, 20);
+        List<AnswerSearchRef> answerRefs = answerSearchRefPool.Get(answersInFamily.Count);
+
+        for (int i = 0; i < answersInFamily.Count; i++)
         {
-            AnswerSearchRef answerRef = Instantiate( answerRefPrefab, souvenirsContainer );
-            answerRef.SetAnswer( answer );
+            answerRefs[i].SetAnswer(answersInFamily[i]);
         }
-        
+
         Utils.RebuildLayout(souvenirsContainer);
     }
     
     private void CreateMembersContainers()
     {
-        foreach( Member member in FamilyUtils.CurrentFamily.Members )
+        List<Member> members = FamilyUtils.CurrentFamily.Members;
+        List<MemberRef> memberRefs = memberRefPool.Get(members.Count);
+
+        for (int i = 0; i < members.Count; i++)
         {
-            MemberRef memberRef = Instantiate( memberRefPrefab, membersContainer );
-            memberRef.SetMember( member, isOwner, UserUtils.Player.Id == member.id );
+            memberRefs[i].SetMember(members[i], isPlayerTheFamilyOwner, UserUtils.Player.Id == members[i].id);
         }
-        
+
         Utils.RebuildLayout(membersContainer);
     }
 
@@ -133,6 +130,7 @@ public class FamilyDetailScreenController : BasicScreenController
         inviteInFamilyButton.onClick.SetListener( OnInviteInFamilyButtonClicked, toggle );
         leaveFamilyButton.onClick.SetListener( OnLeaveFamilyButtonClicked, toggle );
         MemberRef.removeMemberRefClickedEvent.SetListener( OnRemoveMemberRefClicked, toggle );
+        MemberRef.memberRefClickedEvent.SetListener( OnMemberRefButtonClicked, toggle );
         returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
         souvenirMenuButton.onClick.SetListener( OnSouvenirMenuButtonClicked, toggle );
         memberMenuButton.onClick.SetListener( OnMemberMenuButtonClicked, toggle );
@@ -178,6 +176,12 @@ public class FamilyDetailScreenController : BasicScreenController
         ShowLastScreen();
     }
 
+    private void OnMemberRefButtonClicked( Member member )
+    {
+        ProfileScreenController.Instance.OverrideUser( member.id );
+        Show( ProfileScreenController.Instance );
+    }
+    
     private void OnRemoveMemberRefClicked( Member member )
     {
         ToggleListeners( false );

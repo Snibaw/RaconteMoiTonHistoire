@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -33,18 +34,14 @@ public class CategoryScreenController : BasicScreenController
         base.Init();
         Instance = this;
         questionRefPool = new ObjectPool<QuestionRef>(questionRefPrefab, questionsContainer);
-    }
-
-    protected override void OnShow()
-    {
-        base.OnShow();
         
-        UpdateUI();
-
-        InitQuestionRefs();
+        foreach( Transform question in questionsContainer )
+        {
+            Destroy( question.gameObject );
+        }
     }
 
-    private void UpdateUI()
+    protected override void UpdateStaticInfo()
     {
         categoryTitle.text = NavigationUtils.CurrentCategory.Title;
         categoryText.text = NavigationUtils.CurrentCategory.Title;
@@ -53,13 +50,24 @@ public class CategoryScreenController : BasicScreenController
         pageNumberText.text = $"—{categoryNumber}—";
         categoryNumberText.text = "CHAPITRE " + Utils.GetRomanNumber( categoryNumber );
         //TODO : Add categorySubText
+        
+        percentageAnswersText.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
+        percentageAnswersImage.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
+    }
 
+    protected override void UpdateApiInfo()
+    {
         int percentage = ( int )Math.Floor( QuestionUtils.GetPercentageOfAnswersInCategory( NavigationUtils.CurrentCategory ) );
         percentageAnswersImage.fillAmount = percentage / 100f;
         percentageAnswersText.text = percentage + "%";
         percentageAnswersSubText.text = NavigationUtils.CurrentCategory.GetNumberOfQuestionsAnsweredByPlayer() + "/" + NavigationUtils.CurrentCategory.NumberOfQuestions;
-        percentageAnswersText.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
-        percentageAnswersImage.color = NavigationUtils.CurrentCategory.IconBackgroundColor;
+
+        InitQuestionRefs();
+    }
+
+    protected async override Task DoApiCalls()
+    {
+        await QuestionUtils.RefreshAllAnswers();
     }
 
     private void InitQuestionRefs()
@@ -84,10 +92,7 @@ public class CategoryScreenController : BasicScreenController
 
     private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
     {
-        if( question != null ) // Only daily question
-        {
-            NavigationUtils.CurrentQuestion = question;
-        }
+        NavigationUtils.CurrentQuestion = question;
         
         NavigationUtils.SetNavigationType(navigation_type, question == null);
         

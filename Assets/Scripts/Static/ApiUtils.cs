@@ -486,8 +486,9 @@ public static class ApiUtils
                 Debug.Log("CreateTestUser response: " + json);
 
                 UserDto userDto = JsonUtility.FromJson<UserDto>(json);
-
-                return new User(userDto);
+                User newUser = new User(userDto);
+                newUser.Avatar = UserUtils.GetUserAvatar(newUser.Id);
+                return newUser;
             }
             catch (Exception e)
             {
@@ -535,8 +536,9 @@ public static class ApiUtils
                 Debug.Log("GetUserInfo response: " + responseJson);
 
                 UserDto userDto = JsonUtility.FromJson<UserDto>(responseJson);
-
-                return new User(userDto);
+                User user = new User(userDto);
+                user.Avatar = UserUtils.GetUserAvatar(user.Id);
+                return user;
             }
             catch (Exception e)
             {

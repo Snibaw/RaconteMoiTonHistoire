@@ -63,27 +63,34 @@ public static class QuestionUtils
 
     public async static Task RefreshAllAnswers()
     {
-        if(!await FetchAnswers())
+        try
         {
-            Debug.LogWarning( "FetchAllAnswers encountered errors during data fetching." );
-            return;
-        }
-        
-        answers.Clear();
-        questionAnswerMap.Clear();
-        
-        foreach( Answer answer in answerList )
-        {
-            if( !questions.TryGetValue( answer.QuestionId, out Question question ) )
+            if(!await FetchAnswers())
             {
-                Debug.LogWarning( $"Answer {answer.Id} has no valid question (QuestionId: {answer.QuestionId}). Skipping." );
-                continue;
+                Debug.LogWarning( "FetchAllAnswers encountered errors during data fetching." );
+                return;
             }
-            answer.Question = question;
-            answers[ answer.Id ] = answer;
-        }
+        
+            answers.Clear();
+            questionAnswerMap.Clear();
+        
+            foreach( Answer answer in answerList )
+            {
+                if( !questions.TryGetValue( answer.QuestionId, out Question question ) )
+                {
+                    Debug.LogWarning( $"Answer {answer.Id} has no valid question (QuestionId: {answer.QuestionId}). Skipping." );
+                    continue;
+                }
+                answer.Question = question;
+                answers[ answer.Id ] = answer;
+            }
 
-        RefreshQuestionsAnswersLink();
+            RefreshQuestionsAnswersLink();
+        }
+        catch( Exception e )
+        {
+            Debug.LogError( "Error while refreshing answers: " + e.Message );
+        }
     }
 
     private static void ClearAllQuestionData()
@@ -230,10 +237,12 @@ public static class QuestionUtils
     {
         return Answers.Count;
     }
+
+    public static int GetTotalPlayerAnswers() => GetTotalUserAnswers( UserUtils.Player.Id );
     
-    public static int GetTotalPlayerAnswers()
+    public static int GetTotalUserAnswers(int id)
     {
-        return Answers.Values.Count( answer => answer.UserId == UserUtils.Player.Id );
+        return Answers.Values.Count( answer => answer.UserId == id);
     }
     
     public static int GetPlayerAnswers()

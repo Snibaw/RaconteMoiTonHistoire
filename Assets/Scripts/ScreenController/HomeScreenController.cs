@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -31,26 +32,19 @@ public class HomeScreenController : BasicScreenController
         InitCategoryRefs();
     }
 
-    protected async override void OnShow()
+    protected override void UpdateStaticInfo()
     {
-        base.OnShow();
+        
+    }
 
-        try
-        {
-            await QuestionUtils.RefreshAllAnswers();
-        }
-        catch( Exception e )
-        {
-            Debug.LogError( "Error while refreshing answers: " + e.Message );
-        }
-
+    protected override void UpdateApiInfo()
+    {
         welcomeText.text = string.Format( welcomeTextPattern, UserUtils.Player.GetFullName() );
         totalFamilyAnswersText.text = QuestionUtils.GetTotalFamilyAnswers().ToString();
-        
         int totalPlayerAnswersCount = QuestionUtils.GetTotalPlayerAnswers();
         totalPlayerAnswersText.text = string.Format( subTitlePattern, totalPlayerAnswersCount, QuestionUtils.GetTotalQuestionsCount() );
-        
-        int percentage = ( int )Math.Floor(QuestionUtils.GetTotalPlayerAnswersPercentage());
+
+        int percentage = ( int )Math.Floor( QuestionUtils.GetTotalPlayerAnswersPercentage() );
         totalPlayerAnswersPercentageText.text = percentage + "%";
         totalPlayerAnswersSlider.fillAmount = percentage / 100f;
         
@@ -58,7 +52,7 @@ public class HomeScreenController : BasicScreenController
         bool isDailyAnswered = QuestionUtils.DailyQuestion.IsAnsweredByPlayer();
         answeredDailyQuestionRef.transform.parent.gameObject.SetActive( isDailyAnswered );
         dailyQuestionRef.transform.parent.gameObject.SetActive( !isDailyAnswered );
-
+        
         if( isDailyAnswered )
         {
             dailyQuestionRef.SetQuestion( QuestionUtils.DailyQuestion );
@@ -69,6 +63,11 @@ public class HomeScreenController : BasicScreenController
         }
     }
 
+    protected async override Task DoApiCalls()
+    {
+        await QuestionUtils.RefreshAllAnswers();
+    }
+    
     protected override void ToggleListeners( bool toggle )
     {
         base.ToggleListeners( toggle );
