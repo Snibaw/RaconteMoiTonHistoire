@@ -9,7 +9,6 @@ public class User
     public string FirstName { get; set; } = "Unknown FirstName";
     public string LastName { get; set; } = "Unknown LastName";
     public Sprite Avatar { get; set; } = null;
-    public bool IsSynced { get; set; } = true;
     
     public User() {}
 
@@ -19,14 +18,6 @@ public class User
         Email = user_dto.email;
         FirstName = user_dto.firstname;
         LastName = user_dto.lastname;
-    }
-    
-    public User(UserSave user_save)
-    {
-        Id = user_save.data.id;
-        Email = user_save.data.email;
-        FirstName = user_save.data.firstname;
-        LastName = user_save.data.lastname;
     }
     
     public UserDto ToDto()

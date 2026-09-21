@@ -14,8 +14,6 @@ public class Category
     // Not DTO
     public int NumberOfQuestions { get; set; } = 0;
     
-    public bool IsSynced { get; set; } = true;
-    
     public Category() {}
 
     public Category( CategoryDto category_dto )
@@ -26,17 +24,6 @@ public class Category
         IconBackgroundColor = Utils.HexToColor( category_dto.iconBackgroundColor );
         PageBackgroundColor = Utils.HexToColor( category_dto.pageBackgroundColor );
         LastUpdated = category_dto.lastUpdated;
-    }
-    
-    public Category(CategorySave category_save)
-    {
-        Id = category_save.data.id;
-        Title = category_save.data.title;
-        Icon = Utils.Base64ToSprite( category_save.data.name );
-        IconBackgroundColor = Utils.HexToColor( category_save.data.iconBackgroundColor );
-        PageBackgroundColor = Utils.HexToColor( category_save.data.pageBackgroundColor );
-        LastUpdated = category_save.data.lastUpdated;
-        IsSynced = category_save.needSync;
     }
 
     public int GetNumberOfQuestionsAnsweredByPlayer()

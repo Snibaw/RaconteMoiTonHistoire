@@ -106,8 +106,6 @@ public class FamilyDetailScreenController : BasicScreenController
         {
             answerRefs[i].SetAnswer(answersInFamily[i]);
         }
-
-        Utils.RebuildLayout(souvenirsContainer);
     }
     
     private void CreateMembersContainers()
@@ -119,8 +117,6 @@ public class FamilyDetailScreenController : BasicScreenController
         {
             memberRefs[i].SetMember(members[i], isPlayerTheFamilyOwner, UserUtils.Player.Id == members[i].id);
         }
-
-        Utils.RebuildLayout(membersContainer);
     }
 
     protected override void ToggleListeners( bool toggle )

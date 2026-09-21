@@ -102,8 +102,6 @@ public class QuestionScreenController : BasicScreenController
         }
 
         separatorAnswer.gameObject.SetActive(isAnsweredByFamily);
-
-        Utils.RebuildLayout(answersContainer);
     }
 
     protected override void ToggleListeners( bool toggle )

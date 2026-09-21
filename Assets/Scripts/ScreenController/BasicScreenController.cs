@@ -7,6 +7,7 @@ using UnityEngine.UI;
 public abstract class BasicScreenController : MonoBehaviour
 {
     [ SerializeField ] protected ScrollRect scrollRect;
+    [ SerializeField ] protected RectTransform transformToRebuild;
         
     private static Stack<BasicScreenController> navigationStack = new Stack<BasicScreenController>();
     
@@ -116,14 +117,15 @@ public abstract class BasicScreenController : MonoBehaviour
         scrollRect.verticalNormalizedPosition = 1f;
         UpdateStaticInfo();
         UpdateApiInfo();
+        Utils.RebuildLayout( transformToRebuild );
         
         gameObject.SetActive( true );
         ToggleListeners( true );
         
         await DoApiCalls();
         UpdateApiInfo();
-        
-        
+
+        Utils.RebuildLayout( transformToRebuild );
     }
 
     protected virtual void OnHide()

@@ -53,7 +53,6 @@ public class FamilyScreenController : BasicScreenController
     {
         CreateFamilyInvitationsContainers();
         CreateFamiliesContainers();
-        Utils.RebuildLayout(familiesContainer);
     }
 
     protected async override Task DoApiCalls()

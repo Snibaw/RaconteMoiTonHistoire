@@ -105,7 +105,5 @@ public class HomeScreenController : BasicScreenController
             CategoryRef categoryRef = Instantiate( categoryRefPrefab, categoriesContainer );
             categoryRef.SetCategory( category );
         }
-        
-        Utils.RebuildLayout(categoriesContainer);
     }
 }

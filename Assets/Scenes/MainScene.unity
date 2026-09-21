@@ -49411,6 +49411,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FamilyScreenController
   scrollRect: {fileID: 333916489}
+  transformToRebuild: {fileID: 1271470120}
   ScreenType: 3
   isFirstScreenOfType: 1
   createFamilyButton: {fileID: 1260527}
@@ -102214,6 +102215,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProfileScreenController
   scrollRect: {fileID: 1151942334}
+  transformToRebuild: {fileID: 198853170}
   ScreenType: 5
   isFirstScreenOfType: 1
   avatarImage: {fileID: 1588696302}
@@ -188251,6 +188253,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CategoryScreenController
   scrollRect: {fileID: 2070934678170018321}
+  transformToRebuild: {fileID: 5374482484438961335}
   ScreenType: 1
   isFirstScreenOfType: 0
   returnButton: {fileID: 312026106}
@@ -216006,6 +216009,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuestionScreenController
   scrollRect: {fileID: 657396662}
+  transformToRebuild: {fileID: 439038605}
   ScreenType: 1
   isFirstScreenOfType: 0
   returnButton: {fileID: 1693480497}
@@ -229927,6 +229931,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchScreenController
   scrollRect: {fileID: 536897170}
+  transformToRebuild: {fileID: 1322269042}
   ScreenType: 2
   isFirstScreenOfType: 1
   searchInputField: {fileID: 1168052203}
@@ -258155,6 +258160,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FamilyDetailScreenController
   scrollRect: {fileID: 1494433598}
+  transformToRebuild: {fileID: 75465439}
   ScreenType: 3
   isFirstScreenOfType: 0
   returnButton: {fileID: 1867842948}
@@ -267781,6 +267787,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleScreenController
   scrollRect: {fileID: 259158592039372331}
+  transformToRebuild: {fileID: 6174496781886875789}
   ScreenType: 1
   isFirstScreenOfType: 1
   welcomeText: {fileID: 5868615063352584638}

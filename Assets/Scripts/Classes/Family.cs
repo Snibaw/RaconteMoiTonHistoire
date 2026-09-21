@@ -13,7 +13,6 @@ public class Family
     // Not DTO
     public int NumberOfMembers { get; set; } = 0;
     public string NameOfMembers { get; set; } = "Unknown Members";
-    public bool IsSynced { get; set; } = true;
     
     public Family() {}
 
@@ -23,15 +22,6 @@ public class Family
         Name = family_dto.name;
         OwnerId = family_dto.ownerId;
         Members = family_dto.members;
-    }
-    
-    public Family(FamilySave family_save)
-    {
-        Id = family_save.data.id;
-        Name = family_save.data.name;
-        OwnerId = family_save.data.ownerId;
-        Members = family_save.data.members;
-        IsSynced = family_save.needSync;
     }
 
     public int NumberOfAnswersInFamily()

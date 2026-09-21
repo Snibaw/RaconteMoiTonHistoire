@@ -11,7 +11,6 @@ public class Answer
     public Question Question { get; set; } = null;
     public int UserId { get; set; } = -1;
     public string UserName { get; set; } = "Unknown Player";
-    public bool NeedSync { get; set; } = false;
     
     public Answer() {}
     
@@ -23,17 +22,6 @@ public class Answer
         QuestionId = answer_dto.questionId;
         UserId = answer_dto.userId;
         UserName = answer_dto.userName;
-    }
-    
-    public Answer( AnswerSave answer_save )
-    {
-        Id = answer_save.data.id;
-        FullText = answer_save.data.allText; ;
-        LastUpdated = answer_save.data.lastUpdated;
-        NeedSync = answer_save.needSync;
-        QuestionId = answer_save.data.questionId;
-        UserId = answer_save.data.userId;
-        UserName = answer_save.data.userName;
     }
 
     public AnswerDto ToDto()

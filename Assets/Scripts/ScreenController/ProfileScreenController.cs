@@ -115,8 +115,6 @@ public class ProfileScreenController : BasicScreenController
         {
             answerRefs[i].SetAnswer(answers[i]);
         }
-
-        Utils.RebuildLayout(souvenirsContainer);
     }
     
     private void OnRenameButtonClicked()

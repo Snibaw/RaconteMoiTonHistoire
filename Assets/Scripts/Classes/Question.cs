@@ -11,8 +11,6 @@ public class Question
 
     public Category Category { get; set; } = null;
 
-    public bool NeedSync { get; set; } = false;
-
     public Question() { }
 
     public Question( QuestionDto question_dto )
@@ -22,17 +20,6 @@ public class Question
         FullTitle = question_dto.fullTitle;
         CategoryId = question_dto.categoryId;
         LastUpdated = question_dto.lastUpdated;
-    }
-
-    public Question( QuestionSave question_save )
-    {
-        Id = question_save.data.id;
-        ShortTitle = question_save.data.shortTitle;
-        FullTitle = question_save.data.fullTitle;
-        CategoryId = question_save.data.categoryId;
-        LastUpdated = question_save.data.lastUpdated;
-        NeedSync = question_save.needSync;
-        
     }
     
     public int GetNumberOfAnswers()
