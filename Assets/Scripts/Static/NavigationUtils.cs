@@ -114,7 +114,7 @@ public static class NavigationUtils
         switch( navigation_type )
         {
             case EQuestionNavigationType.CATEGORY:
-                return QuestionUtils.CategoryQuestionMap[ CurrentCategory ];
+                return QuestionUtils.CategoryQuestionMap[ CurrentCategory.Id ];
 
             case EQuestionNavigationType.NONE:
                 return new List<Question>

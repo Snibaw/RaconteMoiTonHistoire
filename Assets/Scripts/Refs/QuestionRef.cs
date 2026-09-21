@@ -27,7 +27,7 @@ public class QuestionRef : QuestionButton
         currentQuestion = question;
         questionText.text = question.FullTitle;
         
-        pageNumberText.text = $"p.{QuestionUtils.GetIndexOfQuestion(question) + 1}";
+        pageNumberText.text = $"p.{QuestionUtils.GetIndexOfQuestion(question.Id) + 1}";
 
         if( NavigationUtils.CurrentCategory != null ) // Not independent question
         {
@@ -41,7 +41,7 @@ public class QuestionRef : QuestionButton
     private void UpdateUI()
     {
         //TODO : Ajouter le bon nombre d'answers QuestionUtils.GetNumberOfAnswersInFamily(currentQuestion).ToString() + un asnwer Display;
-        Answer answer = QuestionUtils.GetPlayerAnswer( currentQuestion );
+        Answer answer = QuestionUtils.GetPlayerAnswer( currentQuestion.Id );
         bool isAnswered = answer != null && !string.IsNullOrEmpty( answer.FullText );
         answerText.gameObject.SetActive( isAnswered );
         answerText.text = isAnswered ? answer.FullText : string.Empty;

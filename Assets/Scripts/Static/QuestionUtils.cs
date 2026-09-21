@@ -10,8 +10,8 @@ public static class QuestionUtils
     private static Dictionary<int, Category> categories = new Dictionary<int, Category>();
     private static Dictionary<int, Question> questions = new Dictionary<int, Question>();
     private static Dictionary<int, Answer> answers = new Dictionary<int, Answer>();
-    private static Dictionary<Category, List<Question>> categoryQuestionMap = new Dictionary<Category, List<Question>>();
-    private static Dictionary<Question, List<Answer>> questionAnswerMap = new Dictionary<Question, List<Answer>>();
+    private static Dictionary<int, List<Question>> categoryQuestionMap = new Dictionary<int, List<Question>>();
+    private static Dictionary<int, List<Answer>> questionAnswerMap = new Dictionary<int, List<Answer>>();
     
     private static List<Category> categoryList = new List<Category>();
     private static List<Question> questionList = new List<Question>();
@@ -24,8 +24,8 @@ public static class QuestionUtils
     public static Dictionary<int, Category> Categories => categories;
     public static Dictionary<int, Question> Questions => questions;
     public static Dictionary<int, Answer> Answers => answers;
-    public static Dictionary<Category, List<Question>> CategoryQuestionMap => categoryQuestionMap;
-    public static Dictionary<Question, List<Answer>> QuestionAnswerMap => questionAnswerMap;
+    public static Dictionary<int, List<Question>> CategoryQuestionMap => categoryQuestionMap;
+    public static Dictionary<int, List<Answer>> QuestionAnswerMap => questionAnswerMap;
 
     public static Question DailyQuestion
     {
@@ -182,12 +182,12 @@ public static class QuestionUtils
     {
         foreach( Question question in Questions.Values )
         {
-            if( !categoryQuestionMap.ContainsKey( question.Category ) )
+            if( !categoryQuestionMap.ContainsKey( question.Category.Id ) )
             {
-                categoryQuestionMap[ question.Category ] = new List<Question>();
+                categoryQuestionMap[ question.Category.Id ] = new List<Question>();
             }
 
-            categoryQuestionMap[ question.Category ].Add( question );
+            categoryQuestionMap[ question.Category.Id ].Add( question );
 
             //Add to number of questions in category
             question.Category.NumberOfQuestions++;
@@ -198,12 +198,12 @@ public static class QuestionUtils
     {
         foreach( Answer answer in Answers.Values )
         {
-            if( !questionAnswerMap.ContainsKey( answer.Question ) )
+            if( !questionAnswerMap.ContainsKey( answer.Question.Id ) )
             {
-                questionAnswerMap[ answer.Question ] = new List<Answer>();
+                questionAnswerMap[ answer.Question.Id ] = new List<Answer>();
             }
 
-            questionAnswerMap[ answer.Question ].Add( answer );
+            questionAnswerMap[ answer.Question.Id ].Add( answer );
         }
     }
 
@@ -250,12 +250,11 @@ public static class QuestionUtils
         return Answers.Values.Count( answer => answer.UserId == UserUtils.Player.Id );
     }
     
-    public static Answer GetPlayerAnswer( Question question )
+    public static Answer GetPlayerAnswer( int questionId )
     {
-        if( question == null ) return null;
-        if( !QuestionAnswerMap.ContainsKey( question )) return null;
+        if( !QuestionAnswerMap.ContainsKey( questionId )) return null;
         
-        return QuestionAnswerMap[ question ].FirstOrDefault( answer => answer.UserId == UserUtils.Player.Id );
+        return QuestionAnswerMap[ questionId ].FirstOrDefault( answer => answer.UserId == UserUtils.Player.Id );
     }
 
     public static decimal GetTotalPlayerAnswersPercentage()
@@ -272,30 +271,29 @@ public static class QuestionUtils
         return Questions.Count;
     }
 
-    public static int GetIndexOfCategory( Category currentCategory )
+    public static int GetIndexOfCategory( int categoryId )
     {
-        if( currentCategory == null ) return 0;
-        return categoryList.IndexOf( currentCategory );
+        if( !Categories.ContainsKey( categoryId )) return -1;
+        return CategoryList.IndexOf( Categories[ categoryId ] );
     }
     
-    public static int GetIndexOfQuestion( Question currentQuestion )
+    public static int GetIndexOfQuestion( int questionId )
     {
-        if( currentQuestion == null ) return 0;
-        return CategoryQuestionMap[ currentQuestion.Category ].IndexOf( currentQuestion );
+        if( !Questions.ContainsKey( questionId )) return -1;
+        return QuestionList.IndexOf( Questions[ questionId ] );
     }
     
-    public static int GetIndexOfAnswer( Answer currentAnswer )
+    public static int GetIndexOfAnswer( int answerId )
     {
-        if( currentAnswer == null ) return 0;
-        return QuestionAnswerMap[ currentAnswer.Question ].IndexOf( currentAnswer );
+        if( !Answers.ContainsKey( answerId )) return -1;
+        return AnswerList.IndexOf( Answers[ answerId ] );
     }
 
-    public static Answer GetFirstAnswerInFamily( Question currentQuestion )
+    public static Answer GetFirstAnswerInFamily( int questionId )
     {
-        if( currentQuestion == null ) return null;
-        if( !QuestionAnswerMap.ContainsKey( currentQuestion )) return null;
+        if( !QuestionAnswerMap.ContainsKey( questionId )) return null;
 
-        return QuestionAnswerMap[ currentQuestion ].FirstOrDefault();
+        return QuestionAnswerMap[ questionId ].FirstOrDefault();
     }
 
     public static List<Answer> GetLatestAnswers( int maxSearchResults )
@@ -313,8 +311,9 @@ public static class QuestionUtils
         return latestAnswers;
     }
     
-    public static List<Answer> GetLatestAnswersInFamily( Family family, int maxSearchResults )
+    public static List<Answer> GetLatestAnswersInFamily( int familyId, int maxSearchResults )
     {
+        Family family = FamilyUtils.Families.FirstOrDefault( f => f.Id == familyId );
         if( family?.Members == null || family.Members.Count == 0 ) return new List<Answer>();
         
         List<int> memberIds = family.Members.Select(member => member.id).ToList();
@@ -341,8 +340,9 @@ public static class QuestionUtils
         return results;
     }
     
-    public static int GetTotalNumberOfAnswersInFamily( Family family )
+    public static int GetTotalNumberOfAnswersInFamily( int familyId )
     {
+        Family family = FamilyUtils.Families.FirstOrDefault( f => f.Id == familyId );
         if( family?.Members == null || family.Members.Count == 0 ) return 0;
         
         List<int> memberIds = family.Members.Select(member => member.id).ToList();

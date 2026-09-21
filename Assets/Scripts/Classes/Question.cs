@@ -24,15 +24,11 @@ public class Question
     
     public int GetNumberOfAnswers()
     {
-        if( !QuestionUtils.QuestionAnswerMap.ContainsKey( this )) return 0;
-        
-        return QuestionUtils.QuestionAnswerMap[ this ].Count;
+        return !QuestionUtils.QuestionAnswerMap.ContainsKey( Id ) ? 0 : QuestionUtils.QuestionAnswerMap[ Id ].Count;
     }
 
     public bool IsAnsweredByPlayer()
     {
-        if( !QuestionUtils.QuestionAnswerMap.ContainsKey( this )) return false;
-        
-        return QuestionUtils.QuestionAnswerMap[ this ].Any( answer => answer.UserId == UserUtils.Player.Id );
+        return QuestionUtils.QuestionAnswerMap.ContainsKey( Id ) && QuestionUtils.QuestionAnswerMap[ Id ].Any( answer => answer.UserId == UserUtils.Player.Id );
     }
 }

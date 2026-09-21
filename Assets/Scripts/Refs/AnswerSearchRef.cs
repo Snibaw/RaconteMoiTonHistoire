@@ -38,7 +38,7 @@ public class AnswerSearchRef : QuestionButton
         currentAnswer = answer;
         currentQuestion = answer.Question;
         questionText.text = answer.Question.FullTitle;
-        pageNumberText.text = $"ch.{QuestionUtils.GetIndexOfCategory(answer.Question.Category) + 1} - p.{QuestionUtils.GetIndexOfQuestion(answer.Question) + 1}";
+        pageNumberText.text = $"ch.{QuestionUtils.GetIndexOfCategory(answer.Question.Category.Id) + 1} - p.{QuestionUtils.GetIndexOfQuestion(answer.Question.Id) + 1}";
         backgroundBorderImage.color = answer.Question.Category.IconBackgroundColor;
         answeredImage.color = answer.Question.Category.IconBackgroundColor;
 

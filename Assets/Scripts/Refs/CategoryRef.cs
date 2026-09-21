@@ -39,7 +39,7 @@ public class CategoryRef : MonoBehaviour
 
     public void SetCategory( Category category)
     {
-        categoryNumberText.text = "CHAPITRE " + Utils.GetRomanNumber(QuestionUtils.GetIndexOfCategory(category) + 1);
+        categoryNumberText.text = "CHAPITRE " + Utils.GetRomanNumber(QuestionUtils.GetIndexOfCategory(category.Id) + 1);
         currentCategory = category;
         categoryText.text = category.Title;
         categoryBackgroundBorder.color = category.IconBackgroundColor;

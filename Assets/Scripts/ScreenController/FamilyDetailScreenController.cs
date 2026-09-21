@@ -83,7 +83,7 @@ public class FamilyDetailScreenController : BasicScreenController
     protected override void UpdateApiInfo()
     {
         numberOfMembers.text = FamilyUtils.CurrentFamily.Members?.Count.ToString();
-        numberOfPagesWritten.text = QuestionUtils.GetTotalNumberOfAnswersInFamily( FamilyUtils.CurrentFamily ).ToString();
+        numberOfPagesWritten.text = QuestionUtils.GetTotalNumberOfAnswersInFamily( FamilyUtils.CurrentFamily.Id ).ToString();
         numberOfDaysSinceCreation.text = "???";
         
         CreateSouvenirsContainers();
@@ -99,7 +99,7 @@ public class FamilyDetailScreenController : BasicScreenController
     
     private void CreateSouvenirsContainers()
     {
-        List<Answer> answersInFamily = QuestionUtils.GetLatestAnswersInFamily(FamilyUtils.CurrentFamily, 20);
+        List<Answer> answersInFamily = QuestionUtils.GetLatestAnswersInFamily(FamilyUtils.CurrentFamily.Id, 20);
         List<AnswerSearchRef> answerRefs = answerSearchRefPool.Get(answersInFamily.Count);
 
         for (int i = 0; i < answersInFamily.Count; i++)

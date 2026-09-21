@@ -46,7 +46,7 @@ public class CategoryScreenController : BasicScreenController
         categoryTitle.text = NavigationUtils.CurrentCategory.Title;
         categoryText.text = NavigationUtils.CurrentCategory.Title;
 
-        int categoryNumber = QuestionUtils.GetIndexOfCategory( NavigationUtils.CurrentCategory ) + 1;
+        int categoryNumber = QuestionUtils.GetIndexOfCategory( NavigationUtils.CurrentCategory.Id ) + 1;
         pageNumberText.text = $"—{categoryNumber}—";
         categoryNumberText.text = "CHAPITRE " + Utils.GetRomanNumber( categoryNumber );
         //TODO : Add categorySubText
@@ -72,7 +72,7 @@ public class CategoryScreenController : BasicScreenController
 
     private void InitQuestionRefs()
     {
-        List<Question> questions = QuestionUtils.CategoryQuestionMap[NavigationUtils.CurrentCategory];
+        List<Question> questions = QuestionUtils.CategoryQuestionMap[NavigationUtils.CurrentCategory.Id];
         List<QuestionRef> questionRefs = questionRefPool.Get(questions.Count);
 
         for (int i = 0; i < questions.Count; i++)

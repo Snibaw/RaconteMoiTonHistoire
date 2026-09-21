@@ -28,9 +28,7 @@ public class Category
 
     public int GetNumberOfQuestionsAnsweredByPlayer()
     {
-        if( !QuestionUtils.CategoryQuestionMap.ContainsKey( this )) return 0;
-        
-        return QuestionUtils.CategoryQuestionMap[this].Count( question => question.IsAnsweredByPlayer() );
+        return !QuestionUtils.CategoryQuestionMap.ContainsKey( Id ) ? 0 : QuestionUtils.CategoryQuestionMap[Id].Count( question => question.IsAnsweredByPlayer() );
     }
 
 }

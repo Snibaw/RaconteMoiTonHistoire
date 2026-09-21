@@ -50,6 +50,6 @@ public class AnswerRef : MonoBehaviour
         avatarImage.sprite = user.Avatar;
         dateText.text = Utils.FormatDateToReadableString(currentAnswer.LastUpdated);
         answerText.text = currentAnswer.FullText;
-        pageNumberText.text = $"§.{QuestionUtils.GetIndexOfAnswer(currentAnswer) + 1}";
+        pageNumberText.text = $"§.{QuestionUtils.GetIndexOfAnswer(currentAnswer.Id) + 1}";
     }
 }

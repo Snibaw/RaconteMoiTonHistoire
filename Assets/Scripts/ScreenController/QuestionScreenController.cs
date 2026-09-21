@@ -45,11 +45,11 @@ public class QuestionScreenController : BasicScreenController
     protected override void UpdateStaticInfo()
     {
         categoryText.text = NavigationUtils.CurrentCategory.Title;
-        int questionNumber = QuestionUtils.GetIndexOfQuestion( NavigationUtils.CurrentQuestion ) + 1;
+        int questionNumber = QuestionUtils.GetIndexOfQuestion( NavigationUtils.CurrentQuestion.Id ) + 1;
         questionPageNumberText.text = $"p.{questionNumber}";
         footPageNumberText.text = $"—{questionNumber}—";
         
-        int categoryNumber = QuestionUtils.GetIndexOfCategory( NavigationUtils.CurrentCategory ) + 1;
+        int categoryNumber = QuestionUtils.GetIndexOfCategory( NavigationUtils.CurrentCategory.Id ) + 1;
         categoryNumberText.text = "CHAPITRE " + Utils.GetRomanNumber( categoryNumber );
         
         questionText.text = NavigationUtils.CurrentQuestion.FullTitle;
@@ -60,7 +60,7 @@ public class QuestionScreenController : BasicScreenController
         UserUtils.SetPlayerText( nameText, avatarText );
         avatarImage.sprite = UserUtils.Player.Avatar;
         
-        playerAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion );
+        playerAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion.Id );
         if(playerAnswer == null)
         {
             answerInputField.text = "";
@@ -68,7 +68,7 @@ public class QuestionScreenController : BasicScreenController
         }
         else
         {
-            answerInputField.text = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion )?.FullText ?? "";
+            answerInputField.text = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion.Id )?.FullText ?? "";
             dateText.text = Utils.FormatDateToReadableString( playerAnswer.LastUpdated );
         }
 
@@ -84,14 +84,14 @@ public class QuestionScreenController : BasicScreenController
     {
         bool isAnsweredByFamily = false;
 
-        if (!QuestionUtils.QuestionAnswerMap.ContainsKey(NavigationUtils.CurrentQuestion) || QuestionUtils.QuestionAnswerMap[NavigationUtils.CurrentQuestion].Count == 0)
+        if (!QuestionUtils.QuestionAnswerMap.ContainsKey(NavigationUtils.CurrentQuestion.Id) || QuestionUtils.QuestionAnswerMap[NavigationUtils.CurrentQuestion.Id].Count == 0)
         {
             answerRefPool.Get(0);
             separatorAnswer.gameObject.SetActive(false);
             return;
         }
 
-        List<Answer> answers = QuestionUtils.QuestionAnswerMap[NavigationUtils.CurrentQuestion];
+        List<Answer> answers = QuestionUtils.QuestionAnswerMap[NavigationUtils.CurrentQuestion.Id];
         if(playerAnswer != null) answers.RemoveAll(answer => answer.UserId == playerAnswer.UserId);
         List<AnswerRef> answerRefs = answerRefPool.Get(answers.Count);
 
@@ -127,11 +127,10 @@ public class QuestionScreenController : BasicScreenController
         }
 
         bool wasAnswerCreated = false;
-        Answer currentAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion );
 
-        if( currentAnswer == null )
+        if( playerAnswer == null )
         {
-            currentAnswer = new Answer()
+            playerAnswer = new Answer()
             {
                 Id = -int.Parse( DateTime.Now.ToString( "HHmmssfff" ) ),
                 UserId = UserUtils.Player.Id,
@@ -140,31 +139,31 @@ public class QuestionScreenController : BasicScreenController
                 QuestionId = NavigationUtils.CurrentQuestion.Id,
             };
 
-            if( !QuestionUtils.QuestionAnswerMap.ContainsKey( NavigationUtils.CurrentQuestion ) )
+            if( !QuestionUtils.QuestionAnswerMap.ContainsKey( NavigationUtils.CurrentQuestion.Id ) )
             {
-                QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ] = new List<Answer>();
+                QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion.Id ] = new List<Answer>();
             }
 
-            QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Add( currentAnswer );
+            QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion.Id ].Add( playerAnswer );
             wasAnswerCreated = true;
         }
 
-        currentAnswer.FullText = text;
-        currentAnswer.LastUpdated = DateTime.Now.ToString( "yyyy-MM-dd'T'HH:mm:sszzz" );
+        playerAnswer.FullText = text;
+        playerAnswer.LastUpdated = DateTime.Now.ToString( "yyyy-MM-dd'T'HH:mm:sszzz" );
         
         
         try
         {
-            AnswerResponse response = await ApiUtils.PostAnswer( currentAnswer );
+            AnswerResponse response = await ApiUtils.PostAnswer( playerAnswer );
 
             if( response != null )
             {
-                Debug.Log( $"Answer {currentAnswer.Id} synced with server, assigned ID {response.id}, success: {response.success}, app-idd : {response.appId}, updated: {response.updated}" );
-                currentAnswer.Id = response.id;
+                Debug.Log( $"Answer {playerAnswer.Id} synced with server, assigned ID {response.id}, success: {response.success}, app-idd : {response.appId}, updated: {response.updated}" );
+                playerAnswer.Id = response.id;
                 
                 if( wasAnswerCreated )
                 {
-                    QuestionUtils.Answers.TryAdd( currentAnswer.Id, currentAnswer );
+                    QuestionUtils.Answers.TryAdd( playerAnswer.Id, playerAnswer );
                 }
             }
         }
@@ -177,12 +176,12 @@ public class QuestionScreenController : BasicScreenController
 
     private async void DeleteAnswer()
     {
-        Answer currentAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion );
+        Answer currentAnswer = QuestionUtils.GetPlayerAnswer( NavigationUtils.CurrentQuestion.Id );
 
         if( currentAnswer == null )
             return;
 
-        QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Remove( currentAnswer );
+        QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion.Id ].Remove( currentAnswer );
         
         try
         {
