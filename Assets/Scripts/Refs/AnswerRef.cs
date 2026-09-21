@@ -18,10 +18,12 @@ public class AnswerRef : MonoBehaviour
     [ SerializeField ] private TMP_Text answerText;
     [ SerializeField ] private TMP_Text pageNumberText;
     [ SerializeField ] private Button answerButton;
+    [ SerializeField ] private Button profileButton;
 
     private void Start()
     {
         answerButton.onClick.SetListener( OnAnswerButtonClicked, true );
+        profileButton.onClick.SetListener( OnProfileButtonClicked, true );
     }
 
     private void OnEnable()
@@ -35,6 +37,12 @@ public class AnswerRef : MonoBehaviour
     private void OnAnswerButtonClicked()
     {
         answerButtonClickedEvent.Invoke( currentAnswer );
+    }
+    
+    private void OnProfileButtonClicked()
+    {
+        ProfileScreenController.Instance.SetUser( currentAnswer.UserId );
+        BasicScreenController.ShowScreenOfType( EScreenType.PROFILE );
     }
 
     public void SetAnswer( Answer answer )

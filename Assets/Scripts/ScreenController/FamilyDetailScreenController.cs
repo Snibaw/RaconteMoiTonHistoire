@@ -37,6 +37,7 @@ public class FamilyDetailScreenController : BasicScreenController
     
     private ObjectPool<AnswerSearchRef> answerSearchRefPool;
     private ObjectPool<MemberRef> memberRefPool;
+    private int lastFamilyShownId = -1;
     
     private bool isPlayerTheFamilyOwner;
 
@@ -88,7 +89,12 @@ public class FamilyDetailScreenController : BasicScreenController
         
         CreateSouvenirsContainers();
         CreateMembersContainers();
-        ToggleSouvenirMenu( true );
+
+        if( lastFamilyShownId != FamilyUtils.CurrentFamily.Id )
+        {
+            lastFamilyShownId = FamilyUtils.CurrentFamily.Id;
+            ToggleSouvenirMenu( true );
+        }
     }
 
     protected async override Task DoApiCalls()
@@ -174,7 +180,7 @@ public class FamilyDetailScreenController : BasicScreenController
 
     private void OnMemberRefButtonClicked( Member member )
     {
-        ProfileScreenController.Instance.OverrideUser( member.id );
+        ProfileScreenController.Instance.SetUser( member.id );
         Show( ProfileScreenController.Instance );
     }
     

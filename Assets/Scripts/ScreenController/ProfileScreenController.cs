@@ -12,6 +12,7 @@ public class ProfileScreenController : BasicScreenController
     [ SerializeField ] private RectTransform nameParent;
     [ SerializeField ] private TMP_Text nameText;
     [ SerializeField ] private TMP_Text idText;
+    [ SerializeField ] private Button returnButton;
     [ Header( "Stats" ) ]
     [ SerializeField ] private TMP_Text numberOfPagesWritten;
     [ SerializeField ] private TMP_Text numberOfFamilies;
@@ -26,8 +27,7 @@ public class ProfileScreenController : BasicScreenController
     public static ProfileScreenController Instance { get; private set; }
     private ObjectPool<AnswerSearchRef> answerSearchRefPool;
     private User currentUser;
-    private bool overrideUser = false;
-
+    
     public override void Init()
     {
         base.Init();
@@ -69,22 +69,15 @@ public class ProfileScreenController : BasicScreenController
         return Task.CompletedTask; // TODO : Add API calls to fetch user data if needed
     }
 
-    public void OverrideUser( int id )
+    public void SetUser( int id )
     {
         currentUser = UserUtils.GetUserLocalInfo( id );
-        overrideUser = true;
     }
     
     protected override void OnShow()
     {
-        if(overrideUser) 
-        {
-            overrideUser = false;
-        }
-        else
-        {
-            currentUser = UserUtils.Player;
-        }
+        currentUser ??= UserUtils.Player;
+        returnButton.gameObject.SetActive( UserUtils.Player.Id != currentUser.Id );
         
         base.OnShow();
     
@@ -96,6 +89,7 @@ public class ProfileScreenController : BasicScreenController
         base.ToggleListeners( toggle );
         QuestionButton.questionButtonClickedEvent.SetListener( OnQuestionButtonClicked, toggle );
         renameButton.onClick.SetListener( OnRenameButtonClicked, toggle );
+        returnButton.onClick.SetListener( OnReturnButtonClicked, toggle );
     }
 
     private void OnQuestionButtonClicked( Question question, EQuestionNavigationType navigation_type )
@@ -123,6 +117,11 @@ public class ProfileScreenController : BasicScreenController
         renamePopUp.Show();
         renamePopUp.onConfirmButtonClicked.SetListener( OnPopUpConfirmButtonClicked, true );
         renamePopUp.onCloseButtonClicked.SetListener( OnPopUpCloseButtonClicked, true );
+    }
+    
+    private void OnReturnButtonClicked()
+    {
+        ShowLastScreen();
     }
     
     private void OnPopUpCloseButtonClicked()

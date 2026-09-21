@@ -28,6 +28,7 @@ public class MenuElement : MonoBehaviour
 
     private void OnMenuElementClicked()
     {
+        if(screenType == EScreenType.PROFILE) ProfileScreenController.Instance.SetUser( UserUtils.Player.Id );
         BasicScreenController.ShowScreenOfType( screenType );
     }
 
