@@ -92,11 +92,11 @@ public class QuestionScreenController : BasicScreenController
         }
 
         List<Answer> answers = QuestionUtils.QuestionAnswerMap[NavigationUtils.CurrentQuestion];
+        if(playerAnswer != null) answers.RemoveAll(answer => answer.UserId == playerAnswer.UserId);
         List<AnswerRef> answerRefs = answerRefPool.Get(answers.Count);
 
         for (int i = 0; i < answers.Count; i++)
         {
-            if (playerAnswer != null && answers[i].UserId == playerAnswer.UserId) continue;
             answerRefs[i].SetAnswer(answers[i]);
             isAnsweredByFamily = true;
         }
@@ -153,36 +153,28 @@ public class QuestionScreenController : BasicScreenController
 
         currentAnswer.FullText = text;
         currentAnswer.LastUpdated = DateTime.Now.ToString( "yyyy-MM-dd'T'HH:mm:sszzz" );
-
-        bool isOnline = await ApiUtils.IsOnline();
-
-        if( isOnline )
+        
+        
+        try
         {
-            try
-            {
-                AnswerResponse response = await ApiUtils.PostAnswer( currentAnswer );
+            AnswerResponse response = await ApiUtils.PostAnswer( currentAnswer );
 
-                if( response != null )
+            if( response != null )
+            {
+                Debug.Log( $"Answer {currentAnswer.Id} synced with server, assigned ID {response.id}, success: {response.success}, app-idd : {response.appId}, updated: {response.updated}" );
+                currentAnswer.Id = response.id;
+                
+                if( wasAnswerCreated )
                 {
-                    Debug.Log( $"Answer {currentAnswer.Id} synced with server, assigned ID {response.id}, success: {response.success}, app-idd : {response.appId}, updated: {response.updated}" );
-                    currentAnswer.Id = response.id;
+                    QuestionUtils.Answers.TryAdd( currentAnswer.Id, currentAnswer );
                 }
             }
-            catch( Exception e )
-            {
-                currentAnswer.NeedSync = true;
-                Console.WriteLine( e );
-            }
         }
-        else
+        catch( Exception e )
         {
-            currentAnswer.NeedSync = true;
+            Console.WriteLine( e );
         }
-
-        if( wasAnswerCreated )
-        {
-            QuestionUtils.Answers.TryAdd( currentAnswer.Id, currentAnswer );
-        }
+        
     }
 
     private async void DeleteAnswer()
@@ -193,28 +185,15 @@ public class QuestionScreenController : BasicScreenController
             return;
 
         QuestionUtils.QuestionAnswerMap[ NavigationUtils.CurrentQuestion ].Remove( currentAnswer );
-
-        bool isOnline = await ApiUtils.IsOnline();
-        bool deleted = false;
-
-        if( isOnline )
+        
+        try
         {
-            try
-            {
-                await ApiUtils.DeleteAnswer( currentAnswer.Id );
-                QuestionUtils.Answers.Remove( currentAnswer.Id );
-                deleted = true;
-            }
-            catch( Exception e )
-            {
-                Console.WriteLine( e );
-            }
+            await ApiUtils.DeleteAnswer( currentAnswer.Id );
+            QuestionUtils.Answers.Remove( currentAnswer.Id );
         }
-
-        if( !deleted )
+        catch( Exception e )
         {
-            currentAnswer.NeedSync = true;
-            QuestionUtils.Answers[ currentAnswer.Id ].FullText = "";
+            Console.WriteLine( e );
         }
     }
 
