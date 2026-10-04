@@ -8,7 +8,7 @@ public static class ApiUtils
 {
     private const string BASE_URL = "https://rmth.alexpedia.fr/api/";
 
-    public async static Task<T> SendRequest<T>(string url, string internalMethodName, string method = "GET", object body = null) where T : BasicResponse
+    public async static Task<T> SendRequest<T>(string url, string internalMethodName, bool showNotification = false, string method = "GET", object body = null) where T : BasicResponse
     {
         using UnityWebRequest request = new UnityWebRequest(BASE_URL + url, method);
 
@@ -34,7 +34,7 @@ public static class ApiUtils
             
             if(response == null)
             {
-                Debug.LogError($"Erreur SendRequest ({internalMethodName} {method} {url}): response is null");
+                Debug.LogError($"Erreur ² ({internalMethodName} {method} {url}): response is null");
                 NotificationPopUp.Instance.EnqueueNotification("Erreur lors de la connexion au serveur", false); 
                 return null;
             }
@@ -45,7 +45,7 @@ public static class ApiUtils
                 return response;
             }
             Debug.Log($"SendRequest ({internalMethodName} {method} {url}) success: {response.success}, message: {response.message}, user message: {response.user_message}");
-            NotificationPopUp.Instance.EnqueueNotification(response.user_message, response.success); 
+            if(showNotification) NotificationPopUp.Instance.EnqueueNotification(response.user_message, response.success); 
             return response;
         }
         catch (Exception e)
@@ -69,7 +69,7 @@ public static class ApiUtils
     public async static Task<AnswersResponse> GetAllAnswers()
     {
         UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
-        return await SendRequest<AnswersResponse>("answers", "GetAllAnswers", "GET", body);
+        return await SendRequest<AnswersResponse>( "answers", "GetAllAnswers", false,"GET", body);
     }
 
     public async static Task<IdResponse> PostAnswer(int question_id, string all_text)
@@ -80,19 +80,19 @@ public static class ApiUtils
             allText = all_text,
             userId = UserUtils.Player.Id
         };
-        return await SendRequest<IdResponse>("answers", "PostAnswer", "POST", body);
+        return await SendRequest<IdResponse>("answers", "PostAnswer", true,"POST", body);
     }
 
     public async static Task<BasicResponse> DeleteAnswer(int answer_id)
     {
         UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
-        return await SendRequest<BasicResponse>($"answers/{answer_id}", "DeleteAnswer", "DELETE", body);
+        return await SendRequest<BasicResponse>($"answers/{answer_id}", "DeleteAnswer", true,"DELETE", body);
     }
 
     public async static Task<FamiliesResponse> GetPlayerFamilies()
     {
         UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
-        return await SendRequest<FamiliesResponse>("circles/list", "GetPlayerFamilies", "POST", body);
+        return await SendRequest<FamiliesResponse>("circles/list", "GetPlayerFamilies", false, "POST", body);
     }
 
     public async static Task<BasicResponse> CreateFamily(string name)
@@ -102,7 +102,8 @@ public static class ApiUtils
             name = name,
             userId = UserUtils.Player.Id
         };
-        return await SendRequest<BasicResponse>("circles", "CreateFamily", "POST", body);
+
+        return await SendRequest<BasicResponse>( "circles", "CreateFamily", true, "POST", body);
     }
 
     public async static Task<BasicResponse> InviteInFamily(int memberId, int userId)
@@ -112,30 +113,30 @@ public static class ApiUtils
             userId = UserUtils.Player.Id,
             targetUserId = userId
         };
-        return await SendRequest<BasicResponse>($"circles/{memberId}/members", "InviteInFamily",  "POST", body);
+        return await SendRequest<BasicResponse>($"circles/{memberId}/members", "InviteInFamily",  true, "POST", body);
     }
 
     public async static Task<BasicResponse> LeaveFamily(int circleId)
     {
         UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
-        return await SendRequest<BasicResponse>($"circles/{circleId}/leave", "LeaveFamily", "POST", body);
+        return await SendRequest<BasicResponse>( $"circles/{circleId}/leave", "LeaveFamily", true, "POST", body);
     }
 
     public async static Task<BasicResponse> RemoveMember(int circleId, int userId)
     {
         UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
-        return await SendRequest<BasicResponse>( $"circles/{circleId}/members/{userId}", "RemoveMember", "DELETE", body );
+        return await SendRequest<BasicResponse>( $"circles/{circleId}/members/{userId}", "RemoveMember", true, "DELETE", body );
     }
 
     public async static Task<UserResponse> CreateTestUser()
     {
-        return await SendRequest<UserResponse>("user/new", "CreateTestUser", "POST");
+        return await SendRequest<UserResponse>("user/new", "CreateTestUser", false, "POST");
     }
 
     public async static Task<UserResponse> GetUserInfo(int userId)
     {
         UserIdRequestBody body = new UserIdRequestBody { userId = userId };
-        return await SendRequest<UserResponse>("user/info", "GetUserInfo", "POST", body);
+        return await SendRequest<UserResponse>("user/info", "GetUserInfo", false, "POST", body);
     }
 
     public async static Task<UserResponse> RenamePlayer(string firstname, string lastname)
@@ -146,24 +147,24 @@ public static class ApiUtils
             firstname = firstname,
             lastname = lastname
         };
-        return await SendRequest<UserResponse>("user/update", "RenamePlayer", "POST", body);
+        return await SendRequest<UserResponse>("user/update", "RenamePlayer", true, "POST", body);
     }
 
     public async static Task<InvitationsResponse> GetIncomingPlayerInvitations()
     {
         UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
-        return await SendRequest<InvitationsResponse>("circles/invitations", "GetIncomingPlayerInvitations", "POST", body);
+        return await SendRequest<InvitationsResponse>("circles/invitations", "GetIncomingPlayerInvitations", false, "POST", body);
     }
 
     public async static Task<BasicResponse> AcceptInvitation(int invitationId)
     {
         UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
-        return await SendRequest<BasicResponse>( $"circles/invitations/{invitationId}/accept", "AcceptInvitation", "POST", body);
+        return await SendRequest<BasicResponse>( $"circles/invitations/{invitationId}/accept", "AcceptInvitation", true, "POST", body);
     }
 
     public async static Task<BasicResponse> DeclineInvitation(int invitationId)
     {
         UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
-        return await SendRequest<BasicResponse>( $"circles/invitations/{invitationId}/decline", "DeclineInvitation", "POST", body);
+        return await SendRequest<BasicResponse>( $"circles/invitations/{invitationId}/decline", "DeclineInvitation", true, "POST", body);
     }
 }
