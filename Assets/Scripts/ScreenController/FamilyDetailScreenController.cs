@@ -190,7 +190,7 @@ public class FamilyDetailScreenController : BasicScreenController
         removeMemberPopUp.onCloseButtonClicked.SetListener( OnPopUpRemoveMemberCloseButtonClicked, true );
     }
     
-    private void OnPopUpRemoveMemberCloseButtonClicked()
+    private void  OnPopUpRemoveMemberCloseButtonClicked()
     {
         removeMemberPopUp.onConfirmButtonClicked.SetListener( ( ) => OnPopUpRemoveMemberButtonClicked( null ), false );
         removeMemberPopUp.onCloseButtonClicked.SetListener( OnPopUpRemoveMemberCloseButtonClicked, false );
@@ -213,6 +213,7 @@ public class FamilyDetailScreenController : BasicScreenController
                 return;
             }
             await ApiUtils.GetPlayerFamilies();
+            UpdateApiInfo();
             Debug.Log( $"Member '{memberDto.id}' removed from family '{FamilyUtils.CurrentFamily.Id}'." );
             OnPopUpRemoveMemberCloseButtonClicked();
         }

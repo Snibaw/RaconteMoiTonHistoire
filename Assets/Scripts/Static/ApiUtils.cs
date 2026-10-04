@@ -35,6 +35,7 @@ public static class ApiUtils
             if(response == null)
             {
                 Debug.LogError($"Erreur SendRequest ({internalMethodName} {method} {url}): response is null");
+                NotificationPopUp.Instance.EnqueueNotification("Erreur lors de la connexion au serveur", false); 
                 return null;
             }
             
@@ -44,11 +45,13 @@ public static class ApiUtils
                 return response;
             }
             Debug.Log($"SendRequest ({internalMethodName} {method} {url}) success: {response.success}, message: {response.message}, user message: {response.user_message}");
+            NotificationPopUp.Instance.EnqueueNotification(response.user_message, response.success); 
             return response;
         }
         catch (Exception e)
         {
             Debug.LogError($"Erreur SendRequest ({internalMethodName} {method} {url}): {e.Message}");
+            NotificationPopUp.Instance.EnqueueNotification("Erreur lors de la connexion au serveur", false); 
             return null;
         }
     }
@@ -82,7 +85,8 @@ public static class ApiUtils
 
     public async static Task<BasicResponse> DeleteAnswer(int answer_id)
     {
-        return await SendRequest<BasicResponse>($"answers/{answer_id}", "DeleteAnswer", "DELETE");
+        UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
+        return await SendRequest<BasicResponse>($"answers/{answer_id}", "DeleteAnswer", "DELETE", body);
     }
 
     public async static Task<FamiliesResponse> GetPlayerFamilies()
@@ -119,7 +123,8 @@ public static class ApiUtils
 
     public async static Task<BasicResponse> RemoveMember(int circleId, int userId)
     {
-        return await SendRequest<BasicResponse>($"circles/{circleId}/members/{userId}", "RemoveMember", "DELETE");
+        UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
+        return await SendRequest<BasicResponse>( $"circles/{circleId}/members/{userId}", "RemoveMember", "DELETE", body );
     }
 
     public async static Task<UserResponse> CreateTestUser()
