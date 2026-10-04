@@ -17,31 +17,31 @@ public class FamilyScreenController : BasicScreenController
     [ SerializeField ] private RectTransform familiesContainer;
     private ObjectPool<FamilyRef> familyRefPool;
     private ObjectPool<FamilyInvitationRef> familyInvitationRefPool;
-    
+
     public static FamilyScreenController Instance { get; private set; }
 
     public override void Init()
     {
         base.Init();
         Instance = this;
-        
-        familyRefPool = new ObjectPool<FamilyRef>(familyRefPrefab, familiesContainer);
-        familyInvitationRefPool = new ObjectPool<FamilyInvitationRef>(familyInvitationRefPrefab, familiesContainer);
+
+        familyRefPool = new ObjectPool<FamilyRef>( familyRefPrefab, familiesContainer );
+        familyInvitationRefPool = new ObjectPool<FamilyInvitationRef>( familyInvitationRefPrefab, familiesContainer );
 
         foreach( Transform familyObject in familiesContainer )
         {
             Destroy( familyObject.gameObject );
         }
-        
+
         UpdateStaticInfo();
         UpdateApiInfo();
         createFamilyPopUp.Hide();
     }
-    
+
     protected override void OnShow()
     {
         base.OnShow();
-        
+
         createFamilyPopUp.Hide();
     }
 
@@ -51,8 +51,8 @@ public class FamilyScreenController : BasicScreenController
 
     protected override void UpdateApiInfo()
     {
-        CreateFamilyInvitationsContainers();
         CreateFamiliesContainers();
+        CreateFamilyInvitationsContainers();
     }
 
     protected async override Task DoApiCalls()
@@ -60,24 +60,25 @@ public class FamilyScreenController : BasicScreenController
         await FamilyUtils.FetchPlayerFamilies();
         await FamilyUtils.FetchIncomingPlayerInvitations();
     }
-    
+
     private void CreateFamilyInvitationsContainers()
     {
         List<FamilyInvitationRef> invitationRefs = familyInvitationRefPool.Get( FamilyUtils.Invitations.Count );
 
-        for (int i = 0; i < FamilyUtils.Invitations.Count; i++)
+        for( int i = 0; i < FamilyUtils.Invitations.Count; i++ )
         {
-            invitationRefs[i].SetFamilyInvitation( FamilyUtils.Invitations[i] );
+            invitationRefs[ i ].SetFamilyInvitation( FamilyUtils.Invitations[ i ] );
+            invitationRefs[ i ].transform.SetSiblingIndex( i );
         }
     }
-    
+
     private void CreateFamiliesContainers()
     {
         List<FamilyRef> familyRefs = familyRefPool.Get( FamilyUtils.Families.Count );
 
-        for (int i = 0; i < FamilyUtils.Families.Count; i++)
+        for( int i = 0; i < FamilyUtils.Families.Count; i++ )
         {
-            familyRefs[i].SetFamily( FamilyUtils.Families[i] );
+            familyRefs[ i ].SetFamily( FamilyUtils.Families[ i ] );
         }
     }
 
@@ -127,7 +128,7 @@ public class FamilyScreenController : BasicScreenController
             Debug.LogError( $"Failed to deny invitation: {ex.Message}" );
         }
     }
-    
+
     private async void OnFamilyInvitationAcceptButtonClicked( Invitation invitation )
     {
         try
@@ -142,15 +143,15 @@ public class FamilyScreenController : BasicScreenController
             Debug.LogError( $"Failed to accept invitation: {ex.Message}" );
         }
     }
-    
+
     private async void OnPopUpConfirmButtonClicked( List<string> familyName )
     {
         createFamilyPopUp.ToggleListeners( false );
         createFamilyPopUp.ToggleConfirmButton( false );
-        
+
         try
         {
-            await ApiUtils.CreateFamily( familyName[0] );
+            await ApiUtils.CreateFamily( familyName[ 0 ] );
             await DoApiCalls();
             UpdateApiInfo();
             OnPopUpCloseButtonClicked();

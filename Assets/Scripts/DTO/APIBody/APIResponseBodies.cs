@@ -36,7 +36,8 @@ public class FamiliesResponse : BasicResponse
 [Serializable]
 public class InvitationsResponse : BasicResponse
 {
-    public List<InvitationDto> data;
+    public List<InvitationDto> incoming;
+    public List<InvitationDto> outgoing;
 }
 
 [Serializable]

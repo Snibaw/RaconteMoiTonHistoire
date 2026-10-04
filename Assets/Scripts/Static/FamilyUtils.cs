@@ -46,7 +46,7 @@ public static class FamilyUtils
          return;
       }
       
-      invitations = response.data.ConvertAll(invitationDto => new Invitation(invitationDto));
+      invitations = response.incoming.ConvertAll(invitationDto => new Invitation(invitationDto));
       
       Debug.Log($"Fetched {invitations.Count} incoming invitations with details.");
    }
