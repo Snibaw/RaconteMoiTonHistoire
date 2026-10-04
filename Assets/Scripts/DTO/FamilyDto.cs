@@ -8,5 +8,6 @@ public class FamilyDto
     public int id;
     public string name;
     public int ownerId;
-    public List<Member> members;
+    public string createdAt;
+    public List<MemberDto> members;
 }

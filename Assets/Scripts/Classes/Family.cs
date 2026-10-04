@@ -8,7 +8,8 @@ public class Family
     public int Id { get; set; } = -1;
     public string Name { get; set; } = "Unknown Family";
     public int OwnerId { get; set; } = -1;
-    public List<Member> Members { get; set; } = new List<Member>();
+    public string CreatedAt { get; set; } = DateTime.MinValue.ToString("yyyy-MM-dd'T'HH:mm:sszzz");
+    public List<MemberDto> Members { get; set; } = new List<MemberDto>();
     
     // Not DTO
     public int NumberOfMembers { get; set; } = 0;

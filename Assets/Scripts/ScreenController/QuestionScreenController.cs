@@ -154,24 +154,27 @@ public class QuestionScreenController : BasicScreenController
         
         try
         {
-            AnswerResponse response = await ApiUtils.PostAnswer( playerAnswer );
+            IdResponse response = await ApiUtils.PostAnswer( playerAnswer.QuestionId, playerAnswer.FullText );
 
-            if( response != null )
+            if( response is not { success: true } )
             {
-                Debug.Log( $"Answer {playerAnswer.Id} synced with server, assigned ID {response.id}, success: {response.success}, app-idd : {response.appId}, updated: {response.updated}" );
-                playerAnswer.Id = response.id;
+                Debug.LogError( $"Error Post answer {playerAnswer.Id}, success: {response.success}, questionId: {playerAnswer.QuestionId}" );
+                return;
+            }
                 
-                if( wasAnswerCreated )
-                {
-                    QuestionUtils.Answers.TryAdd( playerAnswer.Id, playerAnswer );
-                }
+
+            Debug.Log( $"Answer post {playerAnswer.Id} success: {response.success}, id: {response.id}" );
+            playerAnswer.Id = response.id;
+                
+            if( wasAnswerCreated )
+            {
+                QuestionUtils.Answers.TryAdd( playerAnswer.Id, playerAnswer );
             }
         }
         catch( Exception e )
         {
             Console.WriteLine( e );
         }
-        
     }
 
     private async void DeleteAnswer()

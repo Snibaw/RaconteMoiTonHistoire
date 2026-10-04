@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Net.Http;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -8,708 +7,158 @@ using UnityEngine.Networking;
 public static class ApiUtils
 {
     private const string BASE_URL = "https://rmth.alexpedia.fr/api/";
-    
-    public async static Task<bool> IsOnline()
+
+    public async static Task<T> SendRequest<T>(string url, string internalMethodName, string method = "GET", object body = null) where T : BasicResponse
     {
+        using UnityWebRequest request = new UnityWebRequest(BASE_URL + url, method);
+
+        if (body != null)
+        {
+            string json = JsonUtility.ToJson(body);
+            byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
+            request.uploadHandler = new UploadHandlerRaw(raw);
+            request.SetRequestHeader("Content-Type", "application/json");
+        }
+
+        request.downloadHandler = new DownloadHandlerBuffer();
+        request.SetRequestHeader("Accept", "application/json");
+
+        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
+        while (!operation.isDone)
+            await Task.Yield();
+
         try
         {
-            using HttpClient client = new HttpClient();
-            HttpResponseMessage response = await client.GetAsync("https://www.google.com/generate_204");
-            return response.StatusCode == System.Net.HttpStatusCode.NoContent;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    public async static Task<List<CategoryDto>> GetAllCategories()
-    {
-        const string url = BASE_URL + "categories";
-
-        using UnityWebRequest request = UnityWebRequest.Get(url);
-
-        request.SetRequestHeader("Accept", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            try
+            Debug.Log( $"Response ({method} {url}): {request.downloadHandler.text}" );
+            T response = JsonUtility.FromJson<T>(request.downloadHandler.text);
+            
+            if(response == null)
             {
-                string json = request.downloadHandler.text;
-                CategoryDto[] categories = JsonUtils.FromJson<CategoryDto>(json);
-                return new List<CategoryDto>(categories);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Erreur parsing JSON : " + e.Message);
+                Debug.LogError($"Erreur SendRequest ({internalMethodName} {method} {url}): response is null");
                 return null;
             }
+            
+            if(response.success == false)
+            {
+                Debug.LogError($"Erreur SendRequest ({internalMethodName} {method} {url}): success = false, success message: {response.message}, success user message: {response.user_message}");
+                return response;
+            }
+            Debug.Log($"SendRequest ({internalMethodName} {method} {url}) success: {response.success}, message: {response.message}, user message: {response.user_message}");
+            return response;
         }
-        Debug.LogError("Erreur API : " + request.error);
-        return null;
-    }
-    
-    public async static Task<List<QuestionDto>> GetAllQuestions()
-    {
-        const string url = BASE_URL + "questions";
-
-        using UnityWebRequest request = UnityWebRequest.Get(url);
-        request.SetRequestHeader("Accept", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
+        catch (Exception e)
         {
-            try
-            {
-                string json = request.downloadHandler.text;
-                QuestionDto[] questions = JsonUtils.FromJson<QuestionDto>(json);
-                return new List<QuestionDto>(questions);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Erreur parsing JSON : " + e.Message);
-                return null;
-            }
+            Debug.LogError($"Erreur SendRequest ({internalMethodName} {method} {url}): {e.Message}");
+            return null;
         }
-        Debug.LogError("Erreur API : " + request.error);
-        return null;
-    }
-    
-    public async static Task<List<AnswerDto>> GetAllAnswers()
-    {
-        const string url = BASE_URL + "answers";
-
-        UserIdRequestBody body = new UserIdRequestBody()
-        {
-            userId = UserUtils.Player.Id
-        };
-
-        string json = JsonUtility.ToJson(body);
-
-        using UnityWebRequest request = UnityWebRequest.Get(url);
-
-        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
-
-        request.uploadHandler = new UploadHandlerRaw(raw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-
-        request.SetRequestHeader("Accept", "application/json");
-        request.SetRequestHeader("Content-Type", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            try
-            {
-                string responseJson = request.downloadHandler.text;
-                AnswerDto[] answers = JsonUtils.FromJson<AnswerDto>(responseJson);
-                
-                Debug.Log($"Fetch {answers.Length} answers from families"  );
-
-                return new List<AnswerDto>(answers);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Erreur parsing JSON : " + e.Message);
-                return null;
-            }
-        }
-
-        Debug.LogError("Erreur API : " + request.error);
-        return null;
     }
 
-    public async static Task<AnswerResponse> PostAnswer(Answer answer)
+    public async static Task<CategoriesResponse> GetAllCategories()
     {
-        return await PostAnswer(answer.QuestionId, answer.FullText);
+        return await SendRequest<CategoriesResponse>("categories", "GetAllCategories");
     }
 
-    public async static Task<AnswerResponse> PostAnswer(int question_id, string all_text)
+    public async static Task<QuestionsResponse> GetAllQuestions()
     {
-        const string url = BASE_URL + "answers";
+        return await SendRequest<QuestionsResponse>( "questions", "GetAllQuestions" );
+    }
 
+    public async static Task<AnswersResponse> GetAllAnswers()
+    {
+        UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
+        return await SendRequest<AnswersResponse>("answers", "GetAllAnswers", "GET", body);
+    }
+
+    public async static Task<IdResponse> PostAnswer(int question_id, string all_text)
+    {
         AnswerRequestBody body = new AnswerRequestBody
         {
             questionId = question_id,
             allText = all_text,
             userId = UserUtils.Player.Id
         };
-
-        string json = JsonUtility.ToJson(body);
-        Debug.Log("Posting answer: " + json);
-
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
-        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
-
-        request.uploadHandler = new UploadHandlerRaw(raw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-        request.SetRequestHeader("Accept", "application/json");
-        request.SetRequestHeader("Content-Type", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result != UnityWebRequest.Result.Success)
-        {
-            Debug.LogError("Erreur API POST: " + request.error);
-            return null;
-        }
-
-        try
-        {
-            string responseJson = request.downloadHandler.text;
-            Debug.Log("Response: " + responseJson);
-
-            AnswerResponse data = JsonUtility.FromJson<AnswerResponse>(responseJson);
-
-            if (data != null && data.success)
-                return data;
-
-            Debug.LogError("Erreur API réponse: " + data?.error);
-            return null;
-        }
-        catch (Exception e)
-        {
-            Debug.LogError("Erreur parsing JSON: " + e.Message);
-            return null;
-        }
-    }
-    
-    public async static Task<bool> DeleteAnswer(int answer_id)
-    {
-        string url = BASE_URL + "answers/" + answer_id;
-
-        using UnityWebRequest request = UnityWebRequest.Delete(url);
-        request.SetRequestHeader("Accept", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            Debug.Log($"Answer id : {answer_id} deleted successfully.");
-            return true;
-        }
-    
-        Debug.LogError("Erreur API DELETE: " + request.error);
-        return false;
-    }
-    
-    public async static Task<List<FamilyDto>> GetPlayerFamilies()
-    {
-        string url = BASE_URL + "circles/list";
-
-        UserIdRequestBody body = new UserIdRequestBody()
-        {
-            userId = UserUtils.Player.Id
-        };
-
-        string json = JsonUtility.ToJson(body);
-
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
-
-        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
-
-        request.uploadHandler = new UploadHandlerRaw(raw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-
-        request.SetRequestHeader("Accept", "application/json");
-        request.SetRequestHeader("Content-Type", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result != UnityWebRequest.Result.Success)
-        {
-            Debug.LogError($"GetPlayerFamilies error : {request.responseCode} - {request.error}");
-            Debug.LogError(request.downloadHandler.text);
-            return null;
-        }
-
-        try
-        {
-            string responseJson = request.downloadHandler.text;
-
-            Debug.Log($"GetPlayerFamilies response: {responseJson}");
-
-            FamilyDto[] families = JsonUtils.FromJson<FamilyDto>(responseJson);
-
-            return new List<FamilyDto>(families);
-        }
-        catch (Exception e)
-        {
-            Debug.LogError($"GetPlayerFamilies parse error : {e}");
-            return null;
-        }
+        return await SendRequest<IdResponse>("answers", "PostAnswer", "POST", body);
     }
 
-    public async static Task<FamilyDto> GetFamilyDetail(int id)
+    public async static Task<BasicResponse> DeleteAnswer(int answer_id)
     {
-        string url = BASE_URL + $"circles/{id}";
-
-        UserIdRequestBody body = new UserIdRequestBody()
-        {
-            userId = UserUtils.Player.Id
-        };
-
-        string jsonBody = JsonUtility.ToJson(body);
-
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
-
-        byte[] bodyRaw = System.Text.Encoding.UTF8.GetBytes(jsonBody);
-        request.uploadHandler = new UploadHandlerRaw(bodyRaw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-
-        request.SetRequestHeader("Content-Type", "application/json");
-        request.SetRequestHeader("Accept", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            try
-            {
-                string json = request.downloadHandler.text;
-                FamilyDto family = JsonUtility.FromJson<FamilyDto>(json);
-
-                family.members ??= new List<Member>();
-
-                return family;
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Erreur parsing JSON (GetFamilyDetail) : " + e.Message);
-                return null;
-            }
-        }
-
-        Debug.LogError($"Erreur API GetFamilyDetail ({id}) : {request.error}");
-        return null;
+        return await SendRequest<BasicResponse>($"answers/{answer_id}", "DeleteAnswer", "DELETE");
     }
-    
-    public async static Task<FamilyDto> CreateFamily(string name)
-    {
-        const string url = BASE_URL + "circles";
 
-        UserIdAndNameRequestBody body = new UserIdAndNameRequestBody()
+    public async static Task<FamiliesResponse> GetPlayerFamilies()
+    {
+        UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
+        return await SendRequest<FamiliesResponse>("circles/list", "GetPlayerFamilies", "POST", body);
+    }
+
+    public async static Task<BasicResponse> CreateFamily(string name)
+    {
+        UserIdAndNameRequestBody body = new UserIdAndNameRequestBody
         {
             name = name,
             userId = UserUtils.Player.Id
         };
-
-        string json = JsonUtility.ToJson(body);
-
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
-
-        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
-
-        request.uploadHandler = new UploadHandlerRaw(raw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-
-        request.SetRequestHeader("Accept", "application/json");
-        request.SetRequestHeader("Content-Type", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            try
-            {
-                string responseJson = request.downloadHandler.text;
-
-                Debug.Log("CreateFamily response: " + responseJson);
-
-                FamilyDto family = JsonUtility.FromJson<FamilyDto>(responseJson);
-
-                return family;
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Erreur parsing JSON CreateFamily : " + e.Message);
-                return null;
-            }
-        }
-
-        Debug.LogError("Erreur API CreateFamily : " + request.error);
-        return null;
+        return await SendRequest<BasicResponse>("circles", "CreateFamily", "POST", body);
     }
 
-    public async static Task<bool> InviteInFamily(int memberId, int userId)
+    public async static Task<BasicResponse> InviteInFamily(int memberId, int userId)
     {
-        string url = $"{BASE_URL}circles/{memberId}/members";
-
-        UserIdAndTargetUserIdRequestBody body = new UserIdAndTargetUserIdRequestBody()
+        UserIdAndTargetUserIdRequestBody body = new UserIdAndTargetUserIdRequestBody
         {
             userId = UserUtils.Player.Id,
-            targetUserId = userId,
+            targetUserId = userId
         };
-
-        string json = JsonUtility.ToJson(body);
-
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
-
-        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
-
-        request.uploadHandler = new UploadHandlerRaw(raw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-
-        request.SetRequestHeader("Accept", "application/json");
-        request.SetRequestHeader("Content-Type", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            Debug.Log($"Invitation sent successfully to member {userId} for circle {memberId}.");
-            return true;
-        }
-
-        Debug.LogError($"Failed to invite member {userId} to circle {memberId}: {request.error}");
-        return false;
+        return await SendRequest<BasicResponse>($"circles/{memberId}/members", "InviteInFamily",  "POST", body);
     }
-    
-    public async static Task<bool> LeaveFamily(int circleId)
+
+    public async static Task<BasicResponse> LeaveFamily(int circleId)
     {
-        string url = $"{BASE_URL}circles/{circleId}/leave";
-
-        UserIdRequestBody body = new UserIdRequestBody()
-        {
-            userId = UserUtils.Player.Id
-        };
-
-        string json = JsonUtility.ToJson(body);
-
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
-        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
-
-        request.uploadHandler = new UploadHandlerRaw(raw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-
-        request.SetRequestHeader("Accept", "application/json");
-        request.SetRequestHeader("Content-Type", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            try
-            {
-                string responseJson = request.downloadHandler.text;
-                Debug.Log($"LeaveFamily response: {responseJson}");
-
-                LeaveFamilyResponse response = JsonUtility.FromJson<LeaveFamilyResponse>(responseJson);
-
-                if( !response.success ) Debug.LogError( response.message );
-                return response.success;
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"Erreur parsing JSON LeaveFamily : {e.Message}");
-                return false;
-            }
-        }
-
-        Debug.LogError($"Erreur API LeaveFamily : {request.error}");
-        return false;
+        UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
+        return await SendRequest<BasicResponse>($"circles/{circleId}/leave", "LeaveFamily", "POST", body);
     }
-    
-    public async static Task<bool> RemoveMember(int circleId, int userId)
+
+    public async static Task<BasicResponse> RemoveMember(int circleId, int userId)
     {
-        string url = $"{BASE_URL}circles/{circleId}/members/{userId}";
-
-        using UnityWebRequest request = UnityWebRequest.Delete(url);
-        request.SetRequestHeader("Accept", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            Debug.Log($"Member with ID {userId} removed successfully from circle {circleId}.");
-            return true;
-        }
-
-        Debug.LogError($"Failed to remove member with ID {userId} from circle {circleId}: {request.error}");
-        return false;
+        return await SendRequest<BasicResponse>($"circles/{circleId}/members/{userId}", "RemoveMember", "DELETE");
     }
-    
-    public async static Task<User> CreateTestUser()
+
+    public async static Task<UserResponse> CreateTestUser()
     {
-        const string url = BASE_URL + "user/new";
-
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
-
-        request.downloadHandler = new DownloadHandlerBuffer();
-
-        request.SetRequestHeader("Accept", "application/json");
-        request.SetRequestHeader("Content-Type", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            try
-            {
-                string json = request.downloadHandler.text;
-
-                Debug.Log("CreateTestUser response: " + json);
-
-                UserDto userDto = JsonUtility.FromJson<UserDto>(json);
-                User newUser = new User(userDto);
-                newUser.Avatar = UserUtils.GetUserAvatar(newUser.Id);
-                return newUser;
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Erreur parsing JSON CreateTestUser : " + e.Message);
-                return null;
-            }
-        }
-
-        Debug.LogError("Erreur API CreateTestUser : " + request.error);
-        return null;
+        return await SendRequest<UserResponse>("user/new", "CreateTestUser", "POST");
     }
-    
-    public async static Task<User> GetUserInfo(int userId)
+
+    public async static Task<UserResponse> GetUserInfo(int userId)
     {
-        const string url = BASE_URL + "user/info";
-
-        UserIdRequestBody body = new UserIdRequestBody()
-        {
-            userId = userId
-        };
-
-        string json = JsonUtility.ToJson(body);
-
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
-
-        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
-
-        request.uploadHandler = new UploadHandlerRaw(raw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-
-        request.SetRequestHeader("Accept", "application/json");
-        request.SetRequestHeader("Content-Type", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            try
-            {
-                string responseJson = request.downloadHandler.text;
-
-                Debug.Log("GetUserInfo response: " + responseJson);
-
-                UserDto userDto = JsonUtility.FromJson<UserDto>(responseJson);
-                User user = new User(userDto);
-                user.Avatar = UserUtils.GetUserAvatar(user.Id);
-                return user;
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Erreur parsing JSON GetUserInfo : " + e.Message);
-                return null;
-            }
-        }
-
-        Debug.LogError("Erreur API GetUserInfo : " + request.error);
-        return null;
+        UserIdRequestBody body = new UserIdRequestBody { userId = userId };
+        return await SendRequest<UserResponse>("user/info", "GetUserInfo", "POST", body);
     }
-    
-    public async static Task<UserDto> RenamePlayer(string firstname, string lastname)
-    {
-        const string url = BASE_URL + "user/update";
 
+    public async static Task<UserResponse> RenamePlayer(string firstname, string lastname)
+    {
         UserIdAndFullNameRequestBody body = new UserIdAndFullNameRequestBody
         {
             userId = UserUtils.Player.Id,
             firstname = firstname,
             lastname = lastname
         };
-
-        string json = JsonUtility.ToJson(body);
-
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
-        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
-
-        request.uploadHandler = new UploadHandlerRaw(raw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-
-        request.SetRequestHeader("Accept", "application/json");
-        request.SetRequestHeader("Content-Type", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            try
-            {
-                string responseJson = request.downloadHandler.text;
-                UserDto updatedUser = JsonUtility.FromJson<UserDto>(responseJson);
-
-                Debug.Log($"Nom mis à jour avec succès : {updatedUser.firstname} {updatedUser.lastname}");
-                return updatedUser;
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Erreur parsing JSON : " + e.Message);
-                return null;
-            }
-        }
-
-        Debug.LogError("Erreur API : " + request.error);
-        return null;
+        return await SendRequest<UserResponse>("user/update", "RenamePlayer", "POST", body);
     }
-    
-    public async static Task<List<InvitationDto>> GetIncomingPlayerInvitations()
+
+    public async static Task<InvitationsResponse> GetIncomingPlayerInvitations()
     {
-        string url = $"{BASE_URL}circles/invitations";
-
-        UserIdRequestBody body = new UserIdRequestBody()
-        {
-            userId = UserUtils.Player.Id
-        };
-
-        string json = JsonUtility.ToJson(body);
-
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
-        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
-
-        request.uploadHandler = new UploadHandlerRaw(raw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-
-        request.SetRequestHeader("Accept", "application/json");
-        request.SetRequestHeader("Content-Type", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            try
-            {
-                string responseJson = request.downloadHandler.text;
-                InvitationsResponse invitations = JsonUtility.FromJson<InvitationsResponse>(responseJson);
-                return invitations.incoming;
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"Erreur parsing JSON GetInvitations : {e.Message}");
-                return null;
-            }
-        }
-
-        Debug.LogError($"Erreur API GetInvitations : {request.error}");
-        return null;
+        UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
+        return await SendRequest<InvitationsResponse>("circles/invitations", "GetIncomingPlayerInvitations", "POST", body);
     }
-    
-    public async static Task<bool> AcceptInvitation(int invitationId)
+
+    public async static Task<BasicResponse> AcceptInvitation(int invitationId)
     {
-        string url = $"{BASE_URL}circles/invitations/{invitationId}/accept";
-
-        UserIdRequestBody body = new UserIdRequestBody()
-        {
-            userId = UserUtils.Player.Id
-        };
-
-        string json = JsonUtility.ToJson(body);
-
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
-        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
-
-        request.uploadHandler = new UploadHandlerRaw(raw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-
-        request.SetRequestHeader("Accept", "application/json");
-        request.SetRequestHeader("Content-Type", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            Debug.Log($"Invitation {invitationId} successfully accepted.");
-            return true;
-        }
-
-        Debug.LogError($"Erreur API AcceptInvitation : {request.error}");
-        return false;
+        UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
+        return await SendRequest<BasicResponse>( $"circles/invitations/{invitationId}/accept", "AcceptInvitation", "POST", body);
     }
-    
-    public async static Task<bool> DeclineInvitation(int invitationId)
+
+    public async static Task<BasicResponse> DeclineInvitation(int invitationId)
     {
-        string url = $"{BASE_URL}circles/invitations/{invitationId}/decline";
-
-        UserIdRequestBody body = new UserIdRequestBody()
-        {
-            userId = UserUtils.Player.Id
-        };
-
-        string json = JsonUtility.ToJson(body);
-
-        using UnityWebRequest request = new UnityWebRequest(url, "POST");
-        byte[] raw = System.Text.Encoding.UTF8.GetBytes(json);
-
-        request.uploadHandler = new UploadHandlerRaw(raw);
-        request.downloadHandler = new DownloadHandlerBuffer();
-
-        request.SetRequestHeader("Accept", "application/json");
-        request.SetRequestHeader("Content-Type", "application/json");
-
-        UnityWebRequestAsyncOperation operation = request.SendWebRequest();
-
-        while (!operation.isDone)
-            await Task.Yield();
-
-        if (request.result == UnityWebRequest.Result.Success)
-        {
-            Debug.Log($"Invitation {invitationId} successfully declined.");
-            return true;
-        }
-
-        Debug.LogError($"Erreur API DeclineInvitation : {request.error}");
-        return false;
+        UserIdRequestBody body = new UserIdRequestBody { userId = UserUtils.Player.Id };
+        return await SendRequest<BasicResponse>( $"circles/invitations/{invitationId}/decline", "DeclineInvitation", "POST", body);
     }
 }

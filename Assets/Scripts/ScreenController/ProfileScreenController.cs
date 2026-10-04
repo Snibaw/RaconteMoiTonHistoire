@@ -57,7 +57,7 @@ public class ProfileScreenController : BasicScreenController
         
         numberOfPagesWritten.text = QuestionUtils.GetTotalUserAnswers(currentUser.Id).ToString();
         numberOfFamilies.text = UserUtils.Player.Id == currentUser.Id ? FamilyUtils.Families.Count.ToString() : "???"; // TODO : Calculate number of families for other users
-        numberOfDaysSinceCreation.text = "???"; //TODO : Calculate days since creation
+        numberOfDaysSinceCreation.text = Utils.GetDaysSinceDate( currentUser.CreatedAt ).ToString();
         
         CreateSouvenirsContainers();
         
@@ -139,11 +139,11 @@ public class ProfileScreenController : BasicScreenController
         
         try
         {
-            UserDto newPlayer = await ApiUtils.RenamePlayer( newName[0], newName[1] );
+            await ApiUtils.RenamePlayer( newName[0], newName[1] );
             await UserUtils.FetchPlayer();
             UpdateApiInfo();
             OnPopUpCloseButtonClicked();
-            Debug.Log( $"Player renamed to {newPlayer.firstname} {newPlayer.lastname}" );
+            Debug.Log( $"Player renamed to {UserUtils.Player.GetFullName()}" );
         }
         catch( Exception ex )
         {

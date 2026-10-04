@@ -106,8 +106,8 @@ public static class QuestionUtils
     {
         try
         {
-            List<CategoryDto> categoriesDto = await ApiUtils.GetAllCategories();
-            categoryList = categoriesDto.ConvertAll( dto => new Category( dto ) );
+            CategoriesResponse response = await ApiUtils.GetAllCategories();
+            categoryList = response.data.ConvertAll( dto => new Category( dto ) );
             return true;
         }
         catch( Exception ex )
@@ -121,8 +121,8 @@ public static class QuestionUtils
     {
         try
         {
-            List<QuestionDto> questionsDto = await ApiUtils.GetAllQuestions();
-            questionList = questionsDto.ConvertAll( dto => new Question( dto ) );
+            QuestionsResponse response = await ApiUtils.GetAllQuestions();
+            questionList = response.data.ConvertAll( dto => new Question( dto ) );
             return true;
         }
         catch( Exception ex )
@@ -136,8 +136,8 @@ public static class QuestionUtils
     {
         try
         {
-            List<AnswerDto> answersDto = await ApiUtils.GetAllAnswers();
-            answerList = answersDto.ConvertAll( dto => new Answer( dto ) );
+            AnswersResponse response = await ApiUtils.GetAllAnswers();
+            answerList = response.data.ConvertAll( dto => new Answer( dto ) );
             return true;
         }
         catch( Exception ex )

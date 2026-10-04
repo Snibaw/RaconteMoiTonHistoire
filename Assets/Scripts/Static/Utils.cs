@@ -128,4 +128,15 @@ public static class Utils
             await Task.Yield();
         }
     }
+
+    public static int GetDaysSinceDate( string dateTimeString )
+    {
+        if (DateTime.TryParse(dateTimeString, out DateTime dateTime))
+        {
+            TimeSpan timeSpan = DateTime.UtcNow - dateTime.ToUniversalTime();
+            return (int)timeSpan.TotalDays;
+        }
+
+        return 999;
+    }
 }

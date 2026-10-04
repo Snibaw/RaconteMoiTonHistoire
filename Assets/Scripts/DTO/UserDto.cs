@@ -7,5 +7,7 @@ public class UserDto
     public string email;
     public string firstname;
     public string lastname;
+    public string createdAt;
+    public int circlesCount;
     public string password;
 }

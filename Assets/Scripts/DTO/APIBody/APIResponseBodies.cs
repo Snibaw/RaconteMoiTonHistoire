@@ -1,33 +1,59 @@
 ﻿using System;
 using System.Collections.Generic;
 
-[Serializable]
-public class LeaveFamilyResponse
+[ Serializable ]
+public class BasicResponse
 {
     public bool success;
+    public string user_message;
     public string message;
 }
 
 [Serializable]
-public class AnswerResponse
+public class CategoriesResponse : BasicResponse
 {
-    public bool success;
+    public List<CategoryDto> data;
+}
+
+[Serializable]
+public class QuestionsResponse : BasicResponse
+{
+    public List<QuestionDto> data;
+}
+
+[Serializable]
+public class AnswersResponse : BasicResponse
+{
+    public List<AnswerDto> data;
+}
+
+[Serializable]
+public class FamiliesResponse : BasicResponse
+{
+    public List<FamilyDto> data;
+}
+
+[Serializable]
+public class InvitationsResponse : BasicResponse
+{
+    public List<InvitationDto> data;
+}
+
+[Serializable]
+public class UserResponse : BasicResponse
+{
     public int id;
-    public string appId;
-    public bool updated;
-    public string error;
+    public string email;
+    public string firstname;
+    public string lastname;
+    public string createdAt;
+    public int circlesCount;
+    public string password;
 }
 
 [Serializable]
-public class DeleteAnswerResponse
+public class IdResponse : BasicResponse
 {
-    public bool success;
-    public string error;
+    public int id;
 }
 
-[Serializable]
-public class InvitationsResponse
-{
-    public List<InvitationDto> incoming;
-    public List<InvitationDto> outgoing;
-}

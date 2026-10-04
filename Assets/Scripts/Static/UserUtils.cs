@@ -17,7 +17,8 @@ public static class UserUtils
         int forcedID = ReferenceManager.Instance.ReferenceSo.DebugSo.PlayerId;
         if( forcedID >= 0)
         {
-            Player = await ApiUtils.GetUserInfo( forcedID );
+            UserResponse response = await ApiUtils.GetUserInfo( forcedID );
+            Player = new User( response );
             return;
         }
 #endif
@@ -25,13 +26,15 @@ public static class UserUtils
         
         if( userId == -1)
         {
-            Player = await ApiUtils.CreateTestUser();
+            UserResponse response = await ApiUtils.CreateTestUser();
+            Player = new User( response );
             PlayerPrefs.SetInt("userId", Player.Id);
             PlayerPrefs.Save();
         }
         else
         {
-            Player = await ApiUtils.GetUserInfo( userId );
+            UserResponse response = await ApiUtils.GetUserInfo(userId);
+            Player = new User( response );
         }
     }
 
@@ -68,7 +71,7 @@ public static class UserUtils
         userKnownDictionary.Clear();
         foreach (Family family in FamilyUtils.Families)
         {
-            foreach (Member member in family.Members)
+            foreach (MemberDto member in family.Members)
             {
                 User user = new User()
                 {

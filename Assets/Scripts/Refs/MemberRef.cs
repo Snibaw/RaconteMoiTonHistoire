@@ -13,10 +13,10 @@ public class MemberRef : MonoBehaviour
     [ SerializeField ] private Button memberButton;
     [ SerializeField ] private Button removeMemberButton;
     
-    public static readonly UnityEvent<Member> memberRefClickedEvent = new UnityEvent<Member>();
-    public static readonly UnityEvent<Member> removeMemberRefClickedEvent = new UnityEvent<Member>();
+    public static readonly UnityEvent<MemberDto> memberRefClickedEvent = new UnityEvent<MemberDto>();
+    public static readonly UnityEvent<MemberDto> removeMemberRefClickedEvent = new UnityEvent<MemberDto>();
 
-    private Member currentMember;
+    private MemberDto currentMemberDto;
 
     private void Start()
     {
@@ -26,19 +26,19 @@ public class MemberRef : MonoBehaviour
 
     private void OnMemberRefClicked()
     {
-        memberRefClickedEvent.Invoke( currentMember );
+        memberRefClickedEvent.Invoke( currentMemberDto );
     }
     
     private void OnDeleteMemberRefClicked()
     {
-        removeMemberRefClickedEvent.Invoke( currentMember );
+        removeMemberRefClickedEvent.Invoke( currentMemberDto );
     }
 
-    public void SetMember( Member member, bool isUserOwner, bool isUserCurrentPlayer )
+    public void SetMember( MemberDto memberDto, bool isUserOwner, bool isUserCurrentPlayer )
     {
-        currentMember = member;
+        currentMemberDto = memberDto;
         
-        User user = UserUtils.GetUserLocalInfo( member.id );
+        User user = UserUtils.GetUserLocalInfo( memberDto.id );
         UserUtils.SetUserText(user.GetFullName(), nameText, avatarText);
         avatarImage.sprite = user.Avatar;
         

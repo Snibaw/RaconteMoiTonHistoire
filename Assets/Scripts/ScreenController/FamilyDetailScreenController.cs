@@ -85,7 +85,7 @@ public class FamilyDetailScreenController : BasicScreenController
     {
         numberOfMembers.text = FamilyUtils.CurrentFamily.Members?.Count.ToString();
         numberOfPagesWritten.text = QuestionUtils.GetTotalNumberOfAnswersInFamily( FamilyUtils.CurrentFamily.Id ).ToString();
-        numberOfDaysSinceCreation.text = "???";
+        numberOfDaysSinceCreation.text = Utils.GetDaysSinceDate( FamilyUtils.CurrentFamily.CreatedAt ).ToString();
         
         CreateSouvenirsContainers();
         CreateMembersContainers();
@@ -116,7 +116,7 @@ public class FamilyDetailScreenController : BasicScreenController
     
     private void CreateMembersContainers()
     {
-        List<Member> members = FamilyUtils.CurrentFamily.Members;
+        List<MemberDto> members = FamilyUtils.CurrentFamily.Members;
         List<MemberRef> memberRefs = memberRefPool.Get(members.Count);
 
         for (int i = 0; i < members.Count; i++)
@@ -178,18 +178,18 @@ public class FamilyDetailScreenController : BasicScreenController
         ShowLastScreen();
     }
 
-    private void OnMemberRefButtonClicked( Member member )
+    private void OnMemberRefButtonClicked( MemberDto memberDto )
     {
-        ProfileScreenController.Instance.SetUser( member.id );
+        ProfileScreenController.Instance.SetUser( memberDto.id );
         Show( ProfileScreenController.Instance );
     }
     
-    private void OnRemoveMemberRefClicked( Member member )
+    private void OnRemoveMemberRefClicked( MemberDto memberDto )
     {
         ToggleListeners( false );
-        removeMemberPopUp.Init( string.Format( removeMemberTitleLabel, member.firstname + " " + member.lastname) );
+        removeMemberPopUp.Init( string.Format( removeMemberTitleLabel, memberDto.firstname + " " + memberDto.lastname) );
         removeMemberPopUp.Show();
-        removeMemberPopUp.onConfirmButtonClicked.SetListener( ( ) => OnPopUpRemoveMemberButtonClicked( member ), true );
+        removeMemberPopUp.onConfirmButtonClicked.SetListener( ( ) => OnPopUpRemoveMemberButtonClicked( memberDto ), true );
         removeMemberPopUp.onCloseButtonClicked.SetListener( OnPopUpRemoveMemberCloseButtonClicked, true );
     }
     
@@ -201,27 +201,27 @@ public class FamilyDetailScreenController : BasicScreenController
         ToggleListeners( true );
     }
     
-    private async void OnPopUpRemoveMemberButtonClicked(Member member)
+    private async void OnPopUpRemoveMemberButtonClicked(MemberDto memberDto)
     {
         removeMemberPopUp.ToggleListeners( false );
         removeMemberPopUp.ToggleConfirmButton( false );
     
         try
         {
-            if( !await ApiUtils.RemoveMember( FamilyUtils.CurrentFamily.Id, member.id ) )
+            if( await ApiUtils.RemoveMember( FamilyUtils.CurrentFamily.Id, memberDto.id ) is not {success: true})
             {
-                Debug.LogError( $"Failed to remove member '{member.id}' from family '{FamilyUtils.CurrentFamily.Id}" );
+                Debug.LogError( $"Failed to remove member '{memberDto.id}' from family '{FamilyUtils.CurrentFamily.Id}" );
                 removeMemberPopUp.ToggleListeners( true );
                 removeMemberPopUp.ToggleConfirmButton( true );
                 return;
             }
             await ApiUtils.GetPlayerFamilies();
-            Debug.Log( $"Member '{member.id}' removed from family '{FamilyUtils.CurrentFamily.Id}'." );
+            Debug.Log( $"Member '{memberDto.id}' removed from family '{FamilyUtils.CurrentFamily.Id}'." );
             OnPopUpRemoveMemberCloseButtonClicked();
         }
         catch( Exception ex )
         {
-            Debug.LogError( $"Failed to remove member '{member.id}' from family '{FamilyUtils.CurrentFamily.Id}': {ex.Message}" );
+            Debug.LogError( $"Failed to remove member '{memberDto.id}' from family '{FamilyUtils.CurrentFamily.Id}': {ex.Message}" );
             removeMemberPopUp.ToggleListeners( true );
             removeMemberPopUp.ToggleConfirmButton( true );
         }
@@ -250,7 +250,7 @@ public class FamilyDetailScreenController : BasicScreenController
     
         try
         {
-            if( !await ApiUtils.LeaveFamily( FamilyUtils.CurrentFamily.Id ) )
+            if( await ApiUtils.LeaveFamily( FamilyUtils.CurrentFamily.Id ) is not { success: true } )
             {
                 Debug.LogError( $"Failed to leave family: {FamilyUtils.CurrentFamily.Id}" );
                 leaveFamilyPopUp.ToggleListeners( true );
@@ -294,7 +294,7 @@ public class FamilyDetailScreenController : BasicScreenController
         {
             int userId = int.Parse( memberId[0] );
     
-            if( !await ApiUtils.InviteInFamily( FamilyUtils.CurrentFamily.Id, userId ) )
+            if( await ApiUtils.InviteInFamily( FamilyUtils.CurrentFamily.Id, userId ) is not { success: true } )
             {
                 Debug.LogError( $"Failed to invite member '{memberId[0]}' in family: {FamilyUtils.CurrentFamily.Id}" );
                 inviteInFamilyPopUp.ToggleListeners( true );

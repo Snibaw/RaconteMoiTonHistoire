@@ -19,7 +19,8 @@ public static class FamilyUtils
    {
       families.Clear();
       
-      List<FamilyDto> familyDtos = await ApiUtils.GetPlayerFamilies();
+      FamiliesResponse response = await ApiUtils.GetPlayerFamilies();
+      List<FamilyDto> familyDtos = response.data;
       if (familyDtos == null || familyDtos.Count == 0)
       {
          Debug.Log("No families returned by API.");
@@ -38,14 +39,14 @@ public static class FamilyUtils
    {
       invitations.Clear();
       
-      List<InvitationDto> invitationDtos = await ApiUtils.GetIncomingPlayerInvitations();
-      if (invitationDtos == null || invitationDtos.Count == 0)
+      InvitationsResponse response = await ApiUtils.GetIncomingPlayerInvitations();
+      if (response is not {success: true})
       {
          Debug.Log("No incoming invitations returned by API.");
          return;
       }
       
-      invitations = invitationDtos.ConvertAll(invitationDto => new Invitation(invitationDto));
+      invitations = response.data.ConvertAll(invitationDto => new Invitation(invitationDto));
       
       Debug.Log($"Fetched {invitations.Count} incoming invitations with details.");
    }
