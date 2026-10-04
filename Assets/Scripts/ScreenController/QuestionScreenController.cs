@@ -91,7 +91,7 @@ public class QuestionScreenController : BasicScreenController
             return;
         }
 
-        List<Answer> answers = QuestionUtils.QuestionAnswerMap[NavigationUtils.CurrentQuestion.Id];
+        List<Answer> answers = new List<Answer>(QuestionUtils.QuestionAnswerMap[NavigationUtils.CurrentQuestion.Id]);
         if(playerAnswer != null) answers.RemoveAll(answer => answer.UserId == playerAnswer.UserId);
         List<AnswerRef> answerRefs = answerRefPool.Get(answers.Count);
 
