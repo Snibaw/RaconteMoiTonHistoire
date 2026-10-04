@@ -22,6 +22,7 @@ public class User
         LastName = user_dto.lastname;
         CreatedAt = user_dto.createdAt;
         CirclesCount = user_dto.circlesCount;
+        Avatar = UserUtils.GetUserAvatar(Id);
     }
     
     public User( UserResponse user_response )
@@ -32,6 +33,7 @@ public class User
         LastName = user_response.lastname;
         CreatedAt = user_response.createdAt;
         CirclesCount = user_response.circlesCount;
+        Avatar = UserUtils.GetUserAvatar(Id);
     }
     
     public UserDto ToDto()
