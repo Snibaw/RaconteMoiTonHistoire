@@ -38,8 +38,6 @@ public class FamilyDetailScreenController : BasicScreenController
     private ObjectPool<AnswerSearchRef> answerSearchRefPool;
     private ObjectPool<MemberRef> memberRefPool;
     private int lastFamilyShownId = -1;
-    
-    private bool isPlayerTheFamilyOwner;
 
     public static FamilyDetailScreenController Instance { get; private set; }
 
@@ -78,7 +76,6 @@ public class FamilyDetailScreenController : BasicScreenController
     protected override void UpdateStaticInfo()
     {
         familyName.text = FamilyUtils.CurrentFamily.Name;
-        isPlayerTheFamilyOwner = FamilyUtils.CurrentFamily.OwnerId == UserUtils.Player.Id;
     }
 
     protected override void UpdateApiInfo()
@@ -121,7 +118,7 @@ public class FamilyDetailScreenController : BasicScreenController
 
         for (int i = 0; i < members.Count; i++)
         {
-            memberRefs[i].SetMember(members[i], isPlayerTheFamilyOwner, UserUtils.Player.Id == members[i].id);
+            memberRefs[i].SetMember(members[i]);
         }
     }
 
@@ -259,6 +256,7 @@ public class FamilyDetailScreenController : BasicScreenController
             }
             
             FamilyUtils.CurrentFamily = null;
+            OnPopUpLeaveFamilyCloseButtonClicked();
             Show( FamilyScreenController.Instance );
         }
         catch( Exception ex )
